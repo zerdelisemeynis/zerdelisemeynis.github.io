@@ -367,3 +367,5 @@ body.authed .wa{display:none}
 .lb .ico{font-size:1.15em}
 .lb .nm{display:grid;gap:2px}.lb .fn{overflow-wrap:anywhere}
 .lb .sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lb .sub .ico{margin-left:0}
+.hello h1 .ico.istx .btx,.pname .ico.istx .btx{font-size:13px;vertical-align:.25em}
+.hello h1 .ico{font-size:.8em}
