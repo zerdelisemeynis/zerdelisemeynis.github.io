@@ -29,7 +29,8 @@ service cloud.firestore {
         return (!('avatar' in request.resource.data) || (request.resource.data.avatar is string && request.resource.data.avatar.size() < 60000))
           && (!('icon' in request.resource.data) || (request.resource.data.icon is string && request.resource.data.icon.size() <= 16))
           && (!('nick' in request.resource.data) || (request.resource.data.nick is string
-               && (request.resource.data.nick == '' || request.resource.data.nick.matches('^[A-Za-z0-9_.А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһ]{3,20}$'))));
+               && (request.resource.data.nick == '' || request.resource.data.nick.matches('^[A-Za-z0-9_.А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһ]{3,20}$'))))
+          && (!('status' in request.resource.data) || (request.resource.data.status is string && request.resource.data.status.size() <= 60));
       }
       function premNeed() {
         return {'🥉':100,'🥈':200,'🥇':300,'🦄':400,'🐯':500,'🦅':600,'💎':700,'🪐':800,'👑':900,'67':1000};
@@ -41,9 +42,9 @@ service cloud.firestore {
       allow read: if signed();
       allow write: if isTeacher();
       allow create: if signed() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['avatar','color','icon','nick']) && avatarOk() && premOk(null);
+        && request.resource.data.keys().hasOnly(['avatar','color','icon','nick','status']) && avatarOk() && premOk(null);
       allow update: if signed() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar','color','icon','nick']) && avatarOk() && premOk(resource.data);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar','color','icon','nick','status']) && avatarOk() && premOk(resource.data);
     }
     match /hwfiles/{id} {
       allow read: if signed();

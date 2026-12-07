@@ -7,7 +7,7 @@
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic-ext" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1796658615">
+<link rel="stylesheet" href="css/site.css?v=1796658876">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -210,7 +210,7 @@
     <button class="dclose" id="dClose" aria-label="Жабу">✕</button>
     <div id="dStu">
       <div class="pcard">
-        <div class="pcTop"><button class="av xl" id="pAv"></button><div class="pcId"><div class="pname" id="pName"></div><div class="pnick" id="pNick" hidden></div><div class="pgrp" id="pGrp"></div></div></div>
+        <div class="pcTop"><button class="av xl" id="pAv"></button><div class="pcId"><div class="pname" id="pName"></div><div class="pgrp" id="pGrp"></div></div></div><p class="pstatus" id="pStatus" hidden></p>
         <div class="pzp"><b id="pZp">0</b><span>ZetPoint</span></div>
         <div class="pbar"><i id="pBar"></i></div>
         <p class="pleft" id="pLeft"></p>
@@ -227,8 +227,8 @@
         </div>
         <button class="mi" data-m="mIcP"><span>✨</span><b data-t="mIcon">Белгі</b><em id="mIcCur"></em></button>
         <div class="mp" id="mIcP" hidden><p class="stat" data-t="iconP"></p><div class="icons" id="icList"></div><p class="stat prh" data-t="premH">Премиум белгілер</p><div class="icons premg" id="premList"></div><p class="stat" id="icMsg" role="status"></p></div>
-        <button class="mi" data-m="mNkP"><span>🏷️</span><b data-t="mNick">Никнейм</b><em id="mNkCur" class="nkcur"></em></button>
-        <form class="mp" id="mNkP" hidden><p class="stat" data-t="nickP"></p><div class="nkrow"><span>@</span><input id="nickIn" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" aria-label="Никнейм"><button class="btn" data-t="waSave">Сақтау</button></div><p class="stat" id="nkMsg" role="status"></p></form>
+        <button class="mi" data-m="mNkP"><span>🏷️</span><b data-t="mNick">Никнейм және статус</b><em id="mNkCur" class="nkcur"></em></button>
+        <form class="mp" id="mNkP" hidden><p class="stat" data-t="nickP"></p><div class="nkrow"><span>@</span><input id="nickIn" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" aria-label="Никнейм"></div><label class="f stf"><span data-t="statusL">Статус</span><input id="statusIn" maxlength="60" autocomplete="off" data-tp="statusPh"></label><button class="btn" data-t="waSave">Сақтау</button><p class="stat" id="nkMsg" role="status"></p></form>
         <button class="mi" data-m="mResP"><span>📊</span><b data-t="mRes">Менің нәтижелерім</b></button>
         <div class="mp" id="mResP" hidden><ul class="rlist" id="rList"></ul></div>
         <button class="mi" id="miMis"><span>📝</span><b data-t="mMis">Менің қателерім</b><em>›</em></button>
@@ -243,8 +243,10 @@
 </div>
 
 
+<div class="drawer pfsheet" id="pfSheet" hidden><div class="dback" id="pfBack"></div><div class="pfbox" role="dialog" aria-modal="true"><button class="dclose" id="pfClose" aria-label="Жабу">✕</button><div class="pcard" id="pfCard"></div></div></div>
+
 <div class="lbx" id="lbx" hidden role="dialog" aria-modal="true"><button class="btn" id="lbxClose" data-t="close">Жабу</button><img id="lbxImg" alt=""></div>
 <a class="wa" id="waBtn" hidden target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C9.4 4 4 9.1 4 15.4c0 2.3.7 4.4 1.9 6.2L4.6 27l5.6-1.5c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.1 12-11.5S22.6 4 16 4z" fill="#fff"/><path d="M12.2 10.3c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1.1.5-.4.4-1.4 1.4-1.4 3.4s1.5 3.9 1.7 4.2c.2.3 2.8 4.4 6.9 6 3.4 1.3 4.1 1.1 4.8 1 .7-.1 2.4-1 2.7-1.9.3-.9.3-1.7.2-1.9-.1-.2-.4-.3-.8-.5l-2.7-1.3c-.4-.2-.6-.2-.9.2l-1.2 1.5c-.2.3-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7l-1.8-3.3z" fill="#1fa855"/></svg><span data-t="contact">Мұғалімге WhatsApp-қа жазу</span></a>
-<script type="module" src="js/app.js?v=1796658615"></script>
+<script type="module" src="js/app.js?v=1796658876"></script>
 </body>
 </html>
