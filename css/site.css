@@ -274,3 +274,8 @@ body.authed .wa{display:none}
 .icons button .b67{font-size:22px}
 .icons button.locked .b67{animation:none}
 .lb .nm{white-space:normal;overflow-wrap:anywhere}
+.ico{font-size:1.25em;vertical-align:-.12em;margin-left:8px;line-height:1}
+.pname .ico{font-size:1.4em}
+.lb .ico{font-size:1.3em}
+.ico.is67{font-size:1em}
+.mi em{font-size:28px}
