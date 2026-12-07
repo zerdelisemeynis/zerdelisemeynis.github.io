@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796663267";
-import {T} from "./i18n.js?v=1796663267";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796663340";
+import {T} from "./i18n.js?v=1796663340";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -57,6 +57,7 @@ function applyLang(){
   document.documentElement.lang=lang==="kz"?"kk":"ru";
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
   document.querySelectorAll("[data-t]").forEach(e=>{const v=tr(e.dataset.t);if(typeof v==="string")e.textContent=v});
+  document.querySelectorAll("[data-tp]").forEach(e=>{const v=tr(e.dataset.tp);if(typeof v==="string")e.placeholder=v});
   if(!$("vHome").hidden)renderHome();
   if(cur&&!$("vTest").hidden)renderQ();
   if(curRes&&!$("vRes").hidden)showRes(curRes);
@@ -641,6 +642,33 @@ $("stuForm").onsubmit=async e=>{
   }catch(er){$("tErr").textContent=/email-already-in-use/.test(er.code||"")?tr("loginTaken"):errText(er)}
   finally{deleteApp(sec).catch(()=>{});$("stuAdd").disabled=false}
 };
+function parseBulk(txt){const out=[];let cur="";
+  for(let line of txt.split(/\r?\n/)){line=line.replace(/^\s*\d+[.)]\s*/,"").trim();if(!line)continue;
+    const m=line.match(/^(.+?)\s*[;\t|—–]\s*(.+)$/)||line.match(/^(.+?)\s+-\s+(.+)$/);
+    if(/:$/.test(line)){cur=line.slice(0,-1).trim();continue}
+    if(m)out.push({name:m[1].trim(),group:m[2].trim()});else if(cur)out.push({name:line,group:cur});else out.push({name:line,group:""})}
+  return out}
+let bulkRes=[];
+$("bulkForm").onsubmit=async e=>{e.preventDefault();$("tErr").textContent="";const list=parseBulk($("bulkIn").value).filter(x=>x.name.length>1);
+  if(!list.length){$("bulkMsg").textContent=tr("bulkEmpty");return}
+  if(list.some(x=>!x.group)){$("bulkMsg").textContent=tr("bulkNoGrp");return}
+  $("bulkGo").disabled=true;bulkRes=[];const gid={};for(const [id,n] of Object.entries(T_grp))gid[String(n).trim().toLowerCase()]=id;
+  const used=new Set(Object.values(T_stu).map(s=>s.login));let done=0,skip=0,fail=0;
+  try{for(const x of list){
+    const gk=x.group.toLowerCase();if(!gid[gk]){const id="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await setDoc(doc(db,"groups",id),{name:x.group});gid[gk]=id;T_grp[id]=x.group}
+    const g=gid[gk];if(Object.values(T_stu).some(s=>s.group===g&&String(s.name).trim().toLowerCase()===x.name.toLowerCase())){skip++;continue}
+    let ok=false;for(let tries=0;tries<4&&!ok;tries++){let login=translit(x.name)||("st"+Math.floor(1000+Math.random()*9000));if(used.has(login))continue;const pw=newPw();
+      const sec=initializeApp(firebaseConfig,"sec"+Date.now()+tries);
+      try{const cred=await createUserWithEmailAndPassword(getAuth(sec),emailOf(login),pw);await setDoc(doc(db,"students",cred.user.uid),{name:x.name,login,group:g,pw});await signOut(getAuth(sec)).catch(()=>{});
+        used.add(login);bulkRes.push({...x,login,pw});ok=true;done++}
+      catch(er){if(!/email-already-in-use/.test(er.code||"")){$("tErr").textContent=x.name+": "+errText(er);break}used.add(login)}
+      finally{deleteApp(sec).catch(()=>{})}}
+    if(!ok)fail++;
+    $("bulkMsg").textContent=tr("bulkProg")(done,list.length)}
+  }catch(er){$("tErr").textContent=errText(er)}
+  finally{$("bulkGo").disabled=false;$("bulkMsg").textContent=tr("bulkDone")(done,skip,fail);
+    $("bulkBody").innerHTML=bulkRes.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.group)}</td><td>${esc(r.login)}</td><td>${esc(r.pw)}</td></tr>`).join("");$("bulkOut").hidden=!bulkRes.length;if(done&&!fail)$("bulkIn").value=""}};
+$("bulkCopy").onclick=()=>copyText(bulkRes.map(r=>`${r.name} (${r.group}) — ${tr("login")}: ${r.login} · ${tr("pass")}: ${r.pw}`).join("\n"),$("bulkCopy"),"bulkCopy");
 $("stuCopy").onclick=()=>copyText($("stuOut").textContent,$("stuCopy"),"copy");
 $("stuBody").onchange=async e=>{const s=e.target.closest("[data-mv]");if(!s)return;try{await updateDoc(doc(db,"students",s.dataset.mv),{group:s.value})}catch(er){$("tErr").textContent=errText(er)}};
 $("stuBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;
