@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796660796";
-import {T} from "./i18n.js?v=1796660796";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796660964";
+import {T} from "./i18n.js?v=1796660964";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -120,15 +120,15 @@ function myCorrect(){const best={};for(const s of mySubs){if(!s.done)continue;co
 let lbMine=true;
 const CR_PTS="1 239 456 543",CR_BADGE=`<span class="ico istx"><span class="btx tCREATOR">👑 CREATOR</span></span>`;
 const CR_AV=cls=>`<span class="av ${cls||""} crav"><img src="img/logo.png" alt=""></span>`;
-const CREATOR_LI_F=()=>`<li class="creator" data-pf="__creator" tabindex="0" role="button">${CR_AV()}<span class="nm"><b>Нұрым аға</b>${CR_BADGE}<br><span class="nick">${esc(tr("crRole"))}</span></span><span class="pts">${CR_PTS}</span></li>`;
+const CREATOR_LI_F=()=>`<button class="crbar" data-pf="__creator" type="button">${CR_AV()}<span class="crn"><b>Нұрым аға</b><span class="crs">${esc(tr("crRole"))}</span></span><span class="btx tCREATOR crb">CREATOR</span></button>`;
 let CREATOR_LI="";
-const CREATOR_CARD=()=>`<div class="pcTop">${CR_AV("xl")}<div class="pcId"><div class="pname">Нұрым аға${CR_BADGE}</div><div class="pgrp">${esc(tr("crRole"))}</div></div></div><p class="pstatus">${esc(tr("crStatus"))}</p><div class="pzp crz"><b>${CR_PTS}</b><span>ZetPoint</span></div>`;
+const CREATOR_CARD=()=>`<div class="pcTop">${CR_AV("xl")}<div class="pcId"><div class="pname">Нұрым аға</div><div class="crline"><span class="btx tCREATOR">👑 CREATOR</span></div><div class="pgrp">${esc(tr("crRole"))}</div></div></div><p class="pstatus">${esc(tr("crStatus"))}</p><div class="pzp crz"><b>${CR_PTS}</b><span>ZetPoint</span></div>`;
 function renderLB(){CREATOR_LI=CREATOR_LI_F();
   $("rkMine").setAttribute("aria-pressed",lbMine);$("rkAll").setAttribute("aria-pressed",!lbMine);
   const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(!lbMine||l.group===profile.group)).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus):ptsOf(l.correct,l.bonus)}));
   if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus)});
   rows.sort((a,b)=>b.p-a.p||String(a.l.name).localeCompare(String(b.l.name)));
-  $("lbList").innerHTML=CREATOR_LI+rows.map(r=>`<li class="${r.u===me.uid?"mine":""}" data-pf="${esc(r.u)}" tabindex="0" role="button">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b>${esc(r.l.name)}</b>${icoHtml(r.l)}${r.u===me.uid?` <span class="stat">(${esc(tr("you"))})</span>`:""}${nickOf(r.l)?`<br><span class="nick">@${esc(nickOf(r.l))}</span>`:""}${lbMine?"":`<br><span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
+  $("crBox").innerHTML=CREATOR_LI;$("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}" data-pf="${esc(r.u)}" tabindex="0" role="button">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b>${esc(r.l.name)}</b>${icoHtml(r.l)}${r.u===me.uid?` <span class="stat">(${esc(tr("you"))})</span>`:""}${nickOf(r.l)?`<br><span class="nick">@${esc(nickOf(r.l))}</span>`:""}${lbMine?"":`<br><span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
 }
 $("rkMine").onclick=()=>{lbMine=true;renderLB()};$("rkAll").onclick=async()=>{lbMine=false;await loadAllGroups();renderLB()};
 async function loadAllGroups(){try{const s=await getDocs(collection(db,"groups"));s.docs.forEach(d=>groups[d.id]=d.data().name)}catch(e){}}
@@ -425,6 +425,7 @@ function openProfile(uid){if(uid==="__creator"){$("pfCard").innerHTML=CREATOR_CA
 const closePf=()=>{$("pfSheet").hidden=true;if($("drawer").hidden)document.body.classList.remove("dopen")};
 $("pfClose").onclick=closePf;$("pfBack").onclick=closePf;
 $("lbList").addEventListener("click",e=>{const li=e.target.closest("[data-pf]");if(li)openProfile(li.dataset.pf)});
+$("crBox").addEventListener("click",e=>{if(e.target.closest("[data-pf]"))openProfile("__creator")});
 $("lbList").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const li=e.target.closest("[data-pf]");if(li){e.preventDefault();openProfile(li.dataset.pf)}}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closePf()});
 /* share card as image */
