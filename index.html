@@ -7,7 +7,7 @@
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic-ext" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1796654282">
+<link rel="stylesheet" href="css/site.css?v=1796655384">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -48,10 +48,11 @@
     <p class="stat" data-t="zpRule"></p>
     <p class="stat" data-t="rules"></p>
   </section>
-  <div class="tabs five" role="tablist" id="sTabs">
+  <div class="tabs auto" role="tablist" id="sTabs">
     <button role="tab" data-tab="hw" aria-selected="false" data-t="tabH">Үй жұмысы</button>
     <button role="tab" data-tab="math" aria-selected="true" data-t="tabM">Пробник тесттер</button>
     <button role="tab" data-tab="quant" aria-selected="false" data-t="tabQ">Сандық сипаттама</button>
+    <button role="tab" data-tab="extra" aria-selected="false" data-t="tabX">Қосымша</button>
     <button role="tab" data-tab="topic" aria-selected="false" data-t="tabT">Тақырыптар</button>
     <button role="tab" data-tab="rank" aria-selected="false" data-t="tabR">Рейтинг</button>
   </div>
@@ -70,11 +71,13 @@
   <div class="wrap"><p id="warn" class="warn" hidden role="alert"></p></div>
   <main class="wrap test">
     <section class="qcard" aria-live="polite">
+      <p class="stat" id="tTask" hidden></p>
       <div class="qn" id="qn"></div>
       <div class="qt" id="qt"></div>
       <img class="qimg" id="qimg" alt="" hidden>
       <div class="ab" id="ab" hidden></div>
       <div class="opts" id="opts"></div>
+      <div class="numrow" id="numRow" hidden><button class="ghost" id="numNeg" type="button" aria-label="минус">−</button><input id="numIn" inputmode="numeric" autocomplete="off" maxlength="12" data-tp="numPh"></div>
     </section>
     <div class="nav"><button class="ghost" id="prev" data-t="prev">← Алдыңғы</button><button class="btn" id="next" data-t="next">Келесі →</button></div>
     <div class="qgrid" id="grid"></div>
@@ -119,17 +122,16 @@
   </section>
 
   <section id="ttHw" class="grid1" hidden>
-    <div class="sheet">
-      <label class="f"><span data-t="tabH">Үй жұмысы</span><select id="hwSel"></select></label>
-      <div id="hwCfg" class="grid1"></div>
-    </div>
-    <div class="sheet">
-      <div class="filters"><label class="f"><span data-t="cGroup">Топ</span><select id="hwGroup"></select></label><label class="f"><span data-t="hwStatusF">Күйі</span><select id="hwStatus"></select></label></div>
-      <p class="stat" id="hwStat"></p>
-      <ul class="plain" id="hwList"></ul>
-    </div>
-    <div class="sheet" id="hwReview" hidden></div>
-    <details class="sheet"><summary class="stat" data-t="hwAnsT">Жауаптар (тек мұғалімге)</summary><ol class="ansl" id="hwAns"></ol></details>
+    <form class="sheet" id="hwForm">
+      <h2 data-t="hwAdd">Үй жұмысын жүктеу</h2>
+      <label class="f"><span data-t="hwName">Тақырыбы (мысалы, Бүтін сандар 689–858)</span><input id="hwTitle" required maxlength="80"></label>
+      <div class="filters"><label class="f"><span data-t="hwDate">Күні</span><input id="hwDate" required maxlength="10"></label>
+      <label class="f"><span data-t="hwFile">Файл (PDF немесе сурет)</span><input id="hwFileIn" type="file" accept="application/pdf,image/*" required></label></div>
+      <p class="stat" data-t="groupsFor">Қай топтар көреді</p><div class="chk" id="hwGroups"></div>
+      <button class="btn" id="hwUp" data-t="hwUpB">Жүктеу</button>
+      <p class="stat" id="hwUpMsg" role="status"></p>
+    </form>
+    <div class="sheet"><h2 data-t="hwListH">Жүктелген үй жұмыстары</h2><ul class="plain" id="hwFiles"></ul></div>
   </section>
 
   <section id="ttRank" class="grid1" hidden>
@@ -194,6 +196,6 @@
 
 <div class="lbx" id="lbx" hidden role="dialog" aria-modal="true"><button class="btn" id="lbxClose" data-t="close">Жабу</button><img id="lbxImg" alt=""></div>
 <a class="wa" id="waBtn" hidden target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C9.4 4 4 9.1 4 15.4c0 2.3.7 4.4 1.9 6.2L4.6 27l5.6-1.5c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.1 12-11.5S22.6 4 16 4z" fill="#fff"/><path d="M12.2 10.3c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1.1.5-.4.4-1.4 1.4-1.4 3.4s1.5 3.9 1.7 4.2c.2.3 2.8 4.4 6.9 6 3.4 1.3 4.1 1.1 4.8 1 .7-.1 2.4-1 2.7-1.9.3-.9.3-1.7.2-1.9-.1-.2-.4-.3-.8-.5l-2.7-1.3c-.4-.2-.6-.2-.9.2l-1.2 1.5c-.2.3-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7l-1.8-3.3z" fill="#1fa855"/></svg><span data-t="contact">Мұғалімге WhatsApp-қа жазу</span></a>
-<script type="module" src="js/app.js?v=1796654282"></script>
+<script type="module" src="js/app.js?v=1796655384"></script>
 </body>
 </html>

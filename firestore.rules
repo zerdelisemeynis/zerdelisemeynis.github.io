@@ -35,34 +35,13 @@ service cloud.firestore {
       allow update: if signed() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar','color']) && avatarOk();
     }
-    match /hw/{id} {
-      function hwOpen(hw) {
-        let c = get(/databases/$(database)/documents/config/hw).data.t[hw];
-        return c.active == true && me().group in c.groups;
-      }
-      allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
-      allow create: if isStudent()
-        && id == request.resource.data.hw + '__' + request.auth.uid
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == 'sent'
-        && hwOpen(request.resource.data.hw);
-      allow update: if isTeacher() || (signed() && resource.data.uid == request.auth.uid
-        && resource.data.status != 'checked'
-        && request.resource.data.status == 'sent'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photos','at','status','nm','group']));
-      allow delete: if isTeacher();
+    match /hwfiles/{id} {
+      allow read: if signed();
+      allow write: if isTeacher();
     }
-    match /hwph/{id} {
-      function photoOk() {
-        return request.resource.data.uid == request.auth.uid
-          && id.split('__')[1] == request.auth.uid
-          && request.resource.data.data is string
-          && request.resource.data.data.size() < 900000;
-      }
-      allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
-      allow create: if isStudent() && photoOk();
-      allow update: if isStudent() && resource.data.uid == request.auth.uid && photoOk();
-      allow delete: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
+    match /hwdata/{id} {
+      allow read: if signed();
+      allow write: if isTeacher();
     }
     match /retakes/{rid} {
       allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
