@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796658290";
-import {T} from "./i18n.js?v=1796658290";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796658541";
+import {T} from "./i18n.js?v=1796658541";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -122,7 +122,7 @@ function renderLB(){
   const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(!lbMine||l.group===profile.group)).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus):ptsOf(l.correct,l.bonus)}));
   if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus)});
   rows.sort((a,b)=>b.p-a.p||String(a.l.name).localeCompare(String(b.l.name)));
-  $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b>${esc(r.l.name)}</b>${icoHtml(r.l)}${r.u===me.uid?` <span class="stat">(${esc(tr("you"))})</span>`:""}${lbMine?"":`<br><span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
+  $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b>${esc(r.l.name)}</b>${icoHtml(r.l)}${r.u===me.uid?` <span class="stat">(${esc(tr("you"))})</span>`:""}${nickOf(r.l)?`<br><span class="nick">@${esc(nickOf(r.l))}</span>`:""}${lbMine?"":`<br><span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
 }
 $("rkMine").onclick=()=>{lbMine=true;renderLB()};$("rkAll").onclick=async()=>{lbMine=false;await loadAllGroups();renderLB()};
 async function loadAllGroups(){try{const s=await getDocs(collection(db,"groups"));s.docs.forEach(d=>groups[d.id]=d.data().name)}catch(e){}}
@@ -329,7 +329,7 @@ $("resHome2").onclick=()=>$("resHome").click();
 
 /* ---------- menu, icons, emoji ---------- */
 const ICONS=["👴🏿","🥷🏼","🧚🏻","🧝🏻‍♀️","🦁","🐼","🦊","🐨","🐝","🐳","🦦","🦥","🐉","🐦‍🔥"];
-const PREM=[["🥉",100],["🥈",200],["🥇",300],["🏅",400],["🎖️",500],["🏆",600],["💎",700],["🔮",800],["👑",900],["🌌",1000]];
+const PREM=[["🥉",100],["🥈",200],["🥇",300],["🦄",400],["🐯",500],["🦅",600],["💎",700],["🪐",800],["👑",900],["67",1000]];
 const premOf=i=>{const p=PREM.find(x=>x[0]===i);return p?p[1]:0};
 const iconOk=i=>ICONS.includes(i)||!!premOf(i);
 const mtOk=m=>m&&typeof m.s==="number"&&typeof m.m==="number"&&m.m>0&&/^\d{4}-\d{2}$/.test(m.d||"");
@@ -337,7 +337,9 @@ const monthName=d=>{const i=+String(d).slice(5,7)-1;return (tr("months")[i]||"")
 function myRank(){const ml=leaders[me.uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),ml.bonus):ptsOf(leaders[u].correct,leaders[u].bonus);
   const us=Object.keys(leaders).filter(u=>leaders[u].name&&leaders[u].group===profile.group);if(!us.includes(me.uid))us.push(me.uid);
   const mine=pts(me.uid);return {pos:1+us.filter(u=>u!==me.uid&&pts(u)>mine).length,of:us.length}}
-const icoHtml=l=>l&&iconOk(l.icon)?`<span class="ico${premOf(l.icon)?" prem":""}">${l.icon}</span>`:"";
+const badge=i=>i==="67"?`<span class="b67">67</span>`:i;
+const icoHtml=l=>l&&iconOk(l.icon)?`<span class="ico${premOf(l.icon)?" prem":""}${l.icon==="67"?" is67":""}">${badge(l.icon)}</span>`:"";
+const nickOf=l=>l&&typeof l.nick==="string"&&NICK_RE.test(l.nick)?l.nick:"";
 const dmy=v=>{const d=new Date(ms(v));return isNaN(d)||!ms(v)?"":String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getFullYear()).slice(2)};
 function openDrawer(sec){if(!me)return;$("drawer").hidden=false;$("mWa").style.display=profile?"":"none";$("dStu").hidden=!profile;document.body.classList.add("dopen");
   document.querySelectorAll(".mp").forEach(p=>p.hidden=p.id!==sec);document.querySelectorAll(".mi[data-m]").forEach(b=>b.setAttribute("aria-expanded",b.dataset.m===sec));
@@ -352,15 +354,16 @@ function renderDrawer(){
   $("dStu").hidden=!profile;if(!profile)return;
   const ml=leaders[me.uid]||{},mc=myCorrect(),left=20-mc%20;
   $("pAv").outerHTML=avHtml(ml,profile.name,me.uid,"xl").replace('<span class="av xl"','<button class="av xl" id="pAv" aria-label="'+esc(tr("avatarB"))+'"').replace(/<\/span>$/,"</button>");
-  $("pName").innerHTML=esc(profile.name)+icoHtml(ml);
+  $("pName").innerHTML=esc(profile.name)+icoHtml(ml);$("pNick").textContent=nickOf(ml)?"@"+nickOf(ml):"";$("pNick").hidden=!nickOf(ml);
   $("pGrp").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
   $("pZp").textContent=ptsOf(mc,ml.bonus);$("pBar").style.width=((mc%20)/20*100)+"%";
   $("pLeft").textContent=tr("zpLeft")(left)+" · "+tr("correctN")(mc);
   const rk=myRank(),mt=profile.mt;
   $("pStats").innerHTML=`<div><b>${mc}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div>`+(mtOk(mt)?`<div class="wide"><b>${mt.s}<small>/${mt.m}</small></b><span>${esc(tr("mtShort"))} · ${esc(monthName(mt.d))}${mtOk(profile.mtPrev)?` <i class="${mt.s/mt.m>=profile.mtPrev.s/profile.mtPrev.m?"up":"dn"}">${mt.s/mt.m>=profile.mtPrev.s/profile.mtPrev.m?"▲":"▼"} ${Math.abs(Math.round(mt.s/mt.m*100)-Math.round(profile.mtPrev.s/profile.mtPrev.m*100))}%</i>`:""}</span></div>`:"");
-  $("mIcCur").textContent=iconOk(ml.icon)?ml.icon:"";const myPts=ptsOf(mc,ml.bonus);
+  $("mIcCur").innerHTML=iconOk(ml.icon)?badge(ml.icon):"";const myPts=ptsOf(mc,ml.bonus);
   $("icList").innerHTML=`<button data-ic="" aria-pressed="${!iconOk(ml.icon)}" class="none">${esc(tr("iconNone"))}</button>`+ICONS.map(i=>`<button data-ic="${i}" aria-pressed="${ml.icon===i}">${i}</button>`).join("");
-  $("premList").innerHTML=PREM.map(([i,n])=>myPts>=n?`<button data-ic="${i}" class="prem" aria-pressed="${ml.icon===i}">${i}<small>${n}${n===1000?"+":""}</small></button>`:`<button class="prem locked" disabled aria-label="${esc(tr("premLock")(n))}"><span>${i}</span><small>🔒 ${n}${n===1000?"+":""}</small></button>`).join("");
+  $("premList").innerHTML=PREM.map(([i,n])=>myPts>=n?`<button data-ic="${i}" class="prem${i==="67"?" lim":""}" aria-pressed="${ml.icon===i}">${badge(i)}<small>${i==="67"?"LIMITED":n}</small></button>`:`<button class="prem locked${i==="67"?" lim":""}" disabled aria-label="${esc(tr("premLock")(n))}"><span>${badge(i)}</span><small>🔒 ${n}${n===1000?"+":""}</small></button>`).join("");
+  if(document.activeElement!==$("nickIn"))$("nickIn").value=nickOf(ml);$("mNkCur").textContent=nickOf(ml)?"@"+nickOf(ml):"";
   const done=mySubs.filter(x=>x.done&&T_by(x.tid)).sort((a,b)=>ms(b.finishedAt)-ms(a.finishedAt));
   $("rList").innerHTML=done.length?done.map(x=>{const t=T_by(x.tid),k=keys[x.tid],sc=k?grade(k.k,x.ans):null,n=t.q.length;
     return `<li><button data-vsub="${esc(x.id)}"><span class="rt">${esc(pick(t.title))}${x.n>1?" · "+esc(tr("attemptN")(x.n)):""}<br><span class="stat">${esc(dmy(x.finishedAt))}</span></span><b class="${sc!=null&&sc/n>=.7?"good":""}">${sc!=null?sc+"/"+n:"—"}</b></button></li>`}).join(""):`<li class="stat">${esc(tr("noRes"))}</li>`;
@@ -378,6 +381,22 @@ function renderMis(){
     return `<section class="sheet"><h2>${esc(pick(t.title))}</h2><p class="stat">${esc(tr("misN")(w.length,t.q.length))}</p><div class="grid1">${w.map(i=>errCard(t,k,ans[i],i,new Set(),false)).join("")}</div></section>`}).filter(Boolean);
   $("misList").innerHTML=parts.length?parts.join(""):`<div class="empty">${esc(tr(Object.keys(best).length?"noMis":"noRes"))}</div>`;
 }
+/* nickname */
+const NICK_RE=/^[A-Za-z0-9_.А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһ]{3,20}$/;
+const BAD=["хуй","хуе","хуё","хуя","хуи","пизд","ебат","ебан","ебал","ебу","ёб","еблан","бля","сука","суки","сучк","мудак","мудил","пидор","пидар","педик","гандон","гондон","залуп","дроч","шлюх","жоп","говн","дерьм","срать","сран","дебил","идиот","долбо","чмо","лох","урод","тупица","секс","порн","нахуй","впизд",
+  "қотақ","котак","сігей","сигей","сікт","сикт","жалап","жалаб","ақымақ","акымак","амың","амын","боқ","шешең",
+  "fuck","shit","bitch","dick","pussy","asshole","cunt","whore","slut","porn","sex","nigg","hui","huy","xuy","xui","huj","pizd","blya","blyat","suka","ebat","ebal","yeb","mudak","pidor","pidar","gandon","zalup","droch","shluh","govn","chmo","debil","lox","loh","qotaq","kotak","sigey","sikt","zhalap","akymak","aqymaq"];
+function nickBad(n){const low=n.toLowerCase(),lat=low.replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e").replace(/4/g,"a").replace(/@/g,"a").replace(/[_.]/g,"");
+  const look=lat.replace(/x/g,"х").replace(/a/g,"а").replace(/e/g,"е").replace(/o/g,"о").replace(/p/g,"р").replace(/c/g,"с").replace(/y/g,"у").replace(/k/g,"к").replace(/m/g,"м").replace(/h/g,"н").replace(/b/g,"в").replace(/t/g,"т");
+  const M={a:"а",b:"б",v:"в",g:"г",d:"д",e:"е",z:"з",i:"и",y:"й",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",r:"р",s:"с",t:"т",u:"у",f:"ф",h:"х",x:"х",c:"к",j:"й",q:"қ",w:"в"};
+  const phon=lat.replace(/shch|sch/g,"щ").replace(/sh/g,"ш").replace(/ch/g,"ч").replace(/zh/g,"ж").replace(/kh/g,"х").replace(/ts/g,"ц").replace(/y[ao]|i[ao]|j[ao]/g,"я").replace(/yu|iu|ju/g,"ю").replace(/yo|jo/g,"ё").replace(/[a-z]/g,c=>M[c]||c);
+  const phon2=phon.replace(/й/g,"ы"),tl=translit(lat).replace(/[^a-z]/g,"");
+  const vs=[lat,look,phon,phon2,tl,low.replace(/[_.]/g,"").replace(/ё/g,"е")];
+  return BAD.some(w=>vs.some(v=>v.includes(w.replace(/ё/g,"е"))||v.includes(w)))}
+$("mNkP").onsubmit=async e=>{e.preventDefault();const n=$("nickIn").value.trim().replace(/^@/,"");
+  if(n&&!NICK_RE.test(n)){$("nkMsg").textContent=tr("nickBadF");return}
+  if(n&&nickBad(n)){$("nkMsg").textContent=tr("nickBadW");return}
+  $("nkMsg").textContent=tr("saving");try{await setDoc(doc(db,"leader",me.uid),{nick:n},{merge:true});$("nkMsg").textContent=tr("avSaved")}catch(er){$("nkMsg").textContent=errText(er)}};
 /* share card as image */
 function rr(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
@@ -397,10 +416,13 @@ async function cardBlob(){
   if(okA){try{const im=await loadImg(ml.avatar);x.drawImage(im,cx-R,cy-R,2*R,2*R)}catch(e){}}
   else{x.fillStyle=ml.color&&COLORS.includes(ml.color)?ml.color:hashColor(me.uid);x.fillRect(cx-R,cy-R,2*R,2*R);x.fillStyle="#fff";x.font=`700 120px ${F}`;x.textAlign="center";x.textBaseline="middle";x.fillText(initials(profile.name),cx,cy+6)}
   x.restore();
-  if(iconOk(ml.icon)){x.fillStyle=premOf(ml.icon)?"#ffe58a":"#fff";x.beginPath();x.arc(cx+R*.74,cy+R*.74,58,0,7);x.fill();x.font="68px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(ml.icon,cx+R*.74,cy+R*.74+4)}
+  if(iconOk(ml.icon)){const bx=cx+R*.74,by=cy+R*.74;
+    if(ml.icon==="67"){const gg=x.createLinearGradient(bx-60,by-60,bx+60,by+60);gg.addColorStop(0,"#ffd84d");gg.addColorStop(.5,"#ff7a3d");gg.addColorStop(1,"#e0287a");x.fillStyle=gg;x.beginPath();x.arc(bx,by,64,0,7);x.fill();x.lineWidth=8;x.strokeStyle="#fff";x.stroke();
+      x.save();x.translate(bx,by);x.rotate(-.12);x.font=`900 italic 62px ${F}`;x.textAlign="center";x.textBaseline="middle";x.lineWidth=10;x.strokeStyle="#7a1240";x.strokeText("67",0,4);x.fillStyle="#fff";x.fillText("67",0,4);x.restore()}
+    else{x.fillStyle=premOf(ml.icon)?"#ffe58a":"#fff";x.beginPath();x.arc(bx,by,58,0,7);x.fill();x.font="68px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(ml.icon,bx,by+4)}}
   x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#fff";
   let fs=72;x.font=`800 ${fs}px ${F}`;while(x.measureText(profile.name).width>W-140&&fs>40){fs-=4;x.font=`800 ${fs}px ${F}`}x.fillText(profile.name,cx,680);
-  x.font=`600 38px ${F}`;x.fillStyle="rgba(255,255,255,.85)";x.fillText(groups[profile.group]?tr("grp")(groups[profile.group]):"",cx,740);
+  const nk=nickOf(ml);x.font=`600 38px ${F}`;x.fillStyle="rgba(255,255,255,.85)";x.fillText((nk?"@"+nk+"  ·  ":"")+(groups[profile.group]?tr("grp")(groups[profile.group]):""),cx,740);
   // tiles
   const tiles=[[ptsOf(mc,ml.bonus),"ZetPoint"],[String(mc),tr("stCorrect")],[rk.pos+"/"+rk.of,tr("stRank")]];
   const tw=(W-120-2*24)/3;tiles.forEach(([v,l],i)=>{const X=60+i*(tw+24),Y=800;x.fillStyle="rgba(255,255,255,.16)";rr(x,X,Y,tw,190,32);x.fill();
@@ -515,9 +537,10 @@ function renderStudents(){
   keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));keepSel("mvTo",grpOpts("",false));
   $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=tr("noGroups");
   const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
-  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label></td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
+  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label>${(T_lead[u]||{}).nick?`<div class="nick">@${esc(T_lead[u].nick)} <button class="link" data-nkclr="${esc(u)}">${esc(tr("nickClr"))}</button></div>`:""}</td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
 }
 $("sFilter").onchange=renderStudents;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-nkclr]");if(!b||!isTeacher)return;try{await setDoc(doc(db,"leader",b.dataset.nkclr),{nick:""},{merge:true})}catch(er){$("tErr").textContent=errText(er)}});
 $("sName").addEventListener("input",()=>{if($("sLogin").dataset.touched)return;$("sLogin").value=translit($("sName").value)});
 $("sLogin").addEventListener("input",()=>{$("sLogin").dataset.touched="1"});
 function translit(s){const m={а:"a",ә:"a",б:"b",в:"v",г:"g",ғ:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"i",і:"i",к:"k",қ:"q",л:"l",м:"m",н:"n",ң:"n",о:"o",ө:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ұ:"u",ү:"u",ф:"f",х:"h",һ:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sh",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"};

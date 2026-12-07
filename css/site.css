@@ -257,3 +257,20 @@ body.authed .wa{display:none}
 .icons button.locked span{filter:grayscale(1);opacity:.35}
 .icons button.locked small{color:var(--mute)}
 .ico.prem{display:inline-block;background:linear-gradient(160deg,#fff6cf,#ffd45a);border-radius:99px;padding:0 6px;box-shadow:0 0 0 1.5px #e0b030}
+.nick{font-size:12.5px;color:var(--mute);font-weight:500}
+.lb .nm .nick{color:var(--co)}
+.pnick{font-weight:600;font-size:15px;opacity:.95;margin-top:2px}
+.nkrow{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding:4px 4px 4px 12px}
+.nkrow span{font-weight:700;color:var(--co)}.nkrow input{flex:1;min-width:0;border:0;background:transparent;min-height:44px;font-weight:600}
+.nkrow input:focus-visible{outline:none}.nkrow:focus-within{box-shadow:0 0 0 2px var(--co)}
+.nkcur{font-size:13px!important;font-weight:600;color:var(--co)!important;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b67{display:inline-block;font:900 italic 1em/1 Montserrat,sans-serif;letter-spacing:-.5px;padding:.12em .32em .14em;border-radius:.45em;color:#fff;transform:rotate(-6deg);
+  background:linear-gradient(135deg,#ffd84d,#ff7a3d 50%,#e0287a);text-shadow:0 1px 0 #7a1240,0 0 6px rgba(122,18,64,.35);box-shadow:0 0 0 2px #fff,0 2px 8px rgba(224,40,122,.45);background-size:200% 200%;animation:g67 3s ease-in-out infinite}
+@keyframes g67{50%{background-position:100% 100%}}
+@media (prefers-reduced-motion:reduce){.b67{animation:none}}
+.ico.is67{background:none;box-shadow:none;padding:0 2px;font-size:.85em}
+.icons button.lim{background:linear-gradient(160deg,#ffe7f1,#ffd0b0);border-color:#ff7a3d}
+.icons button.lim small{color:#c2185b;letter-spacing:.5px}
+.icons button .b67{font-size:22px}
+.icons button.locked .b67{animation:none}
+.lb .nm{white-space:normal;overflow-wrap:anywhere}
