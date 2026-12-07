@@ -359,3 +359,11 @@ body.authed .wa{display:none}
 #bankBox .crb{display:none}
 #bankBox{margin-top:6px}
 .pname{display:flex;align-items:center;min-width:0}.pname .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pname .ico{flex:none}
+.tabs button{hyphens:manual;overflow-wrap:normal}
+.lb .nl{display:flex;align-items:center;gap:6px;min-width:0}
+.lb .nl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lb .nl .ico{flex:none;margin-left:0}.lb .nl .you{flex:none}
+.lb .ico.istx .btx{font-size:11px}
+.lb .ico{font-size:1.15em}
+.lb .nm{display:grid;gap:2px}.lb .fn{overflow-wrap:anywhere}
+.lb .sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lb .sub .ico{margin-left:0}
