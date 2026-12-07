@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796658876";
-import {T} from "./i18n.js?v=1796658876";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796659095";
+import {T} from "./i18n.js?v=1796659095";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -329,7 +329,9 @@ $("resHome2").onclick=()=>$("resHome").click();
 
 /* ---------- menu, icons, emoji ---------- */
 const ICONS=["👴🏿","🥷🏼","🧚🏻","🧝🏻‍♀️","🦁","🐼","🦊","🐨","🐝","🐳","🦦","🦥","🐉","🐦‍🔥"];
-const PREM=[["🥉",100],["🥈",200],["🥇",300],["🦄",400],["🐯",500],["🦅",600],["💎",700],["🪐",800],["👑",900],["67",1000]];
+const PREM=[["🏵️",100],["🔥",200],["🌬️",300],["AURA",400],["SIGMA",500],["MVP",600],["67",800],["VIP",900],["LEGEND",1000]];
+const TXB={AURA:["#7c3aed","#22d3ee","#f0abfc","#3b0764"],SIGMA:["#1f2937","#64748b","#e5e7eb","#000"],MVP:["#f59e0b","#fde047","#b45309","#78350f"],"67":["#ffd84d","#ff7a3d","#e0287a","#7a1240"],VIP:["#111","#3a2f0b","#facc15","#000"],LEGEND:["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7"]};
+const EMB={"🏵️":"bspin","🔥":"bfire","🌬️":"bwind"};
 const premOf=i=>{const p=PREM.find(x=>x[0]===i);return p?p[1]:0};
 const iconOk=i=>ICONS.includes(i)||!!premOf(i);
 const mtOk=m=>m&&typeof m.s==="number"&&typeof m.m==="number"&&m.m>0&&/^\d{4}-\d{2}$/.test(m.d||"");
@@ -339,8 +341,8 @@ function rankOf(uid){const l=leaders[uid]||{};const pts=u=>u===me.uid?ptsOf(myCo
 function myRank(){const ml=leaders[me.uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),ml.bonus):ptsOf(leaders[u].correct,leaders[u].bonus);
   const us=Object.keys(leaders).filter(u=>leaders[u].name&&leaders[u].group===profile.group);if(!us.includes(me.uid))us.push(me.uid);
   const mine=pts(me.uid);return {pos:1+us.filter(u=>u!==me.uid&&pts(u)>mine).length,of:us.length}}
-const badge=i=>i==="67"?`<span class="b67">67</span>`:i;
-const icoHtml=l=>l&&iconOk(l.icon)?`<span class="ico${premOf(l.icon)?" prem":""}${l.icon==="67"?" is67":""}">${badge(l.icon)}</span>`:"";
+const badge=i=>TXB[i]?`<span class="btx t${i}">${i}</span>`:EMB[i]?`<span class="bem ${EMB[i]}">${i}</span>`:i;
+const icoHtml=l=>l&&iconOk(l.icon)?`<span class="ico${premOf(l.icon)?" prem":""}${TXB[l.icon]?" istx":""}">${badge(l.icon)}</span>`:"";
 const statusOf=l=>l&&typeof l.status==="string"?l.status.slice(0,60):"";
 const nickOf=l=>l&&typeof l.nick==="string"&&NICK_RE.test(l.nick)?l.nick:"";
 const dmy=v=>{const d=new Date(ms(v));return isNaN(d)||!ms(v)?"":String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getFullYear()).slice(2)};
@@ -365,7 +367,7 @@ function renderDrawer(){
   $("pStats").innerHTML=`<div><b>${mc}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div>`+(mtOk(mt)?`<div class="wide"><b>${mt.s}<small>/${mt.m}</small></b><span>${esc(tr("mtShort"))} · ${esc(monthName(mt.d))}${mtOk(profile.mtPrev)?` <i class="${mt.s/mt.m>=profile.mtPrev.s/profile.mtPrev.m?"up":"dn"}">${mt.s/mt.m>=profile.mtPrev.s/profile.mtPrev.m?"▲":"▼"} ${Math.abs(Math.round(mt.s/mt.m*100)-Math.round(profile.mtPrev.s/profile.mtPrev.m*100))}%</i>`:""}</span></div>`:"");
   $("mIcCur").innerHTML=iconOk(ml.icon)?badge(ml.icon):"";const myPts=ptsOf(mc,ml.bonus);
   $("icList").innerHTML=`<button data-ic="" aria-pressed="${!iconOk(ml.icon)}" class="none">${esc(tr("iconNone"))}</button>`+ICONS.map(i=>`<button data-ic="${i}" aria-pressed="${ml.icon===i}">${i}</button>`).join("");
-  $("premList").innerHTML=PREM.map(([i,n])=>myPts>=n?`<button data-ic="${i}" class="prem${i==="67"?" lim":""}" aria-pressed="${ml.icon===i}">${badge(i)}<small>${i==="67"?"LIMITED":n}</small></button>`:`<button class="prem locked${i==="67"?" lim":""}" disabled aria-label="${esc(tr("premLock")(n))}"><span>${badge(i)}</span><small>🔒 ${n}${n===1000?"+":""}</small></button>`).join("");
+  $("premList").innerHTML=PREM.map(([i,n])=>myPts>=n?`<button data-ic="${i}" class="prem${TXB[i]?" lim":""}" aria-pressed="${ml.icon===i}">${badge(i)}<small>${n}${n===1000?"+":""}</small></button>`:`<button class="prem locked${TXB[i]?" lim":""}" disabled aria-label="${esc(tr("premLock")(n))}"><span>${badge(i)}</span><small>🔒 ${n}${n===1000?"+":""}</small></button>`).join("");
   if(document.activeElement!==$("nickIn"))$("nickIn").value=nickOf(ml);if(document.activeElement!==$("statusIn"))$("statusIn").value=statusOf(ml);$("mNkCur").textContent=nickOf(ml)?"@"+nickOf(ml):"";
   const done=mySubs.filter(x=>x.done&&T_by(x.tid)).sort((a,b)=>ms(b.finishedAt)-ms(a.finishedAt));
   $("rList").innerHTML=done.length?done.map(x=>{const t=T_by(x.tid),k=keys[x.tid],sc=k?grade(k.k,x.ans):null,n=t.q.length;
@@ -432,8 +434,10 @@ async function cardBlob(){
   else{x.fillStyle=ml.color&&COLORS.includes(ml.color)?ml.color:hashColor(me.uid);x.fillRect(cx-R,cy-R,2*R,2*R);x.fillStyle="#fff";x.font=`700 120px ${F}`;x.textAlign="center";x.textBaseline="middle";x.fillText(initials(profile.name),cx,cy+6)}
   x.restore();
   if(iconOk(ml.icon)){const bx=cx+R*.74,by=cy+R*.74;
-    if(ml.icon==="67"){const gg=x.createLinearGradient(bx-60,by-60,bx+60,by+60);gg.addColorStop(0,"#ffd84d");gg.addColorStop(.5,"#ff7a3d");gg.addColorStop(1,"#e0287a");x.fillStyle=gg;x.beginPath();x.arc(bx,by,64,0,7);x.fill();x.lineWidth=8;x.strokeStyle="#fff";x.stroke();
-      x.save();x.translate(bx,by);x.rotate(-.12);x.font=`900 italic 62px ${F}`;x.textAlign="center";x.textBaseline="middle";x.lineWidth=10;x.strokeStyle="#7a1240";x.strokeText("67",0,4);x.fillStyle="#fff";x.fillText("67",0,4);x.restore()}
+    if(TXB[ml.icon]){const t=ml.icon,cs=TXB[t];x.font=`900 italic ${t.length>4?44:56}px ${F}`;const tw=x.measureText(t).width+44,th=84;
+      x.save();x.translate(bx,by);x.rotate(-.1);const gg=x.createLinearGradient(-tw/2,-th/2,tw/2,th/2);const st=t==="LEGEND"?cs:cs.slice(0,3);st.forEach((c,i)=>gg.addColorStop(i/(st.length-1),c));
+      x.fillStyle=gg;rr(x,-tw/2,-th/2,tw,th,24);x.fill();x.lineWidth=7;x.strokeStyle=t==="VIP"?"#facc15":"#fff";x.stroke();
+      x.textAlign="center";x.textBaseline="middle";x.lineWidth=8;x.strokeStyle=cs[3]||"#000";x.strokeText(t,0,4);x.fillStyle=t==="VIP"?"#facc15":"#fff";x.fillText(t,0,4);x.restore()}
     else{x.fillStyle=premOf(ml.icon)?"#ffe58a":"#fff";x.beginPath();x.arc(bx,by,58,0,7);x.fill();x.font="68px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(ml.icon,bx,by+4)}}
   x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#fff";
   const ttl=nickOf(ml)||profile.name;let fs=76;x.font=`800 ${fs}px ${F}`;while(x.measureText(ttl).width>W-140&&fs>40){fs-=4;x.font=`800 ${fs}px ${F}`}x.fillText(ttl,cx,680);

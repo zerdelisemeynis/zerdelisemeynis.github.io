@@ -33,7 +33,7 @@ service cloud.firestore {
           && (!('status' in request.resource.data) || (request.resource.data.status is string && request.resource.data.status.size() <= 60));
       }
       function premNeed() {
-        return {'🥉':100,'🥈':200,'🥇':300,'🦄':400,'🐯':500,'🦅':600,'💎':700,'🪐':800,'👑':900,'67':1000};
+        return {'🏵️':100,'🔥':200,'🌬️':300,'AURA':400,'SIGMA':500,'MVP':600,'67':800,'VIP':900,'LEGEND':1000};
       }
       function premOk(d) {
         return !('icon' in request.resource.data) || !(request.resource.data.icon in premNeed())
