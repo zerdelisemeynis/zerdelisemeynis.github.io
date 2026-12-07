@@ -358,3 +358,4 @@ body.authed .wa{display:none}
 #bankBox .bank{margin-top:0}
 #bankBox .crb{display:none}
 #bankBox{margin-top:6px}
+.pname{display:flex;align-items:center;min-width:0}.pname .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pname .ico{flex:none}

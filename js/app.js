@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796661642";
-import {T} from "./i18n.js?v=1796661642";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796661715";
+import {T} from "./i18n.js?v=1796661715";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -375,7 +375,7 @@ function renderDrawer(){
   const ml=leaders[me.uid]||{},mc=myCorrect(),left=20-mc%20;
   $("prAv").innerHTML=avHtml(ml,profile.name,me.uid,"xl");renderBank();
   $("pAv").outerHTML=avHtml(ml,profile.name,me.uid,"xl").replace('<span class="av xl"','<button class="av xl" id="pAv" aria-label="'+esc(tr("avatarB"))+'"').replace(/<\/span>$/,"</button>");
-  $("pName").innerHTML=esc(nickOf(ml)||profile.name)+icoHtml(ml);const st=statusOf(ml);$("pStatus").textContent=st;$("pStatus").hidden=!st;
+  $("pName").innerHTML=`<span class="pn">${esc(nickOf(ml)||profile.name)}</span>`+icoHtml(ml);const st=statusOf(ml);$("pStatus").textContent=st;$("pStatus").hidden=!st;
   $("pGrp").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
   $("pZp").textContent=ptsOf(mc,ml.bonus);$("pBar").style.width=((mc%20)/20*100)+"%";
   $("pLeft").textContent=tr("nowN")(mc)+" "+tr("zpLeft")(left);
