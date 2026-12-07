@@ -187,3 +187,5 @@ textarea.ci{width:100%;min-height:80px}
 .kpad button{min-height:54px;font:600 24px Inter,sans-serif;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:inherit;cursor:pointer;touch-action:manipulation}
 .kpad button:active{background:var(--co2)}
 .kpad .kneg{color:var(--coral);font-size:30px}.kpad .kdel{background:#f6f8f1}
+.resTop{margin-top:14px;background:#fff;color:var(--co);min-height:44px;padding:0 18px;border-radius:12px;font-weight:700}
+@media (max-width:560px){#outBtn{margin-left:auto;min-height:38px;font-size:15px;padding:0 14px}}
