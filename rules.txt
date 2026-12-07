@@ -27,7 +27,8 @@ service cloud.firestore {
           && (!('nick' in nd()) || (nd().nick is string && (nd().nick == '' || nd().nick.matches('^[A-Za-z0-9_.А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһ]{3,20}$'))))
           && (!('status' in nd()) || (nd().status is string && nd().status.size() <= 60));
       }
-      function premOk(o) { return !('icon' in nd()) || !(nd().icon in prem()) || (o != null && math.floor(o.get('correct', 0) / 20) * 3 + o.get('bonus', 0) >= prem()[nd().icon]); }
+      function premOk(o) { return !('icon' in nd()) || ((!(nd().icon in prem()) || (o != null && math.floor(o.get('correct', 0) / 20) * 3 + o.get('bonus', 0) >= prem()[nd().icon]))
+        && (!(nd().icon in ['XOXO','TESTER']) || (o != null && nd().icon in o.get('grants', [])))); }
       allow read: if signed();
       allow write: if isTeacher();
       allow create: if mine(uid) && nd().keys().hasOnly(['avatar','color','icon','nick','status']) && okData() && premOk(null);
