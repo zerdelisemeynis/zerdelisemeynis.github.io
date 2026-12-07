@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796662946";
-import {T} from "./i18n.js?v=1796662946";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796663259";
+import {T} from "./i18n.js?v=1796663259";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -231,11 +231,20 @@ function askStart(tid){
   if(last&&!last.done){resume(last);return}
   dialog(tr("startSure"),tr("startP")(cfg[tid].min,t.q.length),tr("start"),()=>startNew(t,last?last.n+1:1));
 }
+async function diagStart(t,n,data){const out=[];
+  try{const c=await getDoc(doc(db,"config","tests"));const x=c.exists()&&(c.data().t||{})[t.id];
+    if(!x)out.push("cfg:нет");else{if(x.active!==true)out.push("active:"+x.active);if(!(x.groups||[]).includes(profile.group))out.push("group:"+profile.group+"∉"+JSON.stringify(x.groups));if(x.min*60!==data.lim)out.push("lim:"+data.lim+"≠"+x.min*60+"("+typeof x.min+")")}}catch(e){out.push("cfgErr")}
+  try{const st=await getDoc(doc(db,"students",me.uid));if(!st.exists())out.push("student:нет");else if(st.data().group!==profile.group)out.push("grp:"+st.data().group)}catch(e){out.push("stErr")}
+  if(n>1){try{const r=await getDoc(doc(db,"retakes",t.id+"__"+me.uid));out.push("upTo:"+(r.exists()?r.data().upTo:"нет")+" n:"+n)}catch(e){out.push("retErr:"+e.code)}
+    try{const p=await getDoc(doc(db,"subs",subId(t.id,me.uid,n-1)));if(!p.exists())out.push("prev:нет")}catch(e){out.push("prevErr")}
+    try{const q=await getDoc(doc(db,"subs",id0(t.id,n)));if(q.exists())out.push("exists:"+n)}catch(e){out.push("cur:"+(e.code||""))}}
+  return out.join(" ")}
+const id0=(tid,n)=>subId(tid,me.uid,n);
 async function startNew(t,n){
   $("homeErr").textContent="";
   const id=subId(t.id,me.uid,n),data={uid:me.uid,tid:t.id,n,nm:profile.name,group:profile.group,ans:isNum(t)?Array(t.q.length).fill(""):"-".repeat(t.q.length),i:0,exits:0,away:0,done:false,mode:"",unc:[],startedAt:serverTimestamp(),lim:(cfg[t.id].min||0)*60};
   try{await setDoc(doc(db,"subs",id),data);const d=await getDoc(doc(db,"subs",id));const s={id,...d.data()};mySubs.push(s);resume(s)}
-  catch(er){$("homeErr").textContent=errText(er)}
+  catch(er){$("homeErr").textContent=errText(er);if(/permission/.test(er.code||""))diagStart(t,n,data).then(m=>{if(m)$("homeErr").textContent=errText(er)+" · "+m})}
 }
 function resume(s){
   const t=T_by(s.tid);if(!t)return;
