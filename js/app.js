@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796664513";
-import {T} from "./i18n.js?v=1796664513";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796664700";
+import {T} from "./i18n.js?v=1796664700";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -186,7 +186,7 @@ function renderHome(){
   $("hiName").textContent=tr("hi")((profile.name||"").split(" ")[0]||profile.name);
   $("hiIco").innerHTML=icoHtml(leaders[me.uid]);
   $("mbAv").innerHTML=avHtml(leaders[me.uid],profile.name,me.uid,"mini");
-  const mt=profile.mt;$("myMt").hidden=!mtOk(mt);if(mtOk(mt)){$("myMtS").textContent=mt.s+"/"+mt.m;$("myMtL").textContent=tr("mtTiny")}
+  const mt=profile.mt;$("myMt").hidden=!mtOk(mt);if(mtOk(mt)){{const t=mtTot(mt);$("myMtS").textContent=t.s+"/"+t.m}$("myMtL").textContent=tr("mtTiny")}
   $("hiGroup").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
   const mc=myCorrect(),ml=leaders[me.uid]||{};
   $("myAv").outerHTML=avHtml(ml,profile.name,me.uid,"big").replace('<span class="av big"','<button class="av big" id="myAv" aria-label="'+esc(tr("avatarB"))+'"').replace(/<\/span>$/,"</button>");
@@ -359,7 +359,11 @@ const SPEC=["XOXO","TESTER"];
 const EMB={"🏵️":"bspin","🔥":"bfire","🌬️":"bwind"};
 const premOf=i=>{const p=PREM.find(x=>x[0]===i);return p?p[1]:0};
 const iconOk=i=>ICONS.includes(i)||!!premOf(i)||SPEC.includes(i);
-const mtOk=m=>m&&typeof m.s==="number"&&typeof m.m==="number"&&m.m>0&&/^\d{4}-\d{2}$/.test(m.d||"");
+const isN=v=>typeof v==="number"&&isFinite(v);
+const mtParts=m=>m?[isN(m.s)&&m.m>0?{k:"math",s:m.s,m:m.m}:null,isN(m.q)&&m.qm>0?{k:"quant",s:m.q,m:m.qm}:null].filter(Boolean):[];
+const mtOk=m=>!!m&&/^\d{4}-\d{2}$/.test(m.d||"")&&mtParts(m).length>0;
+const mtTot=m=>{const p=mtParts(m);return {s:p.reduce((a,x)=>a+x.s,0),m:p.reduce((a,x)=>a+x.m,0)}};
+const mtLbl=k=>tr(k==="math"?"mtMath":"mtQuant");
 const monthName=d=>{const i=+String(d).slice(5,7)-1;return (tr("months")[i]||"")+" "+String(d).slice(0,4)};
 function rankOf(uid){const l=leaders[uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),(leaders[u]||{}).bonus):ptsOf(leaders[u].correct,leaders[u].bonus);
   const us=Object.keys(leaders).filter(u=>leaders[u].name&&leaders[u].group===l.group);const mine=pts(uid);return {pos:1+us.filter(u=>u!==uid&&pts(u)>mine).length,of:us.length}}
@@ -392,7 +396,8 @@ function renderDrawer(){
   $("pZp").textContent=ptsOf(mc,ml.bonus);$("pBar").style.width=((mc%20)/20*100)+"%";
   $("pLeft").textContent=tr("nowN")(mc)+" "+tr("zpLeft")(left);
   const rk=myRank(),mt=profile.mt;
-  $("pStats").innerHTML=`<div><b>${mc}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div>`+(mtOk(mt)?`<div class="wide"><b>${mt.s}<small>/${mt.m}</small></b><span>${esc(tr("mtShort"))} · ${esc(monthName(mt.d))}${mtOk(profile.mtPrev)?` <i class="${mt.s/mt.m>=profile.mtPrev.s/profile.mtPrev.m?"up":"dn"}">${mt.s/mt.m>=profile.mtPrev.s/profile.mtPrev.m?"▲":"▼"} ${Math.abs(Math.round(mt.s/mt.m*100)-Math.round(profile.mtPrev.s/profile.mtPrev.m*100))}%</i>`:""}</span></div>`:"");
+  $("pStats").innerHTML=`<div><b>${mc}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div>`+(mtOk(mt)?(()=>{const t=mtTot(mt),pv=mtOk(profile.mtPrev)?mtTot(profile.mtPrev):null,d=pv?Math.round(t.s/t.m*100)-Math.round(pv.s/pv.m*100):0;
+    return `<div class="wide mtw"><div class="mth"><span>${esc(tr("mtShort"))} · ${esc(monthName(mt.d))}</span>${pv?`<i class="${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${Math.abs(d)}%</i>`:""}</div><div class="mtp">${mtParts(mt).map(p=>`<div><b>${p.s}<small>/${p.m}</small></b><span>${esc(mtLbl(p.k))}</span></div>`).join("")}</div></div>`})():"");
   $("mIcCur").innerHTML=iconOk(ml.icon)?badge(ml.icon):"";const myPts=ptsOf(mc,ml.bonus);
   $("icList").innerHTML=`<button data-ic="" aria-pressed="${!iconOk(ml.icon)}" class="none">${esc(tr("iconNone"))}</button>`+ICONS.map(i=>`<button data-ic="${i}" aria-pressed="${ml.icon===i}">${i}</button>`).join("");
   $("premList").innerHTML=PREM.map(([i,n])=>myPts>=n?`<button data-ic="${i}" class="prem${TXB[i]?" lim":""}" aria-pressed="${ml.icon===i}">${badge(i)}<small>${n}${n===1000?"+":""}</small></button>`:`<button class="prem locked${TXB[i]?" lim":""}" disabled aria-label="${esc(tr("premLock")(n))}"><span>${badge(i)}</span><small class="lk">🔒 ${n}${n===1000?"+":""} ZP</small></button>`).join("");
@@ -500,11 +505,12 @@ async function cardBlob(){
     x.font=`700 24px ${F}`;x.fillStyle=hi?"rgba(59,42,0,.8)":"rgba(255,255,255,.8)";x.fillText(l,X+tw/2,y+138)});
   y+=th+34;
   // monthly test
-  if(mtOk(mt)&&y<H-260){const hh=150;x.save();x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=24;x.fillStyle="#fff";rr(x,72,y,W-144,hh,30);x.fill();x.restore();
-    const p=mt.s/mt.m,rx=72+90,ry=y+hh/2;x.lineWidth=14;x.strokeStyle="#e5f2d0";x.beginPath();x.arc(rx,ry,48,0,7);x.stroke();x.strokeStyle="#4e840e";x.lineCap="round";x.beginPath();x.arc(rx,ry,48,-Math.PI/2,-Math.PI/2+p*2*Math.PI);x.stroke();x.lineCap="butt";
+  if(mtOk(mt)&&y<H-260){const hh=150,parts=mtParts(mt),t=mtTot(mt);x.save();x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=24;x.fillStyle="#fff";rr(x,72,y,W-144,hh,30);x.fill();x.restore();
+    const p=t.s/t.m,rx=72+90,ry=y+hh/2;x.lineWidth=14;x.strokeStyle="#e5f2d0";x.beginPath();x.arc(rx,ry,48,0,7);x.stroke();x.strokeStyle="#4e840e";x.lineCap="round";x.beginPath();x.arc(rx,ry,48,-Math.PI/2,-Math.PI/2+p*2*Math.PI);x.stroke();x.lineCap="butt";
     x.fillStyle="#3b6609";x.font=`800 30px ${F}`;x.textAlign="center";x.textBaseline="middle";x.fillText(Math.round(p*100)+"%",rx,ry+2);x.textBaseline="alphabetic";
-    x.textAlign="left";x.fillStyle="#10291b";x.font=`800 34px ${F}`;x.fillText(tr("mtShort"),rx+80,y+66);x.fillStyle="#557063";x.font=`600 26px ${F}`;x.fillText(monthName(mt.d),rx+80,y+106);
-    x.textAlign="right";x.fillStyle="#3b6609";x.font=`800 70px ${F}`;x.fillText(mt.s+"/"+mt.m,W-110,y+100);y+=hh+30}
+    x.textAlign="left";x.fillStyle="#10291b";x.font=`800 28px ${F}`;x.fillText(tr("mtTiny"),rx+78,y+64);x.fillStyle="#557063";x.font=`600 22px ${F}`;x.fillText(monthName(mt.d),rx+78,y+100);
+    const cw=parts.length>1?210:260;parts.forEach((pp,i)=>{const X=W-100-(parts.length-1-i)*cw;x.textAlign="right";x.fillStyle="#3b6609";x.font=`800 ${parts.length>1?44:62}px ${F}`;x.fillText(pp.s+"/"+pp.m,X,y+84);x.fillStyle="#557063";x.font=`700 22px ${F}`;x.fillText(tr(pp.k==="math"?"mtMathS":"mtQuantS"),X,y+118)});
+    y+=hh+30}
   // footer
   x.strokeStyle="rgba(255,255,255,.15)";x.lineWidth=2;x.beginPath();x.moveTo(72,H-118);x.lineTo(W-72,H-118);x.stroke();
   x.textAlign="left";x.fillStyle="rgba(255,255,255,.85)";x.font=`700 28px ${F}`;x.fillText("zerdelisemeynis.github.io",72,H-72);
@@ -602,14 +608,17 @@ $("copyRank").onclick=()=>{const ft=$("rTest").value;if(ft==="__zp"){copyText(zp
 function renderMt(){
   keepSel("mtGroup",grpOpts("",false));if(!$("mtMonth").value){const d=new Date();$("mtMonth").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
   const g=$("mtGroup").value,d=$("mtMonth").value,rows=Object.entries(T_stu).filter(([u,s])=>s.group===g).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
-  const keep={};document.querySelectorAll("#mtRows input").forEach(i=>keep[i.dataset.mt]=i.value);
-  $("mtRows").innerHTML=rows.map(([u,s])=>{const v=u in keep?keep[u]:(s.mt&&s.mt.d===d?s.mt.s:"");return `<label class="mtrow"><span>${esc(s.name)}</span><input type="number" inputmode="numeric" min="0" max="200" data-mt="${esc(u)}" value="${esc(v)}"></label>`}).join("")||`<p class="stat">${esc(tr("noData"))}</p>`;
+  const keep={};document.querySelectorAll("#mtRows input").forEach(i=>keep[i.dataset.mt+"|"+i.dataset.k]=i.value);
+  const val=(u,s,k)=>(u+"|"+k) in keep?keep[u+"|"+k]:(s.mt&&s.mt.d===d&&isN(s.mt[k])?s.mt[k]:"");
+  $("mtRows").innerHTML=rows.length?`<div class="mtrow mthd"><span></span><em>${esc(tr("mtMathS"))}</em><em>${esc(tr("mtQuantS"))}</em></div>`+rows.map(([u,s])=>`<div class="mtrow"><span>${esc(s.name)}</span><input type="number" inputmode="numeric" min="0" max="1000" data-mt="${esc(u)}" data-k="s" value="${esc(val(u,s,"s"))}" aria-label="${esc(tr("mtMath"))}"><input type="number" inputmode="numeric" min="0" max="1000" data-mt="${esc(u)}" data-k="q" value="${esc(val(u,s,"q"))}" aria-label="${esc(tr("mtQuant"))}"></div>`).join(""):`<p class="stat">${esc(tr("noData"))}</p>`;
 }
 $("mtGroup").onchange=()=>{$("mtRows").innerHTML="";renderMt()};$("mtMonth").onchange=()=>{$("mtRows").innerHTML="";renderMt()};
-$("mtForm").onsubmit=async e=>{e.preventDefault();const d=$("mtMonth").value,m=+$("mtMax").value;if(!/^\d{4}-\d{2}$/.test(d)||!(m>0))return;
-  $("mtSave").disabled=true;$("mtMsg").textContent=tr("saving");let n=0;
-  try{for(const i of document.querySelectorAll("#mtRows input")){if(i.value==="")continue;const s=Math.max(0,Math.min(m,Math.round(+i.value))),u=i.dataset.mt,st=T_stu[u]||{};
-      const upd={mt:{d,s,m}};if(st.mt&&st.mt.d!==d)upd.mtPrev=st.mt;await updateDoc(doc(db,"students",u),upd);n++}
+$("mtForm").onsubmit=async e=>{e.preventDefault();const d=$("mtMonth").value,m=+$("mtMax").value,qm=+$("mtMaxQ").value;if(!/^\d{4}-\d{2}$/.test(d)||!(m>0)||!(qm>0))return;
+  $("mtSave").disabled=true;$("mtMsg").textContent=tr("saving");let n=0;const by={};
+  document.querySelectorAll("#mtRows input[data-mt]").forEach(i=>{if(i.value==="")return;(by[i.dataset.mt]=by[i.dataset.mt]||{})[i.dataset.k]=+i.value});
+  try{for(const [u,v] of Object.entries(by)){const st=T_stu[u]||{},mt={d,m,qm};
+      if(isN(v.s))mt.s=Math.max(0,Math.min(m,Math.round(v.s)));if(isN(v.q))mt.q=Math.max(0,Math.min(qm,Math.round(v.q)));
+      const upd={mt};if(st.mt&&st.mt.d!==d)upd.mtPrev=st.mt;await updateDoc(doc(db,"students",u),upd);n++}
     $("mtMsg").textContent=tr("mtSaved")(n)}catch(er){$("mtMsg").textContent=errText(er)}finally{$("mtSave").disabled=false}};
 let edU=null;
 function openEd(u){edU=u;const s=T_stu[u]||{},l=T_lead[u]||{};$("edTitle").textContent=s.name||"";$("edName").value=s.name||"";$("edNick").value=l.nick||"";$("edStatus").value=l.status||"";
