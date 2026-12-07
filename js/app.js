@@ -258,9 +258,12 @@ function renderQ(){
 }
 function setAns(o){const r=cur.run,a2=[...r.ans];a2[r.i]=a2[r.i]===o?"-":o;r.ans=a2.join("");renderQ();queueSave()}
 function setNum(v){const r=cur.run,a2=arr(r.ans).slice();a2[r.i]=normNum(v).slice(0,12);r.ans=a2;renderQ();queueSave()}
-$("numIn").addEventListener("input",e=>{const v=e.target.value.replace(/[^0-9\-−+.,]/g,"");if(v!==e.target.value)e.target.value=v;setNum(v)});
-$("numIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go(cur.run.i+1);$("numIn").focus()}});
-$("numNeg").onclick=()=>{const v=$("numIn").value.replace(/^[−\-]/,"");const nv=$("numIn").value.match(/^[−\-]/)?v:"−"+v;$("numIn").value=nv;setNum(nv);$("numIn").focus()};
+const cleanNum=v=>{v=String(v).replace(/[^0-9\-−]/g,"").replace(/-/g,"−");const neg=v.startsWith("−");v=v.replace(/−/g,"");return (neg?"−":"")+v.slice(0,10)};
+$("numIn").addEventListener("input",e=>{const v=cleanNum(e.target.value);if(v!==e.target.value)e.target.value=v;setNum(v)});
+$("numIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go(cur.run.i+1)}});
+$("kpad").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;let v=$("numIn").value;
+  if(k==="⌫")v=v.slice(0,-1);else if(k==="−"){if(v==="")v="−";else return;}else v=v+k;
+  v=cleanNum(v);$("numIn").value=v;setNum(v)});
 function go(i){cur.run.i=Math.max(0,Math.min(cur.t.q.length-1,i));renderQ();saveLocal();window.scrollTo({top:0})}
 $("opts").onclick=e=>{const b=e.target.closest("[data-o]");if(b)setAns(b.dataset.o)};
 $("grid").onclick=e=>{const b=e.target.closest("[data-j]");if(b)go(+b.dataset.j)};
