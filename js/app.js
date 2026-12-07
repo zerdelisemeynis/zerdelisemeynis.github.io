@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796662861";
-import {T} from "./i18n.js?v=1796662861";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796662946";
+import {T} from "./i18n.js?v=1796662946";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -209,7 +209,9 @@ function renderHome(){
     let st="",acts="";
     if(last&&!last.done){st=`<p class="run">${esc(tr("inRun"))}</p>`;acts=`<button class="btn" data-go="${id}">${tr("cont")}</button>`}
     else if(last){st=`<p class="done">${k?esc(tr("res")(grade(k.k,last.ans),t.q.length)):""}${last.n>1?" · "+esc(tr("attemptN")(last.n)):""}</p>`;
-      acts=`<button class="btn" data-view="${id}">${tr("view")}</button>`+((myRet[t.id]||1)>=last.n+1?`<button class="ghost" data-go="${id}">${tr("again")}</button>`:"")}
+      const canRe=(myRet[t.id]||1)>=last.n+1,wa=$("mWa").hidden?"":$("mWa").getAttribute("href");
+      acts=`<button class="btn" data-view="${id}">${tr("view")}</button>`+(canRe?`<button class="ghost" data-go="${id}">${tr("again")}</button>`:"");
+      if(!canRe)st+=`<p class="rehint">${esc(tr("reHint"))}${wa?` <a href="${esc(wa)}" target="_blank" rel="noopener">${esc(tr("reWrite"))}</a>`:""}</p>`}
     else acts=`<button class="btn" data-go="${id}">${tr("start")}</button>`;
     const ic=t.sec==="quant"?`<div class="ic q">A?B</div>`:t.sec==="extra"?`<div class="ic t">+</div>`:t.sec==="topic"?`<div class="ic t">§</div>`:`<div class="ic">∑</div>`;
     return `<article class="tc">${ic}<div><h3>${esc(pick(t.title))}</h3><p>${esc(info)}</p>${st}</div><div class="acts">${acts}</div></article>`}).join("");
@@ -717,4 +719,4 @@ $("impGo").onclick=async()=>{
 };
 
 applyLang();
-getDoc(doc(db,"config","site")).then(d=>{const w=d.exists()&&String(d.data().wa||"").replace(/\D/g,"");if(w){$("waBtn").href="https://wa.me/"+w;$("waBtn").hidden=false;$("mWa").href="https://wa.me/"+w;$("mWa").hidden=false;$("waNum").value=w}}).catch(()=>{});
+getDoc(doc(db,"config","site")).then(d=>{const w=d.exists()&&String(d.data().wa||"").replace(/\D/g,"");if(w){$("waBtn").href="https://wa.me/"+w;$("waBtn").hidden=false;$("mWa").href="https://wa.me/"+w;$("mWa").hidden=false;if(profile&&!$("vHome").hidden)renderHome();$("waNum").value=w}}).catch(()=>{});
