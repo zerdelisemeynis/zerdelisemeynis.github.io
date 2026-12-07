@@ -42,9 +42,9 @@ function avHtml(l,name,uid,cls){l=l||{};const ok=typeof l.avatar==="string"&&/^d
 const ptsOf=(correct,bonus)=>Math.floor((correct||0)/20)*3+(bonus||0);
 
 /* ---------- state ---------- */
-let leaders={},T_lead={},TESTS=[],me=null,profile=null,isTeacher=false,groups={},cfg={},mySubs=[],myRet={},keys={},tab=ls.get("zr_tab","math"),cur=null,curRes=null,tick=null,saveT=null,unsub=[];
+let HWS=[],hwCfg={},myHw={},hwDraft={},T_hwcfg={},T_hw={},hwSelId="",leaders={},T_lead={},TESTS=[],me=null,profile=null,isTeacher=false,groups={},cfg={},mySubs=[],myRet={},keys={},tab=ls.get("zr_tab","math"),cur=null,curRes=null,tick=null,saveT=null,unsub=[];
 const T_by=id=>TESTS.find(t=>t.id===id);
-const testsReady=fetch("data/tests.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{TESTS=d}).catch(()=>{TESTS=[]});
+const testsReady=Promise.all([fetch("data/tests.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{TESTS=d}).catch(()=>{TESTS=[]}),fetch("data/hw.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{HWS=d}).catch(()=>{HWS=[]})]);
 
 /* ---------- language ---------- */
 function applyLang(){
@@ -66,12 +66,6 @@ $("loginForm").onsubmit=async e=>{
   try{await signInWithEmailAndPassword(auth,emailOf(lg),pw)}
   catch(er){$("lgErr").textContent=/invalid|wrong|not-found|user-disabled/.test(er.code||"")?tr("badLogin"):errText(er)}
 };
-$("setupForm").onsubmit=async e=>{
-  e.preventDefault();$("stErr").textContent="";
-  if($("stPass").value!==$("stPass2").value){$("stErr").textContent=tr("passMismatch");return}
-  try{await createUserWithEmailAndPassword(auth,TEACHER_EMAIL,$("stPass").value)}
-  catch(er){$("stErr").textContent=/email-already-in-use/.test(er.code||"")?tr("exists"):errText(er)}
-};
 $("outBtn").onclick=async()=>{stopAll();await signOut(auth)};
 function stopAll(){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];clearInterval(tick);cur=null;curRes=null}
 
@@ -92,11 +86,15 @@ onAuthStateChanged(auth,async u=>{
 /* ---------- student ---------- */
 async function loadStudent(){
   $("avPanel").hidden=true;$("avMsg").textContent="";lbMine=true;
-  const [c,g,s,r]=await Promise.all([
+  const [c,g,s,r,hc,hs]=await Promise.all([
     getDoc(doc(db,"config","tests")),
     getDoc(doc(db,"groups",profile.group)).catch(()=>null),
     getDocs(query(collection(db,"subs"),where("uid","==",me.uid))),
-    getDocs(query(collection(db,"retakes"),where("uid","==",me.uid)))]);
+    getDocs(query(collection(db,"retakes"),where("uid","==",me.uid))),
+    getDoc(doc(db,"config","hw")).catch(()=>null),
+    getDocs(query(collection(db,"hw"),where("uid","==",me.uid))).catch(()=>null)]);
+  hwCfg=hc&&hc.exists()?(hc.data().t||{}):{};myHw={};if(hs)hs.docs.forEach(d=>{const x=d.data();myHw[x.hw]=x});hwDraft={};
+  if(!ls.get("zr_tab",null)&&myHwList().length)tab="hw";
   cfg=c.exists()?(c.data().t||{}):{};
   groups={};if(g&&g.exists())groups[profile.group]=g.data().name;
   mySubs=s.docs.map(d=>({id:d.id,...d.data()}));
@@ -131,6 +129,58 @@ $("avFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)r
   try{const bmp=await createImageBitmap(f);const S=160,c=document.createElement("canvas");c.width=S;c.height=S;const x=c.getContext("2d"),m=Math.min(bmp.width,bmp.height);
     x.drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,S,S);await saveAv({avatar:c.toDataURL("image/jpeg",.8)})}catch(er){$("avMsg").textContent=errText(er)}
   e.target.value=""};
+/* ---------- homework: student ---------- */
+const HW_by=id=>HWS.find(x=>x.id===id);
+function myHwList(){return HWS.filter(x=>myHw[x.id]||(hwCfg[x.id]&&hwCfg[x.id].active&&(hwCfg[x.id].groups||[]).includes(profile.group))).sort((a,b)=>b.id.localeCompare(a.id))}
+const stCls=s=>s?"st-"+s:"st-none",stTxt=s=>tr(s==="sent"?"stSent":s==="checked"?"stChecked":s==="redo"?"stRedo":"stNone");
+function hwItemsHtml(x){return `<ol class="hwlist">${x.items.map(it=>`<li><b>${it.n}.</b><span>${fmt(it.t)}</span></li>`).join("")}</ol>`}
+const thumbHtml=(src,rm)=>`<div class="th"><img src="${src}" data-full="1" alt="">${rm!=null?`<button class="x" data-rmd="${rm}" aria-label="×">×</button>`:""}</div>`;
+const okImg=s=>typeof s==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
+function renderHwStudent(){
+  const list=myHwList();
+  if(!list.length){$("sHw").innerHTML=`<div class="empty">${esc(tr("noHw"))}</div>`;return}
+  $("sHw").innerHTML=list.map(x=>{const s=myHw[x.id],st=s&&s.status,dr=hwDraft[x.id]||[],id=esc(x.id),canSend=st!=="checked";
+    const fb=s&&(s.grade||s.comment)?`<div class="fb">${s.grade?`<b>${esc(tr("gradeT"))}: ${esc(s.grade)}</b>\n`:""}${s.comment?`${esc(tr("commentT"))}: ${esc(s.comment)}`:""}</div>`:"";
+    const mine=s&&s._ph?`<p class="stat">${esc(tr("yourPhotos"))}</p><div class="thumbs">${s._ph.filter(okImg).map(src=>thumbHtml(src)).join("")}</div>`:"";
+    const up=canSend?`<div class="upl"><b>${esc(tr("upH"))}</b><p class="stat">${esc(tr("upP"))}</p>
+      ${dr.length?`<div class="thumbs">${dr.map((src,i)=>thumbHtml(src,x.id+":"+i)).join("")}</div>`:""}
+      <div class="acts"><label class="ghost filebtn"><input type="file" accept="image/*" multiple hidden data-hwf="${id}"><span>${esc(tr("addPhoto"))}</span></label>
+      <button class="btn" data-send="${id}"${dr.length?"":" disabled"}>${esc(tr(s?"resendHw":"sendHw"))}</button></div><p class="err" data-hwmsg="${id}" role="status"></p></div>`:"";
+    return `<article class="hwcard"><div class="hwhead"><h2>${esc(tr("hwTitle"))}</h2><span class="hwdate">${esc(x.date)}</span></div>
+      <div class="hwbody"><p class="hwsub">${esc(pick(x.title))}</p><span class="status ${stCls(st)}">${esc(stTxt(st))}</span>${fb}
+      <p class="stat">${esc(pick(x.task))}</p>${hwItemsHtml(x)}${mine}${up}</div></article>`}).join("");
+  for(const x of list){const s=myHw[x.id];if(s&&!s._ph&&!s._loading){s._loading=true;
+    getDocs(query(collection(db,"hwph"),where("uid","==",me.uid),where("hw","==",x.id))).then(q=>{s._ph=q.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).map(d=>d.data);if(tab==="hw"&&!$("vHome").hidden)renderHwStudent()}).catch(()=>{})}}
+}
+async function compress(file){
+  const bmp=await createImageBitmap(file),M=1400,sc=Math.min(1,M/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  for(const q of [.62,.5,.4,.3]){const u=c.toDataURL("image/jpeg",q);if(u.length<850000)return u}
+  throw new Error(tr("tooBig"));
+}
+$("sHw").addEventListener("change",async e=>{const i=e.target.closest("[data-hwf]");if(!i)return;const id=i.dataset.hwf,dr=hwDraft[id]||(hwDraft[id]=[]);
+  for(const f of [...i.files].slice(0,6-dr.length)){try{dr.push(await compress(f))}catch(er){const m=document.querySelector(`[data-hwmsg="${CSS.escape(id)}"]`);if(m)m.textContent=er.message}}
+  renderHwStudent()});
+$("sHw").addEventListener("click",async e=>{
+  const im=e.target.closest("[data-full]");if(im){openLbx(im.getAttribute("src"));return}
+  const r=e.target.closest("[data-rmd]");if(r){const [id,i]=r.dataset.rmd.split(":");(hwDraft[id]||[]).splice(+i,1);renderHwStudent();return}
+  const b=e.target.closest("[data-send]");if(!b)return;const id=b.dataset.send,dr=hwDraft[id]||[],msg=document.querySelector(`[data-hwmsg="${CSS.escape(id)}"]`);
+  if(!dr.length){msg.textContent=tr("needPhoto");return}
+  b.disabled=true;msg.className="stat";msg.textContent=tr("sending");
+  try{
+    const old=myHw[id]?(myHw[id].photos||0):0;
+    for(let i=0;i<dr.length;i++)await setDoc(doc(db,"hwph",`${id}__${me.uid}__${i}`),{uid:me.uid,hw:id,i,data:dr[i]});
+    for(let i=dr.length;i<old;i++)await deleteDoc(doc(db,"hwph",`${id}__${me.uid}__${i}`)).catch(()=>{});
+    const data={uid:me.uid,hw:id,nm:profile.name,group:profile.group,photos:dr.length,at:serverTimestamp(),status:"sent"};
+    if(myHw[id])await updateDoc(doc(db,"hw",`${id}__${me.uid}`),{photos:dr.length,at:serverTimestamp(),status:"sent",nm:profile.name,group:profile.group});
+    else await setDoc(doc(db,"hw",`${id}__${me.uid}`),data);
+    myHw[id]={...(myHw[id]||{}),...data,_ph:dr.slice()};hwDraft[id]=[];renderHwStudent();
+    const m2=document.querySelector(`[data-hwmsg="${CSS.escape(id)}"]`);if(m2){m2.className="stat okmsg";m2.textContent=tr("hwSentOk")}
+  }catch(er){msg.className="err";msg.textContent=errText(er);b.disabled=false}
+});
+function openLbx(src){$("lbxImg").src=src;$("lbxImg").classList.remove("zoom");$("lbx").hidden=false}
+$("lbxClose").onclick=()=>{$("lbx").hidden=true};$("lbxImg").onclick=()=>$("lbxImg").classList.toggle("zoom");
+
 function lastSub(tid){return mySubs.filter(x=>x.tid===tid).sort((a,b)=>b.n-a.n)[0]||null}
 function renderHome(){
   $("hiName").textContent=tr("hi")((profile.name||"").split(" ")[0]||profile.name);
@@ -140,8 +190,9 @@ function renderHome(){
   $("myZp").textContent=ptsOf(mc,ml.bonus);$("zpLeft").textContent=tr("zpLeft")(20-mc%20)+" · "+tr("correctN")(mc);
   $("avColors").innerHTML=COLORS.map(c=>`<button style="background:${c}" data-col="${c}" aria-pressed="${ml.color===c}" aria-label="${c}"></button>`).join("");
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
-  $("sRank").hidden=tab!=="rank";$("tests").hidden=tab==="rank";
+  $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("tests").hidden=tab==="rank"||tab==="hw";
   if(tab==="rank"){renderLB();return}
+  if(tab==="hw"){renderHwStudent();return}
   const list=TESTS.filter(t=>t.sec===tab&&cfg[t.id]&&cfg[t.id].active&&(cfg[t.id].groups||[]).includes(profile.group));
   if(!list.length){$("tests").innerHTML=`<div class="empty">${esc(tr("emptyTab"))}</div>`;return}
   $("tests").innerHTML=list.map(t=>{
@@ -276,6 +327,8 @@ function startTeacher(){
   on(collection(db,"groups"),s=>{T_grp={};s.docs.forEach(d=>T_grp[d.id]=d.data().name);renderTeach()});
   on(collection(db,"retakes"),s=>{T_ret={};s.docs.forEach(d=>T_ret[d.id]=d.data());renderTeach()});
   on(doc(db,"config","tests"),d=>{T_cfg=d.exists()?(d.data().t||{}):{};renderTeach()});
+  on(doc(db,"config","hw"),d=>{T_hwcfg=d.exists()?(d.data().t||{}):{};renderTeach()});
+  on(collection(db,"hw"),s=>{T_hw={};s.docs.forEach(d=>T_hw[d.id]=d.data());renderTeach()});
   on(collection(db,"leader"),s=>{T_lead={};s.docs.forEach(d=>T_lead[d.id]=d.data());T_ready.lead=true;renderTeach();queueSync()});
   on(collection(db,"subs"),()=>{T_ready.subs=true;queueSync()});
   on(collection(db,"students"),()=>{T_ready.stu=true;queueSync()});
@@ -299,8 +352,8 @@ function keepSel(id,html){const v=$(id).value;$(id).innerHTML=html;if([...$(id).
 function renderTeach(){
   if($("vTeach").hidden)return;
   document.querySelectorAll("#tTabs [data-tt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tt===ttab));
-  for(const k of ["res","rank","stu","grp","tst"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;
-  if(ttab==="res")renderResults();if(ttab==="rank")renderRank();if(ttab==="stu")renderStudents();if(ttab==="grp")renderGroups();if(ttab==="tst")renderTests();
+  for(const k of ["res","hw","rank","stu","grp","tst"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;
+  if(ttab==="res")renderResults();if(ttab==="hw")renderHwTeach();if(ttab==="rank")renderRank();if(ttab==="stu")renderStudents();if(ttab==="grp")renderGroups();if(ttab==="tst")renderTests();
 }
 const nameOf=s=>(T_stu[s.uid]&&T_stu[s.uid].name)||s.nm||"?";
 const groupOf=s=>(T_stu[s.uid]&&T_stu[s.uid].group)||s.group||"";
@@ -348,10 +401,10 @@ $("rTest").onchange=renderRank;$("rGroup").onchange=renderRank;
 $("copyRank").onclick=()=>{const ft=$("rTest").value;if(ft==="__zp"){copyText(zpData($("rGroup").value).map((r,i)=>`${i+1}. ${r.nm}${r.g?" ("+r.g+")":""} — ${r.p} ZetPoint`).join("\n"),$("copyRank"),"copyRank");return}const d=rankData();copyText(d.map((r,i)=>`${i+1}. ${r.nm}${r.g?" ("+r.g+")":""} — ${ft?r.sc+"/"+r.n+", ":""}${Math.round(r.p*100)}%`).join("\n"),$("copyRank"),"copyRank")};
 
 function renderStudents(){
-  keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));
+  keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));keepSel("mvTo",grpOpts("",false));
   $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=tr("noGroups");
   const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
-  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><b>${esc(s.name)}</b></td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
+  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label></td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
 }
 $("sFilter").onchange=renderStudents;
 $("sName").addEventListener("input",()=>{if($("sLogin").dataset.touched)return;$("sLogin").value=translit($("sName").value)});
@@ -382,6 +435,46 @@ $("stuBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.zp){setDoc(doc(db,"leader",b.dataset.zp),{bonus:increment(+b.dataset.n)},{merge:true}).catch(er=>{$("tErr").textContent=errText(er)});return}
   if(b.dataset.cp){const s=T_stu[b.dataset.cp];copyText(tr("stuMsg")(s.name,s.login,s.pw||""),b,"copy")}
   if(b.dataset.rm){const s=T_stu[b.dataset.rm];dialog(tr("delStuSure"),s.name,tr("delB"),async()=>{try{await deleteDoc(doc(db,"students",b.dataset.rm));await deleteDoc(doc(db,"leader",b.dataset.rm)).catch(()=>{})}catch(er){$("tErr").textContent=errText(er)}})}};
+
+/* ---------- homework: teacher ---------- */
+let hwOpen=null;
+function renderHwTeach(){
+  if(!HWS.length){$("hwCfg").innerHTML=`<p class="stat">${esc(tr("noHw"))}</p>`;return}
+  keepSel("hwSel",HWS.slice().sort((a,b)=>b.id.localeCompare(a.id)).map(x=>`<option value="${esc(x.id)}">${esc(x.date+" · "+pick(x.title))}</option>`).join(""));
+  keepSel("hwGroup",grpOpts("",true));
+  keepSel("hwStatus",[["",tr("allSt")],["none",tr("stNone")],["sent",tr("stSent")],["checked",tr("stChecked")],["redo",tr("stRedo")]].map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join(""));
+  const id=$("hwSel").value,x=HW_by(id),c=T_hwcfg[id]||{},gs=c.groups||[];
+  $("hwCfg").innerHTML=`<div class="chk"><label><input type="checkbox" data-hwact="${esc(id)}"${c.active?" checked":""}> ${esc(tr("hwActive"))}</label></div>
+    <p class="stat">${esc(tr("groupsFor"))}</p><div class="chk">${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([g,n])=>`<label><input type="checkbox" data-hwg="${esc(id)}" value="${esc(g)}"${gs.includes(g)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>`;
+  const fg=$("hwGroup").value,fs=$("hwStatus").value;
+  const studs=Object.entries(T_stu).filter(([u,s])=>(fg?s.group===fg:gs.includes(s.group))).map(([u,s])=>({u,s,h:T_hw[id+"__"+u]}));
+  const sentN=studs.filter(r=>r.h).length;$("hwStat").textContent=tr("hwCount")(sentN,studs.length);
+  const order={sent:0,redo:1,none:2,checked:3};
+  $("hwList").innerHTML=studs.filter(r=>!fs||(r.h?r.h.status:"none")===fs).sort((a,b)=>(order[a.h?a.h.status:"none"]-order[b.h?b.h.status:"none"])||a.s.name.localeCompare(b.s.name)).map(r=>{const st=r.h&&r.h.status;
+    return `<li class="hwrow"><span><b>${esc(r.s.name)}</b> <span class="stat">${esc(T_grp[r.s.group]||"")}</span><br><span class="status ${stCls(st)}">${esc(stTxt(st))}</span>${r.h?` <span class="stat">${esc(tr("photosN")(r.h.photos||0))} · ${esc(dstr(r.h.at))}</span>`:""}${r.h&&r.h.grade?` <b>${esc(r.h.grade)}</b>`:""}</span>${r.h?`<button class="ghost" data-hwo="${esc(r.u)}">${esc(tr("openB"))}</button>`:""}</li>`}).join("")||`<li class="stat">${esc(tr("noData"))}</li>`;
+  const k=T_keys[id];$("hwAns").innerHTML=k&&k.hwAns?Object.entries(k.hwAns).map(([n,v])=>`<li><b>${esc(n)}.</b> ${esc(String(v).replace("-","−"))}</li>`).join(""):`<li class="stat">${esc(tr("noAns"))}</li>`;
+  if(hwOpen&&hwOpen.id===id)renderReview();else{$("hwReview").hidden=true;hwOpen=null}
+}
+async function openReview(uid){const id=$("hwSel").value;hwOpen={id,uid,ph:null};renderReview();
+  try{const q=await getDocs(query(collection(db,"hwph"),where("hw","==",id),where("uid","==",uid)));if(hwOpen&&hwOpen.uid===uid){hwOpen.ph=q.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).map(d=>d.data);renderReview()}}catch(er){$("tErr").textContent=errText(er)}
+  $("hwReview").scrollIntoView({behavior:"smooth"})}
+function renderReview(){const {id,uid,ph}=hwOpen,h=T_hw[id+"__"+uid]||{},s=T_stu[uid]||{};$("hwReview").hidden=false;
+  $("hwReview").innerHTML=`<h2>${esc(s.name||h.nm||"")}</h2><span class="status ${stCls(h.status)}">${esc(stTxt(h.status))}</span>
+    <div class="thumbs">${ph?ph.filter(okImg).map(src=>thumbHtml(src)).join(""):`<span class="stat">${esc(tr("loading"))}</span>`}</div>
+    <label class="f"><span>${esc(tr("gradeL"))}</span><input id="rvGrade" maxlength="20" value="${esc(h.grade||"")}"></label>
+    <label class="f"><span>${esc(tr("commentL"))}</span><textarea class="ci" id="rvCom" maxlength="500">${esc(h.comment||"")}</textarea></label>
+    <div class="acts"><button class="btn" data-rv="checked">${esc(tr("markChecked"))}</button><button class="fin" data-rv="redo">${esc(tr("markRedo"))}</button><button class="ghost" data-rv="close">${esc(tr("close"))}</button></div>`}
+$("hwSel").onchange=()=>{hwOpen=null;renderHwTeach()};$("hwGroup").onchange=renderHwTeach;$("hwStatus").onchange=renderHwTeach;
+$("hwCfg").onchange=async e=>{const i=e.target;try{
+  if(i.dataset.hwact)await setDoc(doc(db,"config","hw"),{t:{[i.dataset.hwact]:{active:i.checked}}},{merge:true});
+  if(i.dataset.hwg){const id=i.dataset.hwg,gs=[...document.querySelectorAll(`[data-hwg="${CSS.escape(id)}"]:checked`)].map(x=>x.value);await setDoc(doc(db,"config","hw"),{t:{[id]:{groups:gs}}},{merge:true})}
+}catch(er){$("tErr").textContent=errText(er)}};
+$("hwList").onclick=e=>{const b=e.target.closest("[data-hwo]");if(b)openReview(b.dataset.hwo)};
+$("hwReview").onclick=async e=>{const im=e.target.closest("[data-full]");if(im){openLbx(im.getAttribute("src"));return}
+  const b=e.target.closest("[data-rv]");if(!b||!hwOpen)return;if(b.dataset.rv==="close"){hwOpen=null;$("hwReview").hidden=true;return}
+  try{await updateDoc(doc(db,"hw",hwOpen.id+"__"+hwOpen.uid),{status:b.dataset.rv,grade:$("rvGrade").value.trim(),comment:$("rvCom").value.trim(),checkedAt:serverTimestamp()})}catch(er){$("tErr").textContent=errText(er)}};
+$("mvGo").onclick=async()=>{const to=$("mvTo").value,sel=[...document.querySelectorAll("[data-sel]:checked")].map(x=>x.dataset.sel);if(!sel.length){$("tErr").textContent=tr("selNone");return}
+  $("mvGo").disabled=true;try{for(const u of sel)await updateDoc(doc(db,"students",u),{group:to});$("tErr").textContent="";$("tErr").className="err okmsg";$("tErr").textContent=tr("moved")(sel.length);setTimeout(()=>{$("tErr").className="err";$("tErr").textContent=""},3000)}catch(er){$("tErr").textContent=errText(er)}$("mvGo").disabled=false};
 
 function renderGroups(){
   const cnt={};Object.values(T_stu).forEach(s=>cnt[s.group]=(cnt[s.group]||0)+1);
@@ -421,7 +514,8 @@ $("impGo").onclick=async()=>{
   let data;try{data=await decryptKeys($("impKey").value.trim())}catch(e){$("impMsg").textContent=tr("impBad");$("impGo").disabled=false;return}
   try{
     const t={};let n=0;
-    for(const [id,v] of Object.entries(data)){const test=T_by(id);if(!test)continue;
+    for(const [id,v] of Object.entries(data)){if(v.hwAns){await setDoc(doc(db,"keys",id),{hwAns:v.hwAns});n++;continue}
+      const test=T_by(id);if(!test)continue;
       await setDoc(doc(db,"keys",id),{k:v.k,sol:v.sol||[],fixes:v.fixes||[]});
       const c=T_cfg[id]||{};t[id]={min:test.min||0,active:c.active??false,groups:c.groups||[]};n++}
     await setDoc(doc(db,"config","tests"),{t},{merge:true});
