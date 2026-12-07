@@ -8,7 +8,7 @@ service cloud.firestore {
     function cfg(tid) { return get(/databases/$(database)/documents/config/tests).data.t[tid]; }
 
     match /config/{doc} {
-      allow read: if signed();
+      allow read: if signed() || doc == 'site';
       allow write: if isTeacher();
     }
     match /groups/{gid} {
@@ -23,6 +23,17 @@ service cloud.firestore {
       allow read: if isTeacher() || (signed() &&
         get(/databases/$(database)/documents/subs/$(tid + '__' + request.auth.uid + '__1')).data.done == true);
       allow write: if isTeacher();
+    }
+    match /leader/{uid} {
+      function avatarOk() {
+        return !('avatar' in request.resource.data) || (request.resource.data.avatar is string && request.resource.data.avatar.size() < 60000);
+      }
+      allow read: if signed();
+      allow write: if isTeacher();
+      allow create: if signed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['avatar','color']) && avatarOk();
+      allow update: if signed() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar','color']) && avatarOk();
     }
     match /retakes/{rid} {
       allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);

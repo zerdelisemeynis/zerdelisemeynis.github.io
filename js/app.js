@@ -1,5 +1,5 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,firebaseConfig} from "./fb.js";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js";
 import {T} from "./i18n.js";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
@@ -22,7 +22,7 @@ const fmt=s=>esc(s)
   .replace(/(\d) (см²|см|дм|м²|м|км|кг|г|ц|т|сағ|мин|ч|°|%)(?![\wа-яәғқңөұүһі])/gi,"$1&nbsp;$2");
 const imgOk=s=>typeof s==="string"&&/^img\/[\w.-]+$/.test(s);
 const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach"];
-const show=v=>{for(const id of VIEWS)$(id).hidden=id!==v;window.scrollTo(0,0)};
+const show=v=>{for(const id of VIEWS)$(id).hidden=id!==v;document.body.classList.toggle("testing",v==="vTest");window.scrollTo(0,0)};
 const ms=ts=>ts&&typeof ts.toMillis==="function"?ts.toMillis():(typeof ts==="number"?ts:0);
 const dstr=ts=>{const t=ms(ts);if(!t)return"";const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const isQ=t=>t.sec==="quant";
@@ -33,8 +33,16 @@ function errText(e){const c=e&&e.code||"";if(/network|unavailable/.test(c))retur
 async function copyText(txt,btn,label){try{await navigator.clipboard.writeText(txt);btn.textContent=tr("copied");setTimeout(()=>btn.textContent=tr(label),1800)}catch(e){}}
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
 
+/* ---------- avatars & points ---------- */
+const COLORS=["#4e840e","#8a5a37","#2f7fb5","#c2410c","#7c3aed","#0f766e","#be185d","#a16207"];
+const hashColor=s=>COLORS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
+function avHtml(l,name,uid,cls){l=l||{};const ok=typeof l.avatar==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(l.avatar);
+  return `<span class="av ${cls||""}" style="background:${esc(ok?"#fff":(l.color&&COLORS.includes(l.color)?l.color:hashColor(uid||name)))}">${ok?`<img src="${l.avatar}" alt="">`:esc(initials(name))}</span>`}
+const ptsOf=(correct,bonus)=>Math.floor((correct||0)/20)*3+(bonus||0);
+
 /* ---------- state ---------- */
-let TESTS=[],me=null,profile=null,isTeacher=false,groups={},cfg={},mySubs=[],myRet={},keys={},tab=ls.get("zr_tab","math"),cur=null,curRes=null,tick=null,saveT=null,unsub=[];
+let leaders={},T_lead={},TESTS=[],me=null,profile=null,isTeacher=false,groups={},cfg={},mySubs=[],myRet={},keys={},tab=ls.get("zr_tab","math"),cur=null,curRes=null,tick=null,saveT=null,unsub=[];
 const T_by=id=>TESTS.find(t=>t.id===id);
 const testsReady=fetch("data/tests.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{TESTS=d}).catch(()=>{TESTS=[]});
 
@@ -83,6 +91,7 @@ onAuthStateChanged(auth,async u=>{
 
 /* ---------- student ---------- */
 async function loadStudent(){
+  $("avPanel").hidden=true;$("avMsg").textContent="";lbMine=true;
   const [c,g,s,r]=await Promise.all([
     getDoc(doc(db,"config","tests")),
     getDoc(doc(db,"groups",profile.group)).catch(()=>null),
@@ -93,6 +102,7 @@ async function loadStudent(){
   mySubs=s.docs.map(d=>({id:d.id,...d.data()}));
   myRet={};r.docs.forEach(d=>{const x=d.data();myRet[x.tid]=x.upTo||1});
   await loadMyKeys();
+  unsub.push(onSnapshot(collection(db,"leader"),s=>{leaders={};s.docs.forEach(d=>leaders[d.id]=d.data());if(!$("vHome").hidden)renderHome()},()=>{}));
   const open=mySubs.find(x=>!x.done);
   if(open&&T_by(open.tid)){resume(open);return}
   show("vHome");renderHome();
@@ -101,11 +111,37 @@ async function loadMyKeys(){
   const done=[...new Set(mySubs.filter(x=>x.done).map(x=>x.tid))].filter(id=>!keys[id]);
   await Promise.all(done.map(id=>getDoc(doc(db,"keys",id)).then(d=>{if(d.exists())keys[id]=d.data()}).catch(()=>{})));
 }
+function myCorrect(){const best={};for(const s of mySubs){if(!s.done)continue;const k=keys[s.tid];if(!k)continue;best[s.tid]=Math.max(best[s.tid]||0,grade(k.k,s.ans))}return Object.values(best).reduce((a,b)=>a+b,0)}
+let lbMine=true;
+function renderLB(){
+  $("rkMine").setAttribute("aria-pressed",lbMine);$("rkAll").setAttribute("aria-pressed",!lbMine);
+  const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(!lbMine||l.group===profile.group)).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus):ptsOf(l.correct,l.bonus)}));
+  if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus)});
+  rows.sort((a,b)=>b.p-a.p||String(a.l.name).localeCompare(String(b.l.name)));
+  $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b>${esc(r.l.name)}</b>${r.u===me.uid?` <span class="stat">(${esc(tr("you"))})</span>`:""}${lbMine?"":`<br><span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
+}
+$("rkMine").onclick=()=>{lbMine=true;renderLB()};$("rkAll").onclick=async()=>{lbMine=false;await loadAllGroups();renderLB()};
+async function loadAllGroups(){try{const s=await getDocs(collection(db,"groups"));s.docs.forEach(d=>groups[d.id]=d.data().name)}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest("#myAv")){$("avPanel").hidden=!$("avPanel").hidden;$("avMsg").textContent=""}});
+$("avClose").onclick=()=>{$("avPanel").hidden=true};
+async function saveAv(data){$("avMsg").textContent=tr("saving");try{await setDoc(doc(db,"leader",me.uid),data,{merge:true});$("avMsg").textContent=tr("avSaved")}catch(er){$("avMsg").textContent=errText(er)}}
+$("avColors").onclick=e=>{const b=e.target.closest("[data-col]");if(b)saveAv({color:b.dataset.col})};
+$("avRemove").onclick=()=>saveAv({avatar:""});
+$("avFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{const bmp=await createImageBitmap(f);const S=160,c=document.createElement("canvas");c.width=S;c.height=S;const x=c.getContext("2d"),m=Math.min(bmp.width,bmp.height);
+    x.drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,S,S);await saveAv({avatar:c.toDataURL("image/jpeg",.8)})}catch(er){$("avMsg").textContent=errText(er)}
+  e.target.value=""};
 function lastSub(tid){return mySubs.filter(x=>x.tid===tid).sort((a,b)=>b.n-a.n)[0]||null}
 function renderHome(){
   $("hiName").textContent=tr("hi")((profile.name||"").split(" ")[0]||profile.name);
   $("hiGroup").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
+  const mc=myCorrect(),ml=leaders[me.uid]||{};
+  $("myAv").outerHTML=avHtml(ml,profile.name,me.uid,"big").replace('<span class="av big"','<button class="av big" id="myAv" aria-label="'+esc(tr("avatarB"))+'"').replace(/<\/span>$/,"</button>");
+  $("myZp").textContent=ptsOf(mc,ml.bonus);$("zpLeft").textContent=tr("zpLeft")(20-mc%20)+" · "+tr("correctN")(mc);
+  $("avColors").innerHTML=COLORS.map(c=>`<button style="background:${c}" data-col="${c}" aria-pressed="${ml.color===c}" aria-label="${c}"></button>`).join("");
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  $("sRank").hidden=tab!=="rank";$("tests").hidden=tab==="rank";
+  if(tab==="rank"){renderLB();return}
   const list=TESTS.filter(t=>t.sec===tab&&cfg[t.id]&&cfg[t.id].active&&(cfg[t.id].groups||[]).includes(profile.group));
   if(!list.length){$("tests").innerHTML=`<div class="empty">${esc(tr("emptyTab"))}</div>`;return}
   $("tests").innerHTML=list.map(t=>{
@@ -240,9 +276,22 @@ function startTeacher(){
   on(collection(db,"groups"),s=>{T_grp={};s.docs.forEach(d=>T_grp[d.id]=d.data().name);renderTeach()});
   on(collection(db,"retakes"),s=>{T_ret={};s.docs.forEach(d=>T_ret[d.id]=d.data());renderTeach()});
   on(doc(db,"config","tests"),d=>{T_cfg=d.exists()?(d.data().t||{}):{};renderTeach()});
+  on(collection(db,"leader"),s=>{T_lead={};s.docs.forEach(d=>T_lead[d.id]=d.data());T_ready.lead=true;renderTeach();queueSync()});
+  on(collection(db,"subs"),()=>{T_ready.subs=true;queueSync()});
+  on(collection(db,"students"),()=>{T_ready.stu=true;queueSync()});
   loadTeacherKeys();
 }
-async function loadTeacherKeys(){try{const s=await getDocs(collection(db,"keys"));T_keys={};s.docs.forEach(d=>T_keys[d.id]=d.data());renderTeach()}catch(er){$("tErr").textContent=errText(er)}}
+const T_ready={};let syncT=null;
+function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncLeaders,1500)}
+async function syncLeaders(){
+  if(!(T_ready.lead&&T_ready.subs&&T_ready.stu&&T_ready.keys))return;
+  for(const [uid,s] of Object.entries(T_stu)){
+    const best={};for(const x of T_subs){if(x.uid!==uid||!x.done)continue;const k=T_keys[x.tid];if(!k)continue;best[x.tid]=Math.max(best[x.tid]||0,grade(k.k,x.ans))}
+    const correct=Object.values(best).reduce((a,b)=>a+b,0),l=T_lead[uid]||{};
+    if(l.name!==s.name||l.group!==s.group||l.correct!==correct){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct},{merge:true})}catch(er){}}
+  }
+}
+async function loadTeacherKeys(){try{const s=await getDocs(collection(db,"keys"));T_keys={};s.docs.forEach(d=>T_keys[d.id]=d.data());T_ready.keys=true;queueSync();renderTeach()}catch(er){$("tErr").textContent=errText(er)}}
 document.querySelector("#tTabs").onclick=e=>{const b=e.target.closest("[data-tt]");if(!b)return;ttab=b.dataset.tt;renderTeach()};
 const grpOpts=(sel,withAll)=>(withAll?`<option value="">${esc(tr("all"))}</option>`:"")+Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<option value="${esc(id)}"${id===sel?" selected":""}>${esc(n)}</option>`).join("");
 const tstOpts=(sel,extra)=>(extra||"")+TESTS.map(t=>`<option value="${esc(t.id)}"${t.id===sel?" selected":""}>${esc(pick(t.title))}</option>`).join("");
@@ -282,6 +331,7 @@ $("resBody").onclick=async e=>{const b=e.target.closest("button");if(!b)return;$
     if(b.dataset.rt){const s=T_subs.find(x=>x.id===b.dataset.rt);if(!s)return;b.disabled=true;await setDoc(doc(db,"retakes",s.tid+"__"+s.uid),{uid:s.uid,tid:s.tid,upTo:s.n+1})}
     if(b.dataset.del){const s=T_subs.find(x=>x.id===b.dataset.del);if(!s)return;dialog(tr("delB")+"?",`${nameOf(s)} · ${pick(T_by(s.tid)?.title)}`,tr("delB"),async()=>{try{await deleteDoc(doc(db,"subs",s.id))}catch(er){$("tErr").textContent=errText(er)}})}
   }catch(er){$("tErr").textContent=errText(er)}};
+function zpData(fg){return Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).map(([u,s])=>({nm:s.name,g:T_grp[s.group]||"",p:ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm))}
 function rankData(){
   const ft=$("rTest").value,fg=$("rGroup").value,res={};
   for(const s of T_subs){if(!s.done||s.n!==1)continue;if(fg&&groupOf(s)!==fg)continue;if(ft&&s.tid!==ft)continue;const k=T_keys[s.tid];if(!k)continue;
@@ -289,18 +339,19 @@ function rankData(){
   return Object.values(res).map(r=>({...r,p:r.cnt?r.sum/r.cnt:0})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm));
 }
 function renderRank(){
-  keepSel("rTest",tstOpts("",`<option value="">${esc(tr("allTests"))}</option>`));keepSel("rGroup",grpOpts("",true));
+  keepSel("rTest",tstOpts("",`<option value="__zp">${esc(tr("zpRank"))}</option><option value="">${esc(tr("allTests"))}</option>`));keepSel("rGroup",grpOpts("",true));
+  if($("rTest").value==="__zp"){const fg=$("rGroup").value,d=zpData(fg);$("rankList").innerHTML=d.length?d.map(r=>`<li><span><b>${esc(r.nm)}</b> <span class="stat">${esc(r.g)}</span></span><span class="n"><b>${r.p} ZP</b></span></li>`).join(""):`<li class="stat">${esc(tr("noData"))}</li>`;return}
   const ft=$("rTest").value,d=rankData();
   $("rankList").innerHTML=d.length?d.map(r=>`<li><span><b>${esc(r.nm)}</b> <span class="stat">${esc(r.g)}</span></span><span class="n"><b>${ft?`${r.sc}/${r.n} · `:""}${Math.round(r.p*100)}%</b>${ft?"":` <span class="stat">(${r.cnt})</span>`}</span></li>`).join(""):`<li class="stat">${esc(tr("noData"))}</li>`;
 }
 $("rTest").onchange=renderRank;$("rGroup").onchange=renderRank;
-$("copyRank").onclick=()=>{const ft=$("rTest").value,d=rankData();copyText(d.map((r,i)=>`${i+1}. ${r.nm}${r.g?" ("+r.g+")":""} — ${ft?r.sc+"/"+r.n+", ":""}${Math.round(r.p*100)}%`).join("\n"),$("copyRank"),"copyRank")};
+$("copyRank").onclick=()=>{const ft=$("rTest").value;if(ft==="__zp"){copyText(zpData($("rGroup").value).map((r,i)=>`${i+1}. ${r.nm}${r.g?" ("+r.g+")":""} — ${r.p} ZetPoint`).join("\n"),$("copyRank"),"copyRank");return}const d=rankData();copyText(d.map((r,i)=>`${i+1}. ${r.nm}${r.g?" ("+r.g+")":""} — ${ft?r.sc+"/"+r.n+", ":""}${Math.round(r.p*100)}%`).join("\n"),$("copyRank"),"copyRank")};
 
 function renderStudents(){
   keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));
   $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=tr("noGroups");
   const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
-  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><b>${esc(s.name)}</b></td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="5" class="stat">${esc(tr("noData"))}</td></tr>`;
+  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><b>${esc(s.name)}</b></td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
 }
 $("sFilter").onchange=renderStudents;
 $("sName").addEventListener("input",()=>{if($("sLogin").dataset.touched)return;$("sLogin").value=translit($("sName").value)});
@@ -328,8 +379,9 @@ $("stuForm").onsubmit=async e=>{
 $("stuCopy").onclick=()=>copyText($("stuOut").textContent,$("stuCopy"),"copy");
 $("stuBody").onchange=async e=>{const s=e.target.closest("[data-mv]");if(!s)return;try{await updateDoc(doc(db,"students",s.dataset.mv),{group:s.value})}catch(er){$("tErr").textContent=errText(er)}};
 $("stuBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.zp){setDoc(doc(db,"leader",b.dataset.zp),{bonus:increment(+b.dataset.n)},{merge:true}).catch(er=>{$("tErr").textContent=errText(er)});return}
   if(b.dataset.cp){const s=T_stu[b.dataset.cp];copyText(tr("stuMsg")(s.name,s.login,s.pw||""),b,"copy")}
-  if(b.dataset.rm){const s=T_stu[b.dataset.rm];dialog(tr("delStuSure"),s.name,tr("delB"),async()=>{try{await deleteDoc(doc(db,"students",b.dataset.rm))}catch(er){$("tErr").textContent=errText(er)}})}};
+  if(b.dataset.rm){const s=T_stu[b.dataset.rm];dialog(tr("delStuSure"),s.name,tr("delB"),async()=>{try{await deleteDoc(doc(db,"students",b.dataset.rm));await deleteDoc(doc(db,"leader",b.dataset.rm)).catch(()=>{})}catch(er){$("tErr").textContent=errText(er)}})}};
 
 function renderGroups(){
   const cnt={};Object.values(T_stu).forEach(s=>cnt[s.group]=(cnt[s.group]||0)+1);
@@ -337,6 +389,7 @@ function renderGroups(){
 }
 $("grpForm").onsubmit=async e=>{e.preventDefault();const n=$("gName").value.trim();if(!n)return;
   const id="g"+Date.now().toString(36);try{await setDoc(doc(db,"groups",id),{name:n});$("gName").value=""}catch(er){$("tErr").textContent=errText(er)}};
+$("waForm").onsubmit=async e=>{e.preventDefault();const w=$("waNum").value.replace(/\D/g,"");try{await setDoc(doc(db,"config","site"),{wa:w},{merge:true});$("waMsg").textContent=tr("waSaved");if(w){$("waBtn").href="https://wa.me/"+w;$("waBtn").hidden=false}else $("waBtn").hidden=true}catch(er){$("waMsg").textContent=errText(er)}};
 $("grpList").onclick=e=>{const b=e.target.closest("[data-gd]");if(!b)return;dialog(tr("delGrpSure"),T_grp[b.dataset.gd],tr("delB"),async()=>{try{await deleteDoc(doc(db,"groups",b.dataset.gd))}catch(er){$("tErr").textContent=errText(er)}})};
 
 function renderTests(){
@@ -378,3 +431,4 @@ $("impGo").onclick=async()=>{
 };
 
 applyLang();
+getDoc(doc(db,"config","site")).then(d=>{const w=d.exists()&&String(d.data().wa||"").replace(/\D/g,"");if(w){$("waBtn").href="https://wa.me/"+w;$("waBtn").hidden=false;$("waNum").value=w}}).catch(()=>{});
