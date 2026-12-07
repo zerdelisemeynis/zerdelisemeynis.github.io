@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796660964";
-import {T} from "./i18n.js?v=1796660964";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796661033";
+import {T} from "./i18n.js?v=1796661033";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -118,17 +118,23 @@ async function loadMyKeys(){
 }
 function myCorrect(){const best={};for(const s of mySubs){if(!s.done)continue;const k=keys[s.tid];if(!k)continue;best[s.tid]=Math.max(best[s.tid]||0,grade(k.k,s.ans))}return Object.values(best).reduce((a,b)=>a+b,0)}
 let lbMine=true;
+const CR_TOTAL=1239456543,fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+function bankLeft(L,meLive){let t=0;for(const [u,l] of Object.entries(L||{})){if(!l||!l.name)continue;t+=(meLive&&u===meLive.uid)?meLive.p:ptsOf(l.correct,l.bonus)}if(meLive&&!(L||{})[meLive.uid])t+=meLive.p;return Math.max(0,CR_TOTAL-t)}
 const CR_PTS="1 239 456 543",CR_BADGE=`<span class="ico istx"><span class="btx tCREATOR">👑 CREATOR</span></span>`;
 const CR_AV=cls=>`<span class="av ${cls||""} crav"><img src="img/logo.png" alt=""></span>`;
 const CREATOR_LI_F=()=>`<button class="crbar" data-pf="__creator" type="button">${CR_AV()}<span class="crn"><b>Нұрым аға</b><span class="crs">${esc(tr("crRole"))}</span></span><span class="btx tCREATOR crb">CREATOR</span></button>`;
 let CREATOR_LI="";
-const CREATOR_CARD=()=>`<div class="pcTop">${CR_AV("xl")}<div class="pcId"><div class="pname">Нұрым аға</div><div class="crline"><span class="btx tCREATOR">👑 CREATOR</span></div><div class="pgrp">${esc(tr("crRole"))}</div></div></div><p class="pstatus">${esc(tr("crStatus"))}</p><div class="pzp crz"><b>${CR_PTS}</b><span>ZetPoint</span></div>`;
-function renderLB(){CREATOR_LI=CREATOR_LI_F();
+const CREATOR_CARD_OLD=()=>`<div class="pcTop">${CR_AV("xl")}<div class="pcId"><div class="pname">Нұрым аға</div><div class="crline"><span class="btx tCREATOR">👑 CREATOR</span></div><div class="pgrp">${esc(tr("crRole"))}</div></div></div><p class="pstatus">${esc(tr("crStatus"))}</p><div class="pzp crz"><b>${CR_PTS}</b><span>ZetPoint</span></div>`;
+const CREATOR_CARD=()=>{const left=bankLeft(leaders,{uid:me.uid,p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus)});
+  return `<div class="pcTop">${CR_AV("xl")}<div class="pcId"><div class="pname">Нұрым аға</div><div class="crline"><span class="btx tCREATOR">👑 CREATOR</span></div><div class="pgrp">${esc(tr("crRole"))}</div></div></div><p class="pstatus">${esc(tr("crStatus"))}</p><div class="pzp crz"><b>${fmtN(left)}</b><span>${esc(tr("bankLeftL"))}</span></div><p class="pleft">${esc(tr("bankP"))}</p>`};
+function renderBank(){if(!profile)return;const left=bankLeft(leaders,{uid:me.uid,p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus)});
+  $("bankBox").innerHTML=`<button class="bank" data-pf="__creator" type="button">${CR_AV()}<span class="bk"><span class="bkl">${esc(tr("bankH"))}</span><b>${fmtN(left)}</b><span class="bks">${esc(tr("bankS"))}</span></span><span class="btx tCREATOR crb">CREATOR</span></button>`}
+function renderLB(){
   $("rkMine").setAttribute("aria-pressed",lbMine);$("rkAll").setAttribute("aria-pressed",!lbMine);
   const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(!lbMine||l.group===profile.group)).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus):ptsOf(l.correct,l.bonus)}));
   if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus)});
   rows.sort((a,b)=>b.p-a.p||String(a.l.name).localeCompare(String(b.l.name)));
-  $("crBox").innerHTML=CREATOR_LI;$("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}" data-pf="${esc(r.u)}" tabindex="0" role="button">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b>${esc(r.l.name)}</b>${icoHtml(r.l)}${r.u===me.uid?` <span class="stat">(${esc(tr("you"))})</span>`:""}${nickOf(r.l)?`<br><span class="nick">@${esc(nickOf(r.l))}</span>`:""}${lbMine?"":`<br><span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
+  $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}" data-pf="${esc(r.u)}" tabindex="0" role="button">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b>${esc(r.l.name)}</b>${icoHtml(r.l)}${r.u===me.uid?` <span class="stat">(${esc(tr("you"))})</span>`:""}${nickOf(r.l)?`<br><span class="nick">@${esc(nickOf(r.l))}</span>`:""}${lbMine?"":`<br><span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
 }
 $("rkMine").onclick=()=>{lbMine=true;renderLB()};$("rkAll").onclick=async()=>{lbMine=false;await loadAllGroups();renderLB()};
 async function loadAllGroups(){try{const s=await getDocs(collection(db,"groups"));s.docs.forEach(d=>groups[d.id]=d.data().name)}catch(e){}}
@@ -177,7 +183,7 @@ const readDataURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=(
 function lastSub(tid){return mySubs.filter(x=>x.tid===tid).sort((a,b)=>b.n-a.n)[0]||null}
 function renderHome(){
   $("hiName").textContent=tr("hi")((profile.name||"").split(" ")[0]||profile.name);
-  $("hiIco").innerHTML=icoHtml(leaders[me.uid]);
+  $("hiIco").innerHTML=icoHtml(leaders[me.uid]);renderBank();
   $("mbAv").innerHTML=avHtml(leaders[me.uid],profile.name,me.uid,"mini");
   const mt=profile.mt;$("myMt").hidden=!mtOk(mt);if(mtOk(mt)){$("myMtS").textContent=mt.s+"/"+mt.m;$("myMtL").textContent=tr("mtTiny")}
   $("hiGroup").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
@@ -425,7 +431,7 @@ function openProfile(uid){if(uid==="__creator"){$("pfCard").innerHTML=CREATOR_CA
 const closePf=()=>{$("pfSheet").hidden=true;if($("drawer").hidden)document.body.classList.remove("dopen")};
 $("pfClose").onclick=closePf;$("pfBack").onclick=closePf;
 $("lbList").addEventListener("click",e=>{const li=e.target.closest("[data-pf]");if(li)openProfile(li.dataset.pf)});
-$("crBox").addEventListener("click",e=>{if(e.target.closest("[data-pf]"))openProfile("__creator")});
+$("bankBox").addEventListener("click",e=>{if(e.target.closest("[data-pf]"))openProfile("__creator")});
 $("lbList").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const li=e.target.closest("[data-pf]");if(li){e.preventDefault();openProfile(li.dataset.pf)}}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closePf()});
 /* share card as image */
@@ -545,7 +551,7 @@ function rankData(){
     const r=res[s.uid]||(res[s.uid]={nm:nameOf(s),g:T_grp[groupOf(s)]||"",sum:0,cnt:0,sc:0,n:0});const sc=grade(k.k,s.ans);r.sum+=sc/k.k.length;r.cnt++;r.sc=sc;r.n=k.k.length}
   return Object.values(res).map(r=>({...r,p:r.cnt?r.sum/r.cnt:0})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm));
 }
-function renderRank(){
+function renderRank(){$("tBank").innerHTML=`<b>${fmtN(bankLeft(T_lead))}</b> <span>${esc(tr("bankLeftL"))}</span><p class="stat">${esc(tr("bankT"))}</p>`;
   keepSel("rTest",tstOpts("",`<option value="__zp">${esc(tr("zpRank"))}</option><option value="">${esc(tr("allTests"))}</option>`));keepSel("rGroup",grpOpts("",true));
   if($("rTest").value==="__zp"){const fg=$("rGroup").value,d=zpData(fg);$("rankList").innerHTML=d.length?d.map(r=>`<li><span><b>${esc(r.nm)}</b> <span class="stat">${esc(r.g)}</span></span><span class="n"><b>${r.p} ZP</b></span></li>`).join(""):`<li class="stat">${esc(tr("noData"))}</li>`;return}
   const ft=$("rTest").value,d=rankData();
