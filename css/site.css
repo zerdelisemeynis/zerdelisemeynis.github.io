@@ -322,3 +322,4 @@ body.authed .wa{display:none}
 .mi{padding-left:18px}
 .top .wrap{flex-wrap:nowrap}
 @media(max-width:480px){.logo .tag{display:none}.logo .mark{height:40px}.top .seg button{padding:0 10px}}
+.tabs button{overflow-wrap:anywhere;hyphens:auto}
