@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796661378";
-import {T} from "./i18n.js?v=1796661378";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796661642";
+import {T} from "./i18n.js?v=1796661642";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -487,10 +487,6 @@ async function cardBlob(){
     x.fillStyle=hi?"#3b2a00":"#fff";let f2=72;x.font=`800 ${f2}px ${F}`;while(x.measureText(v).width>tw-30&&f2>36){f2-=4;x.font=`800 ${f2}px ${F}`}x.fillText(v,X+tw/2,y+96);
     x.font=`700 24px ${F}`;x.fillStyle=hi?"rgba(59,42,0,.8)":"rgba(255,255,255,.8)";x.fillText(l,X+tw/2,y+138)});
   y+=th+34;
-  // progress to next +3
-  const pr=(mc%20)/20;x.textAlign="left";x.font=`700 26px ${F}`;x.fillStyle="rgba(255,255,255,.85)";x.fillText(tr("nextZp"),72,y+4);x.textAlign="right";x.fillText((mc%20)+" / 20",W-72,y+4);
-  y+=22;x.fillStyle="rgba(255,255,255,.15)";rr(x,72,y,W-144,22,11);x.fill();if(pr>0){const gg=x.createLinearGradient(72,0,W-72,0);gg.addColorStop(0,"#bef264");gg.addColorStop(1,"#facc15");x.fillStyle=gg;rr(x,72,y,Math.max(22,(W-144)*pr),22,11);x.fill()}
-  y+=50;
   // monthly test
   if(mtOk(mt)&&y<H-260){const hh=150;x.save();x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=24;x.fillStyle="#fff";rr(x,72,y,W-144,hh,30);x.fill();x.restore();
     const p=mt.s/mt.m,rx=72+90,ry=y+hh/2;x.lineWidth=14;x.strokeStyle="#e5f2d0";x.beginPath();x.arc(rx,ry,48,0,7);x.stroke();x.strokeStyle="#4e840e";x.lineCap="round";x.beginPath();x.arc(rx,ry,48,-Math.PI/2,-Math.PI/2+p*2*Math.PI);x.stroke();x.lineCap="butt";
