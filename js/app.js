@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796663340";
-import {T} from "./i18n.js?v=1796663340";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796663715";
+import {T} from "./i18n.js?v=1796663715";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -611,12 +611,26 @@ $("mtForm").onsubmit=async e=>{e.preventDefault();const d=$("mtMonth").value,m=+
   try{for(const i of document.querySelectorAll("#mtRows input")){if(i.value==="")continue;const s=Math.max(0,Math.min(m,Math.round(+i.value))),u=i.dataset.mt,st=T_stu[u]||{};
       const upd={mt:{d,s,m}};if(st.mt&&st.mt.d!==d)upd.mtPrev=st.mt;await updateDoc(doc(db,"students",u),upd);n++}
     $("mtMsg").textContent=tr("mtSaved")(n)}catch(er){$("mtMsg").textContent=errText(er)}finally{$("mtSave").disabled=false}};
+let edU=null;
+function openEd(u){edU=u;const s=T_stu[u]||{},l=T_lead[u]||{};$("edTitle").textContent=s.name||"";$("edName").value=s.name||"";$("edNick").value=l.nick||"";$("edStatus").value=l.status||"";
+  $("edAv").innerHTML=avHtml(l,s.name,u,"big");$("edAvDel").hidden=!l.avatar;$("edIcDel").hidden=!l.icon;$("edIcCur").innerHTML=l.icon&&iconOk(l.icon)?badge(l.icon):"";$("edMsg").textContent="";$("edSheet").hidden=false}
+const closeEd=()=>{$("edSheet").hidden=true;edU=null};
+$("edClose").onclick=closeEd;$("edBack").onclick=closeEd;
+const edSet=async(data,msg)=>{$("edMsg").textContent=tr("saving");try{await setDoc(doc(db,"leader",edU),data,{merge:true});$("edMsg").textContent=msg||tr("avSaved")}catch(er){$("edMsg").textContent=errText(er)}};
+$("edAvDel").onclick=async()=>{await edSet({avatar:""});$("edAvDel").hidden=true;$("edAv").innerHTML=avHtml({...(T_lead[edU]||{}),avatar:""},(T_stu[edU]||{}).name,edU,"big")};
+$("edIcDel").onclick=async()=>{await edSet({icon:""});$("edIcDel").hidden=true;$("edIcCur").innerHTML=""};
+$("edForm").onsubmit=async e=>{e.preventDefault();const u=edU;if(!u)return;const name=$("edName").value.trim().replace(/\s+/g," "),nick=$("edNick").value.trim().replace(/^@/,""),st=$("edStatus").value.replace(/\s+/g," ").trim().slice(0,60);
+  if(name.length<2){$("edMsg").textContent=tr("edNameBad");return}
+  if(nick&&!NICK_RE.test(nick)){$("edMsg").textContent=tr("nickBadF");return}
+  $("edMsg").textContent=tr("saving");
+  try{if(name!==(T_stu[u]||{}).name)await updateDoc(doc(db,"students",u),{name});
+    await setDoc(doc(db,"leader",u),{name,nick,status:st},{merge:true});$("edMsg").textContent=tr("avSaved");$("edTitle").textContent=name}catch(er){$("edMsg").textContent=errText(er)}};
 function renderStudents(){
   renderMt();
   keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));keepSel("mvTo",grpOpts("",false));
   $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=tr("noGroups");
   const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
-  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label>${(T_lead[u]||{}).nick||(T_lead[u]||{}).status?`<div class="nick">${T_lead[u].nick?"@"+esc(T_lead[u].nick):""}${T_lead[u].status?` «${esc(T_lead[u].status)}»`:""} <button class="link" data-nkclr="${esc(u)}">${esc(tr("nickClr"))}</button></div>`:""}</td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button><button class="ghost${((T_lead[u]||{}).grants||[]).length?" on":""}" data-tester="${esc(u)}" title="${esc(tr("testerB"))}">🧪</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
+  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label>${(T_lead[u]||{}).nick||(T_lead[u]||{}).status?`<div class="nick">${T_lead[u].nick?"@"+esc(T_lead[u].nick):""}${T_lead[u].status?` «${esc(T_lead[u].status)}»`:""} <button class="link" data-nkclr="${esc(u)}">${esc(tr("nickClr"))}</button></div>`:""}</td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button><button class="ghost${((T_lead[u]||{}).grants||[]).length?" on":""}" data-tester="${esc(u)}" title="${esc(tr("testerB"))}">🧪</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="link" data-ed="${esc(u)}">${esc(tr("editB"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
 }
 $("sFilter").onchange=renderStudents;
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-nkclr]");if(!b||!isTeacher)return;try{await setDoc(doc(db,"leader",b.dataset.nkclr),{nick:"",status:""},{merge:true})}catch(er){$("tErr").textContent=errText(er)}});
@@ -674,6 +688,7 @@ $("stuBody").onchange=async e=>{const s=e.target.closest("[data-mv]");if(!s)retu
 $("stuBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.tester){const l=T_lead[b.dataset.tester]||{},on=(l.grants||[]).length>0,upd={grants:on?[]:SPEC};if(on&&SPEC.includes(l.icon))upd.icon="";setDoc(doc(db,"leader",b.dataset.tester),upd,{merge:true}).catch(er=>{$("tErr").textContent=errText(er)});return}
   if(b.dataset.zp){setDoc(doc(db,"leader",b.dataset.zp),{bonus:increment(+b.dataset.n)},{merge:true}).catch(er=>{$("tErr").textContent=errText(er)});return}
+  if(b.dataset.ed){openEd(b.dataset.ed);return}
   if(b.dataset.cp){const s=T_stu[b.dataset.cp];copyText(tr("stuMsg")(s.name,s.login,s.pw||""),b,"copy")}
   if(b.dataset.rm){const s=T_stu[b.dataset.rm];dialog(tr("delStuSure"),s.name,tr("delB"),async()=>{try{await deleteDoc(doc(db,"students",b.dataset.rm));await deleteDoc(doc(db,"leader",b.dataset.rm)).catch(()=>{})}catch(er){$("tErr").textContent=errText(er)}})}};
 
