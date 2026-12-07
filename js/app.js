@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796657468";
-import {T} from "./i18n.js?v=1796657468";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796658290";
+import {T} from "./i18n.js?v=1796658290";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -78,7 +78,7 @@ function stopAll(){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];clearInterval
 
 onAuthStateChanged(auth,async u=>{
   await testsReady;stopAll();me=u;profile=null;isTeacher=false;
-  $("menuBtn").hidden=!u;document.body.classList.toggle("authed",!!u);closeDrawer();$("kSheet").hidden=true;$("dStu").hidden=true;$("mbAv").innerHTML="";$("mbDot").hidden=true;
+  $("menuBtn").hidden=!u;document.body.classList.toggle("authed",!!u);closeDrawer();$("dStu").hidden=true;$("mbAv").innerHTML="";
   if(!u){show("vLogin");return}
   show("vLoad");
   isTeacher=(u.email||"").toLowerCase()===TEACHER_EMAIL;
@@ -92,7 +92,7 @@ onAuthStateChanged(auth,async u=>{
 
 /* ---------- student ---------- */
 async function loadStudent(){
-  $("avMsg").textContent="";lbMine=true;myK=[];sentK={};$("dStu").hidden=false;
+  $("avMsg").textContent="";lbMine=true;$("dStu").hidden=false;
   const [c,g,s,r,hf]=await Promise.all([
     getDoc(doc(db,"config","tests")),
     getDoc(doc(db,"groups",profile.group)).catch(()=>null),
@@ -106,8 +106,6 @@ async function loadStudent(){
   mySubs=s.docs.map(d=>({id:d.id,...d.data()}));
   myRet={};r.docs.forEach(d=>{const x=d.data();myRet[x.tid]=x.upTo||1});
   await loadMyKeys();
-  unsub.push(onSnapshot(query(collection(db,"kudos"),where("to","==",me.uid)),s=>{myK=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.at)-ms(a.at));if(!$("vHome").hidden)renderHome();if(!$("drawer").hidden)renderDrawer()},()=>{}));
-  getDocs(query(collection(db,"kudos"),where("from","==",me.uid),where("day","==",dayNo()))).then(s=>{s.docs.forEach(d=>{const x=d.data();sentK[x.to]=x.e});if(tab==="rank"&&!$("vHome").hidden)renderLB()}).catch(()=>{});
   unsub.push(onSnapshot(collection(db,"leader"),s=>{leaders={};s.docs.forEach(d=>leaders[d.id]=d.data());if(!$("vHome").hidden)renderHome()},()=>{}));
   const open=mySubs.find(x=>!x.done);
   if(open&&T_by(open.tid)){resume(open);return}
@@ -124,10 +122,7 @@ function renderLB(){
   const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(!lbMine||l.group===profile.group)).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus):ptsOf(l.correct,l.bonus)}));
   if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus)});
   rows.sort((a,b)=>b.p-a.p||String(a.l.name).localeCompare(String(b.l.name)));
-  $("kHint").hidden=!lbMine;
-  $("lbList").innerHTML=rows.map(r=>{const can=lbMine&&r.u!==me.uid&&r.l.group===profile.group,sk=sentK[r.u];
-    return `<li class="${r.u===me.uid?"mine":""}">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b>${esc(r.l.name)}</b>${icoHtml(r.l)}${r.u===me.uid?` <span class="stat">(${esc(tr("you"))})</span>`:""}${lbMine?"":`<br><span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span>${can?`<button class="kbtn${sk?" sent":""}" data-kudo="${esc(r.u)}" aria-label="${esc(tr("sendTo")(r.l.name))}">${sk?esc(sk):"😊"}</button>`:lbMine?"<span></span>":""}</li>`}).join("");
-  $("lbList").classList.toggle("withK",lbMine);
+  $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b>${esc(r.l.name)}</b>${icoHtml(r.l)}${r.u===me.uid?` <span class="stat">(${esc(tr("you"))})</span>`:""}${lbMine?"":`<br><span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
 }
 $("rkMine").onclick=()=>{lbMine=true;renderLB()};$("rkAll").onclick=async()=>{lbMine=false;await loadAllGroups();renderLB()};
 async function loadAllGroups(){try{const s=await getDocs(collection(db,"groups"));s.docs.forEach(d=>groups[d.id]=d.data().name)}catch(e){}}
@@ -178,8 +173,7 @@ function renderHome(){
   $("hiName").textContent=tr("hi")((profile.name||"").split(" ")[0]||profile.name);
   $("hiIco").innerHTML=icoHtml(leaders[me.uid]);
   $("mbAv").innerHTML=avHtml(leaders[me.uid],profile.name,me.uid,"mini");
-  const unseen=myK.filter(k=>ms(k.at)>kSeen());$("mbDot").hidden=!unseen.length;
-  if(unseen.length){const f=leaders[unseen[0].from]||{};$("kNew").hidden=false;$("kNew").innerHTML=`<span class="kne">${esc(unseen[0].e)}</span><span>${esc(tr("kNew")((f.name||"").split(" ")[0]||"?",unseen.length))}</span>`}else $("kNew").hidden=true;
+  const mt=profile.mt;$("myMt").hidden=!mtOk(mt);if(mtOk(mt)){$("myMtS").textContent=mt.s+"/"+mt.m;$("myMtL").textContent=tr("mtTiny")}
   $("hiGroup").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
   const mc=myCorrect(),ml=leaders[me.uid]||{};
   $("myAv").outerHTML=avHtml(ml,profile.name,me.uid,"big").replace('<span class="av big"','<button class="av big" id="myAv" aria-label="'+esc(tr("avatarB"))+'"').replace(/<\/span>$/,"</button>");
@@ -334,23 +328,26 @@ $("resHome2").onclick=()=>$("resHome").click();
 
 
 /* ---------- menu, icons, emoji ---------- */
-const ICONS=["⭐","🔥","🚀","📐","🧠","🎯","⚡","🏆","🦁","🐺","🦅","🐬","🌟","💎","⚽","🎨"];
-const KEMO=["👍","🔥","👏","💪","😎","🎉","⭐","🙌"];
-let myK=[],sentK={};
-const dayNo=()=>Math.floor(Date.now()/86400000);
-const icoHtml=l=>l&&ICONS.includes(l.icon)?`<span class="ico">${l.icon}</span>`:"";
-const kSeen=()=>+ls.get("zr_kseen_"+(me&&me.uid),0)||0;
+const ICONS=["👴🏿","🥷🏼","🧚🏻","🧝🏻‍♀️","🦁","🐼","🦊","🐨","🐝","🐳","🦦","🦥","🐉","🐦‍🔥"];
+const PREM=[["🥉",100],["🥈",200],["🥇",300],["🏅",400],["🎖️",500],["🏆",600],["💎",700],["🔮",800],["👑",900],["🌌",1000]];
+const premOf=i=>{const p=PREM.find(x=>x[0]===i);return p?p[1]:0};
+const iconOk=i=>ICONS.includes(i)||!!premOf(i);
+const mtOk=m=>m&&typeof m.s==="number"&&typeof m.m==="number"&&m.m>0&&/^\d{4}-\d{2}$/.test(m.d||"");
+const monthName=d=>{const i=+String(d).slice(5,7)-1;return (tr("months")[i]||"")+" "+String(d).slice(0,4)};
+function myRank(){const ml=leaders[me.uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),ml.bonus):ptsOf(leaders[u].correct,leaders[u].bonus);
+  const us=Object.keys(leaders).filter(u=>leaders[u].name&&leaders[u].group===profile.group);if(!us.includes(me.uid))us.push(me.uid);
+  const mine=pts(me.uid);return {pos:1+us.filter(u=>u!==me.uid&&pts(u)>mine).length,of:us.length}}
+const icoHtml=l=>l&&iconOk(l.icon)?`<span class="ico${premOf(l.icon)?" prem":""}">${l.icon}</span>`:"";
 const dmy=v=>{const d=new Date(ms(v));return isNaN(d)||!ms(v)?"":String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getFullYear()).slice(2)};
 function openDrawer(sec){if(!me)return;$("drawer").hidden=false;$("mWa").style.display=profile?"":"none";$("dStu").hidden=!profile;document.body.classList.add("dopen");
   document.querySelectorAll(".mp").forEach(p=>p.hidden=p.id!==sec);document.querySelectorAll(".mi[data-m]").forEach(b=>b.setAttribute("aria-expanded",b.dataset.m===sec));
-  if(sec==="mEmP")markKSeen();if(profile)renderDrawer();$("dClose").focus()}
+  $("shMsg").textContent="";if(profile)renderDrawer();$("dClose").focus()}
 function closeDrawer(){$("drawer").hidden=true;document.body.classList.remove("dopen")}
-function markKSeen(){if(myK.length){ls.set("zr_kseen_"+me.uid,ms(myK[0].at));$("mbDot").hidden=true;$("miDot").hidden=true;if(!$("vHome").hidden)renderHome()}}
 $("menuBtn").onclick=()=>openDrawer(null);$("dClose").onclick=closeDrawer;$("dBack").onclick=closeDrawer;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawer();$("kSheet").hidden=true}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
 document.querySelector(".mlist").addEventListener("click",e=>{const b=e.target.closest(".mi[data-m]");if(!b)return;const p=$(b.dataset.m),open=p.hidden;
   document.querySelectorAll(".mp").forEach(x=>x.hidden=true);document.querySelectorAll(".mi[data-m]").forEach(x=>x.setAttribute("aria-expanded","false"));
-  p.hidden=!open;b.setAttribute("aria-expanded",open);if(open&&b.dataset.m==="mEmP")markKSeen()});
+  p.hidden=!open;b.setAttribute("aria-expanded",open)});
 function renderDrawer(){
   $("dStu").hidden=!profile;if(!profile)return;
   const ml=leaders[me.uid]||{},mc=myCorrect(),left=20-mc%20;
@@ -359,16 +356,16 @@ function renderDrawer(){
   $("pGrp").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
   $("pZp").textContent=ptsOf(mc,ml.bonus);$("pBar").style.width=((mc%20)/20*100)+"%";
   $("pLeft").textContent=tr("zpLeft")(left)+" · "+tr("correctN")(mc);
-  const cnt={};myK.forEach(k=>cnt[k.e]=(cnt[k.e]||0)+1);
-  $("pEmo").innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<span>${esc(e)}<b>${n}</b></span>`).join("");
-  $("mIcCur").textContent=ICONS.includes(ml.icon)?ml.icon:"";
-  $("icList").innerHTML=`<button data-ic="" aria-pressed="${!ICONS.includes(ml.icon)}" class="none">${esc(tr("iconNone"))}</button>`+ICONS.map(i=>`<button data-ic="${i}" aria-pressed="${ml.icon===i}">${i}</button>`).join("");
-  $("miDot").hidden=!myK.some(k=>ms(k.at)>kSeen());
-  $("kList").innerHTML=myK.length?myK.slice(0,30).map(k=>{const f=leaders[k.from]||{};return `<li>${avHtml(f,f.name||"?",k.from)}<span class="nm"><b>${esc(f.name||"?")}</b><br><span class="stat">${esc(dmy(k.at))}</span></span><span class="ke">${esc(k.e)}</span></li>`}).join(""):`<li class="stat">${esc(tr("noEmo"))}</li>`;
+  const rk=myRank(),mt=profile.mt;
+  $("pStats").innerHTML=`<div><b>${mc}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div>`+(mtOk(mt)?`<div class="wide"><b>${mt.s}<small>/${mt.m}</small></b><span>${esc(tr("mtShort"))} · ${esc(monthName(mt.d))}${mtOk(profile.mtPrev)?` <i class="${mt.s/mt.m>=profile.mtPrev.s/profile.mtPrev.m?"up":"dn"}">${mt.s/mt.m>=profile.mtPrev.s/profile.mtPrev.m?"▲":"▼"} ${Math.abs(Math.round(mt.s/mt.m*100)-Math.round(profile.mtPrev.s/profile.mtPrev.m*100))}%</i>`:""}</span></div>`:"");
+  $("mIcCur").textContent=iconOk(ml.icon)?ml.icon:"";const myPts=ptsOf(mc,ml.bonus);
+  $("icList").innerHTML=`<button data-ic="" aria-pressed="${!iconOk(ml.icon)}" class="none">${esc(tr("iconNone"))}</button>`+ICONS.map(i=>`<button data-ic="${i}" aria-pressed="${ml.icon===i}">${i}</button>`).join("");
+  $("premList").innerHTML=PREM.map(([i,n])=>myPts>=n?`<button data-ic="${i}" class="prem" aria-pressed="${ml.icon===i}">${i}<small>${n}${n===1000?"+":""}</small></button>`:`<button class="prem locked" disabled aria-label="${esc(tr("premLock")(n))}"><span>${i}</span><small>🔒 ${n}${n===1000?"+":""}</small></button>`).join("");
   const done=mySubs.filter(x=>x.done&&T_by(x.tid)).sort((a,b)=>ms(b.finishedAt)-ms(a.finishedAt));
   $("rList").innerHTML=done.length?done.map(x=>{const t=T_by(x.tid),k=keys[x.tid],sc=k?grade(k.k,x.ans):null,n=t.q.length;
     return `<li><button data-vsub="${esc(x.id)}"><span class="rt">${esc(pick(t.title))}${x.n>1?" · "+esc(tr("attemptN")(x.n)):""}<br><span class="stat">${esc(dmy(x.finishedAt))}</span></span><b class="${sc!=null&&sc/n>=.7?"good":""}">${sc!=null?sc+"/"+n:"—"}</b></button></li>`}).join(""):`<li class="stat">${esc(tr("noRes"))}</li>`;
 }
+$("premList").onclick=e=>$("icList").onclick(e);
 $("icList").onclick=async e=>{const b=e.target.closest("[data-ic]");if(!b)return;$("icMsg").textContent=tr("saving");
   try{await setDoc(doc(db,"leader",me.uid),{icon:b.dataset.ic},{merge:true});$("icMsg").textContent=tr("avSaved")}catch(er){$("icMsg").textContent=errText(er)}};
 $("rList").onclick=e=>{const b=e.target.closest("[data-vsub]");if(!b)return;const s=mySubs.find(x=>x.id===b.dataset.vsub);if(s){closeDrawer();openResult(s)}};
@@ -381,16 +378,43 @@ function renderMis(){
     return `<section class="sheet"><h2>${esc(pick(t.title))}</h2><p class="stat">${esc(tr("misN")(w.length,t.q.length))}</p><div class="grid1">${w.map(i=>errCard(t,k,ans[i],i,new Set(),false)).join("")}</div></section>`}).filter(Boolean);
   $("misList").innerHTML=parts.length?parts.join(""):`<div class="empty">${esc(tr(Object.keys(best).length?"noMis":"noRes"))}</div>`;
 }
-let kTo=null;
-$("lbList").addEventListener("click",e=>{const b=e.target.closest("[data-kudo]");if(!b)return;kTo=b.dataset.kudo;const l=leaders[kTo]||{};
-  $("kTitle").textContent=tr("sendTo")((l.name||"").split(" ")[0]);$("kMsg").textContent=sentK[kTo]?tr("sentToday"):"";
-  $("kEmo").innerHTML=KEMO.map(x=>`<button data-ke="${x}" ${sentK[kTo]?"disabled":""} aria-pressed="${sentK[kTo]===x}">${x}</button>`).join("");$("kSheet").hidden=false});
-$("kEmo").onclick=async e=>{const b=e.target.closest("[data-ke]");if(!b||!kTo||sentK[kTo])return;const d=dayNo(),to=kTo;
-  document.querySelectorAll("#kEmo button").forEach(x=>x.disabled=true);$("kMsg").textContent=tr("sending");
-  try{await setDoc(doc(db,"kudos",me.uid+"__"+to+"__"+d),{from:me.uid,to,e:b.dataset.ke,day:d,at:serverTimestamp()});sentK[to]=b.dataset.ke;$("kMsg").textContent=tr("kSent");b.setAttribute("aria-pressed","true");renderLB();setTimeout(()=>{if(kTo===to)$("kSheet").hidden=true},900)}
-  catch(er){sentK[to]=sentK[to]||"✓";$("kMsg").textContent=/permission/.test(er.code||"")?tr("sentToday"):errText(er);renderLB()}};
-$("kClose").onclick=()=>{$("kSheet").hidden=true};$("kBack").onclick=()=>{$("kSheet").hidden=true};
-$("kNew").onclick=()=>openDrawer("mEmP");
+/* share card as image */
+function rr(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+async function cardBlob(){
+  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  try{await Promise.all(["800 120px Montserrat","700 60px Montserrat","600 40px Inter"].map(f=>document.fonts.load(f)))}catch(e){}
+  const F="Montserrat,Inter,sans-serif",ml=leaders[me.uid]||{},mc=myCorrect(),rk=myRank(),mt=profile.mt;
+  let g=x.createLinearGradient(0,0,W*.6,H);g.addColorStop(0,"#64a516");g.addColorStop(1,"#2f5507");x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W*1.05,-40,10,W*1.05,-40,700);g.addColorStop(0,"rgba(190,235,40,.75)");g.addColorStop(1,"rgba(190,235,40,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle="rgba(255,255,255,.07)";x.lineWidth=70;x.beginPath();x.arc(W-60,H-120,260,0,7);x.stroke();x.beginPath();x.arc(80,330,150,0,7);x.stroke();
+  // logo pill
+  try{const lg=await loadImg("img/logo.png");const lh=78,lw=lg.width*lh/lg.height;x.fillStyle="#fff";rr(x,60,60,lw+48,lh+28,30);x.fill();x.drawImage(lg,84,74,lw,lh)}catch(e){}
+  // avatar
+  const cx=W/2,cy=390,R=170;x.fillStyle="rgba(210,245,90,.85)";x.beginPath();x.arc(cx,cy,R+22,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(cx,cy,R+10,0,7);x.fill();
+  x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
+  const okA=typeof ml.avatar==="string"&&ml.avatar.startsWith("data:image/");
+  if(okA){try{const im=await loadImg(ml.avatar);x.drawImage(im,cx-R,cy-R,2*R,2*R)}catch(e){}}
+  else{x.fillStyle=ml.color&&COLORS.includes(ml.color)?ml.color:hashColor(me.uid);x.fillRect(cx-R,cy-R,2*R,2*R);x.fillStyle="#fff";x.font=`700 120px ${F}`;x.textAlign="center";x.textBaseline="middle";x.fillText(initials(profile.name),cx,cy+6)}
+  x.restore();
+  if(iconOk(ml.icon)){x.fillStyle=premOf(ml.icon)?"#ffe58a":"#fff";x.beginPath();x.arc(cx+R*.74,cy+R*.74,58,0,7);x.fill();x.font="68px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(ml.icon,cx+R*.74,cy+R*.74+4)}
+  x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#fff";
+  let fs=72;x.font=`800 ${fs}px ${F}`;while(x.measureText(profile.name).width>W-140&&fs>40){fs-=4;x.font=`800 ${fs}px ${F}`}x.fillText(profile.name,cx,680);
+  x.font=`600 38px ${F}`;x.fillStyle="rgba(255,255,255,.85)";x.fillText(groups[profile.group]?tr("grp")(groups[profile.group]):"",cx,740);
+  // tiles
+  const tiles=[[ptsOf(mc,ml.bonus),"ZetPoint"],[String(mc),tr("stCorrect")],[rk.pos+"/"+rk.of,tr("stRank")]];
+  const tw=(W-120-2*24)/3;tiles.forEach(([v,l],i)=>{const X=60+i*(tw+24),Y=800;x.fillStyle="rgba(255,255,255,.16)";rr(x,X,Y,tw,190,32);x.fill();
+    x.fillStyle="#fff";x.font=`800 ${String(v).length>5?60:76}px ${F}`;x.fillText(v,X+tw/2,Y+105);x.font=`600 28px ${F}`;x.fillStyle="rgba(255,255,255,.85)";x.fillText(l,X+tw/2,Y+155)});
+  if(mtOk(mt)){const Y=1018;x.fillStyle="#fff";rr(x,60,Y,W-120,150,32);x.fill();x.textAlign="left";x.fillStyle="#3b6609";x.font=`700 34px ${F}`;x.fillText(tr("mtShort"),104,Y+66);
+    x.fillStyle="#557063";x.font=`600 28px ${F}`;x.fillText(monthName(mt.d),104,Y+110);x.textAlign="right";x.fillStyle="#3b6609";x.font=`800 76px ${F}`;x.fillText(mt.s+"/"+mt.m,W-104,Y+102);x.textAlign="center"}
+  x.fillStyle="rgba(255,255,255,.8)";x.font=`600 30px ${F}`;x.fillText("zerdelisemeynis.github.io",cx,H-60);
+  return await new Promise(r=>c.toBlob(r,"image/png"));
+}
+$("pShare").onclick=async()=>{$("pShare").disabled=true;$("shMsg").textContent=tr("shMaking");
+  try{const b=await cardBlob(),f=new File([b],"zerdeli-card.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Zerdeli Semey"});$("shMsg").textContent=""}catch(e){$("shMsg").textContent=""}}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="zerdeli-card.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$("shMsg").textContent=tr("shSaved")}
+  }catch(er){$("shMsg").textContent=errText(er)}finally{$("pShare").disabled=false}};
 
 /* ---------- teacher ---------- */
 let T_subs=[],T_stu={},T_grp={},T_cfg={},T_ret={},T_keys={},ttab="res";
@@ -474,7 +498,20 @@ function renderRank(){
 $("rTest").onchange=renderRank;$("rGroup").onchange=renderRank;
 $("copyRank").onclick=()=>{const ft=$("rTest").value;if(ft==="__zp"){copyText(zpData($("rGroup").value).map((r,i)=>`${i+1}. ${r.nm}${r.g?" ("+r.g+")":""} — ${r.p} ZetPoint`).join("\n"),$("copyRank"),"copyRank");return}const d=rankData();copyText(d.map((r,i)=>`${i+1}. ${r.nm}${r.g?" ("+r.g+")":""} — ${ft?r.sc+"/"+r.n+", ":""}${Math.round(r.p*100)}%`).join("\n"),$("copyRank"),"copyRank")};
 
+function renderMt(){
+  keepSel("mtGroup",grpOpts("",false));if(!$("mtMonth").value){const d=new Date();$("mtMonth").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+  const g=$("mtGroup").value,d=$("mtMonth").value,rows=Object.entries(T_stu).filter(([u,s])=>s.group===g).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
+  const keep={};document.querySelectorAll("#mtRows input").forEach(i=>keep[i.dataset.mt]=i.value);
+  $("mtRows").innerHTML=rows.map(([u,s])=>{const v=u in keep?keep[u]:(s.mt&&s.mt.d===d?s.mt.s:"");return `<label class="mtrow"><span>${esc(s.name)}</span><input type="number" inputmode="numeric" min="0" max="200" data-mt="${esc(u)}" value="${esc(v)}"></label>`}).join("")||`<p class="stat">${esc(tr("noData"))}</p>`;
+}
+$("mtGroup").onchange=()=>{$("mtRows").innerHTML="";renderMt()};$("mtMonth").onchange=()=>{$("mtRows").innerHTML="";renderMt()};
+$("mtForm").onsubmit=async e=>{e.preventDefault();const d=$("mtMonth").value,m=+$("mtMax").value;if(!/^\d{4}-\d{2}$/.test(d)||!(m>0))return;
+  $("mtSave").disabled=true;$("mtMsg").textContent=tr("saving");let n=0;
+  try{for(const i of document.querySelectorAll("#mtRows input")){if(i.value==="")continue;const s=Math.max(0,Math.min(m,Math.round(+i.value))),u=i.dataset.mt,st=T_stu[u]||{};
+      const upd={mt:{d,s,m}};if(st.mt&&st.mt.d!==d)upd.mtPrev=st.mt;await updateDoc(doc(db,"students",u),upd);n++}
+    $("mtMsg").textContent=tr("mtSaved")(n)}catch(er){$("mtMsg").textContent=errText(er)}finally{$("mtSave").disabled=false}};
 function renderStudents(){
+  renderMt();
   keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));keepSel("mvTo",grpOpts("",false));
   $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=tr("noGroups");
   const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));

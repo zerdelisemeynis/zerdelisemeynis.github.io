@@ -27,14 +27,21 @@ service cloud.firestore {
     match /leader/{uid} {
       function avatarOk() {
         return (!('avatar' in request.resource.data) || (request.resource.data.avatar is string && request.resource.data.avatar.size() < 60000))
-          && (!('icon' in request.resource.data) || (request.resource.data.icon is string && request.resource.data.icon.size() <= 8));
+          && (!('icon' in request.resource.data) || (request.resource.data.icon is string && request.resource.data.icon.size() <= 16));
+      }
+      function premNeed() {
+        return {'🥉':100,'🥈':200,'🥇':300,'🏅':400,'🎖️':500,'🏆':600,'💎':700,'🔮':800,'👑':900,'🌌':1000};
+      }
+      function premOk(d) {
+        return !('icon' in request.resource.data) || !(request.resource.data.icon in premNeed())
+          || (d != null && math.floor(d.get('correct', 0) / 20) * 3 + d.get('bonus', 0) >= premNeed()[request.resource.data.icon]);
       }
       allow read: if signed();
       allow write: if isTeacher();
       allow create: if signed() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['avatar','color','icon']) && avatarOk();
+        && request.resource.data.keys().hasOnly(['avatar','color','icon']) && avatarOk() && premOk(null);
       allow update: if signed() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar','color','icon']) && avatarOk();
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar','color','icon']) && avatarOk() && premOk(resource.data);
     }
     match /hwfiles/{id} {
       allow read: if signed();
@@ -43,21 +50,6 @@ service cloud.firestore {
     match /hwdata/{id} {
       allow read: if signed();
       allow write: if isTeacher();
-    }
-    match /kudos/{kid} {
-      allow read: if isTeacher() || (signed() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid));
-      allow create: if isStudent()
-        && request.resource.data.keys().hasOnly(['from','to','e','day','at'])
-        && request.resource.data.from == request.auth.uid
-        && request.resource.data.to != request.auth.uid
-        && request.resource.data.e in ['👍','🔥','👏','💪','😎','🎉','⭐','🙌']
-        && request.resource.data.at == request.time
-        && request.resource.data.day is int
-        && request.resource.data.day >= request.time.toMillis() / 86400000 - 1
-        && request.resource.data.day <= request.time.toMillis() / 86400000 + 1
-        && kid == request.auth.uid + '__' + request.resource.data.to + '__' + string(request.resource.data.day)
-        && get(/databases/$(database)/documents/students/$(request.resource.data.to)).data.group == me().group;
-      allow delete: if isTeacher();
     }
     match /retakes/{rid} {
       allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);

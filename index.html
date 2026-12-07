@@ -7,13 +7,13 @@
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic-ext" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1796657468">
+<link rel="stylesheet" href="css/site.css?v=1796658290">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <div class="logo"><img class="mark" src="img/logo.png" alt="Zerdeli Semey"><span class="tag" data-t="sub">НИШ пробниктері</span></div>
   <div class="seg" id="hdrLang" role="group" aria-label="Тіл / Язык"><button data-lang="kz" aria-pressed="true">ҚАЗ</button><button data-lang="ru" aria-pressed="false">РУС</button></div>
-  <button class="mbtn" id="menuBtn" hidden aria-label="Мәзір"><span id="mbAv"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><i class="dot" id="mbDot" hidden></i></button>
+  <button class="mbtn" id="menuBtn" hidden aria-label="Мәзір"><span id="mbAv"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 </div></header>
 
 <main id="vLoad" class="wrap page"><div class="empty" data-t="loading">Жүктелуде…</div></main>
@@ -36,10 +36,9 @@
     <div class="me">
       <button class="av big" id="myAv" aria-label="Аватар"></button>
       <div><h1><span id="hiName"></span><span class="ico" id="hiIco"></span></h1><p class="stat" id="hiGroup"></p></div>
-      <div class="zpbox"><b id="myZp">0</b><span>ZetPoint</span></div>
+      <div class="boxes"><div class="zpbox"><b id="myZp">0</b><span>ZetPoint</span></div><div class="zpbox mt" id="myMt" hidden><b id="myMtS"></b><span id="myMtL"></span></div></div>
     </div>
     <p class="stat" id="zpLeft"></p>
-    <button class="knew" id="kNew" hidden></button>
     <p class="stat" data-t="zpRule"></p>
     <p class="stat" data-t="rules"></p>
   </section>
@@ -56,7 +55,6 @@
   <div id="sHw" class="grid1" hidden></div>
   <section id="sRank" class="sheet" hidden>
     <div class="seg2" role="group"><button id="rkMine" aria-pressed="true" data-t="myGroup">Менің тобым</button><button id="rkAll" aria-pressed="false" data-t="allGroups">Барлық топ</button></div>
-    <p class="stat" id="kHint" data-t="kHint"></p>
     <ol class="lb" id="lbList"></ol>
     <p class="stat" data-t="rankNote"></p>
   </section>
@@ -155,6 +153,17 @@
       <div class="code" id="stuOut" hidden></div>
       <button class="ghost" id="stuCopy" type="button" hidden data-t="copy">Көшіру</button>
     </form>
+    <form class="sheet" id="mtForm">
+      <h2 data-t="mtH">Ай сайынғы тест</h2>
+      <p class="stat" data-t="mtP"></p>
+      <div class="filters">
+        <label class="f"><span data-t="cGroup">Топ</span><select id="mtGroup"></select></label>
+        <label class="f"><span data-t="mtMonth">Ай</span><input id="mtMonth" type="month" required></label>
+        <label class="f"><span data-t="mtMax">Ең жоғары балл</span><input id="mtMax" type="number" min="1" max="200" value="40" required></label>
+      </div>
+      <div class="mtrows" id="mtRows"></div>
+      <div class="acts"><button class="btn" id="mtSave" data-t="mtSave">Сақтау</button><span class="stat" id="mtMsg" role="status"></span></div>
+    </form>
     <div class="sheet">
       <label class="f"><span data-t="cGroup">Топ</span><select id="sFilter"></select></label>
       <div class="filters"><label class="f"><span data-t="moveTo">Белгіленгендерді топқа ауыстыру</span><select id="mvTo"></select></label><div class="endb"><button class="ghost" id="mvGo" data-t="moveB">Ауыстыру</button></div></div>
@@ -205,8 +214,10 @@
         <div class="pzp"><b id="pZp">0</b><span>ZetPoint</span></div>
         <div class="pbar"><i id="pBar"></i></div>
         <p class="pleft" id="pLeft"></p>
-        <div class="pemo" id="pEmo"></div>
+        <div class="pstats" id="pStats"></div>
+        <button class="pshare" id="pShare" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="shareB">Карточкамен бөлісу</span></button>
       </div>
+      <p class="stat" id="shMsg" role="status"></p>
       <nav class="mlist">
         <button class="mi" data-m="mAvP"><span>🖼️</span><b data-t="mAv">Аватар</b></button>
         <div class="mp" id="mAvP" hidden>
@@ -215,9 +226,7 @@
           <p class="stat" id="avMsg" role="status"></p>
         </div>
         <button class="mi" data-m="mIcP"><span>✨</span><b data-t="mIcon">Белгі</b><em id="mIcCur"></em></button>
-        <div class="mp" id="mIcP" hidden><p class="stat" data-t="iconP"></p><div class="icons" id="icList"></div><p class="stat" id="icMsg" role="status"></p></div>
-        <button class="mi" data-m="mEmP"><span>😊</span><b data-t="mEmo">Маған жіберілген эмодзи</b><i class="dot" id="miDot" hidden></i></button>
-        <div class="mp" id="mEmP" hidden><ul class="klist" id="kList"></ul></div>
+        <div class="mp" id="mIcP" hidden><p class="stat" data-t="iconP"></p><div class="icons" id="icList"></div><p class="stat prh" data-t="premH">Премиум белгілер</p><div class="icons premg" id="premList"></div><p class="stat" id="icMsg" role="status"></p></div>
         <button class="mi" data-m="mResP"><span>📊</span><b data-t="mRes">Менің нәтижелерім</b></button>
         <div class="mp" id="mResP" hidden><ul class="rlist" id="rList"></ul></div>
         <button class="mi" id="miMis"><span>📝</span><b data-t="mMis">Менің қателерім</b><em>›</em></button>
@@ -231,10 +240,9 @@
   </aside>
 </div>
 
-<div class="ksheet" id="kSheet" hidden><div class="dback" id="kBack"></div><div class="kbox" role="dialog" aria-modal="true"><h3 id="kTitle"></h3><p class="stat" data-t="sendP"></p><div class="kemo" id="kEmo"></div><p class="stat" id="kMsg" role="status"></p><button class="ghost" id="kClose" data-t="close">Жабу</button></div></div>
 
 <div class="lbx" id="lbx" hidden role="dialog" aria-modal="true"><button class="btn" id="lbxClose" data-t="close">Жабу</button><img id="lbxImg" alt=""></div>
 <a class="wa" id="waBtn" hidden target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C9.4 4 4 9.1 4 15.4c0 2.3.7 4.4 1.9 6.2L4.6 27l5.6-1.5c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.1 12-11.5S22.6 4 16 4z" fill="#fff"/><path d="M12.2 10.3c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1.1.5-.4.4-1.4 1.4-1.4 3.4s1.5 3.9 1.7 4.2c.2.3 2.8 4.4 6.9 6 3.4 1.3 4.1 1.1 4.8 1 .7-.1 2.4-1 2.7-1.9.3-.9.3-1.7.2-1.9-.1-.2-.4-.3-.8-.5l-2.7-1.3c-.4-.2-.6-.2-.9.2l-1.2 1.5c-.2.3-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7l-1.8-3.3z" fill="#1fa855"/></svg><span data-t="contact">Мұғалімге WhatsApp-қа жазу</span></a>
-<script type="module" src="js/app.js?v=1796657468"></script>
+<script type="module" src="js/app.js?v=1796658290"></script>
 </body>
 </html>
