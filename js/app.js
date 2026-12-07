@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796665965";
-import {T} from "./i18n.js?v=1796665965";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796666064";
+import {T} from "./i18n.js?v=1796666064";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -750,13 +750,14 @@ function renderTests(){
       ${t.src?`<p class="stat">${esc(tr("src"))}: ${esc(t.src)}</p>`:""}
       <div class="chk"><label><input type="checkbox" data-act="${esc(t.id)}"${c.active?" checked":""}> ${esc(tr("active"))}</label></div>
       <p class="stat">${esc(tr("groupsFor"))}</p>
-      <div class="chk">${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<label><input type="checkbox" data-tg="${esc(t.id)}" value="${esc(id)}"${gs.includes(id)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>
+      <div class="chk">${Object.keys(T_grp).length?`<label class="all"><input type="checkbox" data-tga="${esc(t.id)}"${Object.keys(T_grp).every(g=>gs.includes(g))?" checked":""}> <b>${esc(tr("allGroups"))}</b></label>`:""}${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<label><input type="checkbox" data-tg="${esc(t.id)}" value="${esc(id)}"${gs.includes(id)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>
       ${k.fixes&&k.fixes.length?`<details><summary class="stat">${esc(tr("fixT"))} (${k.fixes.length})</summary><ul class="fixes">${k.fixes.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></details>`:""}</div>`}).join("");
 }
 $("tstList").onchange=async e=>{const i=e.target;$("tErr").textContent="";
   try{
     if(i.dataset.act)await setDoc(doc(db,"config","tests"),{t:{[i.dataset.act]:{active:i.checked}}},{merge:true});
-    if(i.dataset.tg){const tid=i.dataset.tg,gs=[...document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]:checked`)].map(x=>x.value);await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:gs}}},{merge:true})}
+    if(i.dataset.tga){const tid=i.dataset.tga;document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]`).forEach(x=>x.checked=i.checked);await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:i.checked?Object.keys(T_grp):[]}}},{merge:true});return}
+    if(i.dataset.tg){const tid=i.dataset.tg,gs=[...document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]:checked`)].map(x=>x.value);const all=document.querySelector(`[data-tga="${CSS.escape(tid)}"]`);if(all)all.checked=gs.length===Object.keys(T_grp).length;await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:gs}}},{merge:true})}
   }catch(er){$("tErr").textContent=errText(er)}};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function decryptKeys(pass){

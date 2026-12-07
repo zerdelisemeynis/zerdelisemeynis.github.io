@@ -380,3 +380,4 @@ body.authed .wa{display:none}
 #mtMonth{width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none}
 .mtw{display:grid;gap:6px}.mth{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.mtp{display:flex;gap:16px}.mtp>div{display:grid}.mtp b{font:800 22px Montserrat,sans-serif;color:#3b6609}.mtp span{font-size:12px;color:var(--mute)}
 .pstats .mtw div{background:none;padding:0;border-radius:0}.pstats .mtw .mtp{display:flex;gap:22px}.pstats .mtw .mth{display:flex}.pstats .mtw .mtp>div{display:grid;gap:0}
+#prAv{flex:none}.profav{gap:22px}.chk label.all{background:var(--co2);border-color:var(--co)}
