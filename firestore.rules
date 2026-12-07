@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function isTeacher() { return signed() && request.auth.token.email == 'nurym@zerdelisemeynis.kz'; }
+    function isStudent() { return signed() && exists(/databases/$(database)/documents/students/$(request.auth.uid)); }
+    function me() { return get(/databases/$(database)/documents/students/$(request.auth.uid)).data; }
+    function cfg(tid) { return get(/databases/$(database)/documents/config/tests).data.t[tid]; }
+
+    match /config/{doc} {
+      allow read: if signed();
+      allow write: if isTeacher();
+    }
+    match /groups/{gid} {
+      allow read: if signed();
+      allow write: if isTeacher();
+    }
+    match /students/{uid} {
+      allow read: if isTeacher() || (signed() && request.auth.uid == uid);
+      allow write: if isTeacher();
+    }
+    match /keys/{tid} {
+      allow read: if isTeacher() || (signed() &&
+        get(/databases/$(database)/documents/subs/$(tid + '__' + request.auth.uid + '__1')).data.done == true);
+      allow write: if isTeacher();
+    }
+    match /retakes/{rid} {
+      allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
+      allow write: if isTeacher();
+    }
+    match /subs/{sid} {
+      function tid() { return sid.split('__')[0]; }
+      function deadlineOk() {
+        return resource.data.lim == 0 || request.time <= resource.data.startedAt + duration.value(resource.data.lim + 90, 's');
+      }
+      allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
+      allow create: if isStudent()
+        && sid == tid() + '__' + request.auth.uid + '__' + string(request.resource.data.n)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.tid == tid()
+        && request.resource.data.done == false
+        && request.resource.data.startedAt == request.time
+        && cfg(tid()).active == true
+        && me().group in cfg(tid()).groups
+        && request.resource.data.lim == cfg(tid()).min * 60
+        && (request.resource.data.n == 1 || (
+             exists(/databases/$(database)/documents/subs/$(tid() + '__' + request.auth.uid + '__' + string(request.resource.data.n - 1)))
+             && get(/databases/$(database)/documents/retakes/$(tid() + '__' + request.auth.uid)).data.upTo >= request.resource.data.n));
+      allow update: if isTeacher() || (signed() && resource.data.uid == request.auth.uid && (
+        (resource.data.done == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ans','i','exits','away','done','finishedAt','mode'])
+          && (deadlineOk() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['exits','away','done','finishedAt','mode'])))
+        || (resource.data.done == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unc']))));
+      allow delete: if isTeacher();
+    }
+  }
+}

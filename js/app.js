@@ -1,0 +1,380 @@
+import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,firebaseConfig} from "./fb.js";
+import {T} from "./i18n.js";
+
+const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let lang=ls.get("zr_lang","kz");
+const tr=k=>T[lang][k];
+const pick=v=>v==null?"":typeof v==="object"?(v[lang]||v.kz||""):v;
+const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+":":"")+String(m).padStart(2,"0")+":"+String(r).padStart(2,"0")};
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const fmt=s=>esc(s)
+  .replace(/\[\[f:([^\[\]|]*)\|([^\[\]]*?)\]\]/g,(m,a,b)=>FR(a,b))
+  .replace(/\[\[sys:(.*?)\]\]/g,(m,x)=>`<span class="sys">${x.split(";;").map(l=>`<span>${l}</span>`).join("")}</span>`)
+  .replace(/(\d+) (\d+)\/(\d+)/g,(m,w,a,b)=>w+FR(a,b))
+  .replace(/(\d+|\b[a-zA-Z])\/(\d+|[a-zA-Z]\b)/g,(m,a,b)=>FR(a,b))
+  .replace(/(\d) (см²|см|дм|м²|м|км|кг|г|ц|т|сағ|мин|ч|°|%)(?![\wа-яәғқңөұүһі])/gi,"$1&nbsp;$2");
+const imgOk=s=>typeof s==="string"&&/^img\/[\w.-]+$/.test(s);
+const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach"];
+const show=v=>{for(const id of VIEWS)$(id).hidden=id!==v;window.scrollTo(0,0)};
+const ms=ts=>ts&&typeof ts.toMillis==="function"?ts.toMillis():(typeof ts==="number"?ts:0);
+const dstr=ts=>{const t=ms(ts);if(!t)return"";const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const isQ=t=>t.sec==="quant";
+const emailOf=login=>String(login).trim().toLowerCase()+"@"+DOMAIN;
+const subId=(tid,uid,n)=>`${tid}__${uid}__${n}`;
+function grade(k,ans){let s=0;for(let i=0;i<k.length;i++)if(ans[i]&&ans[i]!=="-"&&ans[i]===k[i])s++;return s}
+function errText(e){const c=e&&e.code||"";if(/network|unavailable/.test(c))return tr("netErr");return (c||"")+" "+(e&&e.message||"")}
+async function copyText(txt,btn,label){try{await navigator.clipboard.writeText(txt);btn.textContent=tr("copied");setTimeout(()=>btn.textContent=tr(label),1800)}catch(e){}}
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+
+/* ---------- state ---------- */
+let TESTS=[],me=null,profile=null,isTeacher=false,groups={},cfg={},mySubs=[],myRet={},keys={},tab=ls.get("zr_tab","math"),cur=null,curRes=null,tick=null,saveT=null,unsub=[];
+const T_by=id=>TESTS.find(t=>t.id===id);
+const testsReady=fetch("data/tests.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{TESTS=d}).catch(()=>{TESTS=[]});
+
+/* ---------- language ---------- */
+function applyLang(){
+  document.documentElement.lang=lang==="kz"?"kk":"ru";
+  $("lkz").setAttribute("aria-pressed",lang==="kz");$("lru").setAttribute("aria-pressed",lang==="ru");
+  document.querySelectorAll("[data-t]").forEach(e=>{const v=tr(e.dataset.t);if(typeof v==="string")e.textContent=v});
+  if(!$("vHome").hidden)renderHome();
+  if(cur&&!$("vTest").hidden)renderQ();
+  if(curRes&&!$("vRes").hidden)showRes(curRes);
+  if(!$("vTeach").hidden)renderTeach();
+}
+$("lkz").onclick=()=>{lang="kz";ls.set("zr_lang",lang);applyLang()};
+$("lru").onclick=()=>{lang="ru";ls.set("zr_lang",lang);applyLang()};
+
+/* ---------- auth ---------- */
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();$("lgErr").textContent="";
+  const lg=$("lgLogin").value.trim().toLowerCase(),pw=$("lgPass").value;
+  try{await signInWithEmailAndPassword(auth,emailOf(lg),pw)}
+  catch(er){$("lgErr").textContent=/invalid|wrong|not-found|user-disabled/.test(er.code||"")?tr("badLogin"):errText(er)}
+};
+$("setupForm").onsubmit=async e=>{
+  e.preventDefault();$("stErr").textContent="";
+  if($("stPass").value!==$("stPass2").value){$("stErr").textContent=tr("passMismatch");return}
+  try{await createUserWithEmailAndPassword(auth,TEACHER_EMAIL,$("stPass").value)}
+  catch(er){$("stErr").textContent=/email-already-in-use/.test(er.code||"")?tr("exists"):errText(er)}
+};
+$("outBtn").onclick=async()=>{stopAll();await signOut(auth)};
+function stopAll(){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];clearInterval(tick);cur=null;curRes=null}
+
+onAuthStateChanged(auth,async u=>{
+  await testsReady;stopAll();me=u;profile=null;isTeacher=false;
+  $("outBtn").hidden=!u;
+  if(!u){show("vLogin");return}
+  show("vLoad");
+  isTeacher=(u.email||"").toLowerCase()===TEACHER_EMAIL;
+  if(isTeacher){startTeacher();return}
+  try{
+    const p=await getDoc(doc(db,"students",u.uid));
+    if(!p.exists()){$("lgErr").textContent=tr("noProfile");await signOut(auth);return}
+    profile=p.data();await loadStudent();
+  }catch(er){$("vLoad").innerHTML=`<div class="empty">${esc(errText(er))}</div>`}
+});
+
+/* ---------- student ---------- */
+async function loadStudent(){
+  const [c,g,s,r]=await Promise.all([
+    getDoc(doc(db,"config","tests")),
+    getDoc(doc(db,"groups",profile.group)).catch(()=>null),
+    getDocs(query(collection(db,"subs"),where("uid","==",me.uid))),
+    getDocs(query(collection(db,"retakes"),where("uid","==",me.uid)))]);
+  cfg=c.exists()?(c.data().t||{}):{};
+  groups={};if(g&&g.exists())groups[profile.group]=g.data().name;
+  mySubs=s.docs.map(d=>({id:d.id,...d.data()}));
+  myRet={};r.docs.forEach(d=>{const x=d.data();myRet[x.tid]=x.upTo||1});
+  await loadMyKeys();
+  const open=mySubs.find(x=>!x.done);
+  if(open&&T_by(open.tid)){resume(open);return}
+  show("vHome");renderHome();
+}
+async function loadMyKeys(){
+  const done=[...new Set(mySubs.filter(x=>x.done).map(x=>x.tid))].filter(id=>!keys[id]);
+  await Promise.all(done.map(id=>getDoc(doc(db,"keys",id)).then(d=>{if(d.exists())keys[id]=d.data()}).catch(()=>{})));
+}
+function lastSub(tid){return mySubs.filter(x=>x.tid===tid).sort((a,b)=>b.n-a.n)[0]||null}
+function renderHome(){
+  $("hiName").textContent=tr("hi")((profile.name||"").split(" ")[0]||profile.name);
+  $("hiGroup").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
+  document.querySelectorAll("#sTabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  const list=TESTS.filter(t=>t.sec===tab&&cfg[t.id]&&cfg[t.id].active&&(cfg[t.id].groups||[]).includes(profile.group));
+  if(!list.length){$("tests").innerHTML=`<div class="empty">${esc(tr("emptyTab"))}</div>`;return}
+  $("tests").innerHTML=list.map(t=>{
+    const id=esc(t.id),c=cfg[t.id],last=lastSub(t.id),k=keys[t.id];
+    const info=`${t.q.length} ${tr("qs")} · ${c.min?c.min+" "+tr("min"):tr("noLimit")}`;
+    let st="",acts="";
+    if(last&&!last.done){st=`<p class="run">${esc(tr("inRun"))}</p>`;acts=`<button class="btn" data-go="${id}">${tr("cont")}</button>`}
+    else if(last){st=`<p class="done">${k?esc(tr("res")(grade(k.k,last.ans),t.q.length)):""}${last.n>1?" · "+esc(tr("attemptN")(last.n)):""}</p>`;
+      acts=`<button class="btn" data-view="${id}">${tr("view")}</button>`+((myRet[t.id]||1)>=last.n+1?`<button class="ghost" data-go="${id}">${tr("again")}</button>`:"")}
+    else acts=`<button class="btn" data-go="${id}">${tr("start")}</button>`;
+    const ic=t.sec==="quant"?`<div class="ic q">A?B</div>`:t.sec==="topic"?`<div class="ic t">§</div>`:`<div class="ic">∑</div>`;
+    return `<article class="tc">${ic}<div><h3>${esc(pick(t.title))}</h3><p>${esc(info)}</p>${st}</div><div class="acts">${acts}</div></article>`}).join("");
+}
+document.querySelector("#sTabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;ls.set("zr_tab",tab);renderHome()}};
+$("tests").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.go)askStart(b.dataset.go);
+  if(b.dataset.view){const s=lastSub(b.dataset.view);if(s)openResult(s)}};
+
+let dlgYes=null;
+function dialog(title,text,yesLabel,onYes){$("dlgT").textContent=title;$("dlgP").textContent=text;$("dlgYes").textContent=yesLabel;dlgYes=onYes;$("dlg").hidden=false;$("dlgNo").focus()}
+$("dlgNo").onclick=()=>{$("dlg").hidden=true};
+$("dlgYes").onclick=()=>{$("dlg").hidden=true;const f=dlgYes;dlgYes=null;f&&f()};
+
+function askStart(tid){
+  const t=T_by(tid),last=lastSub(tid);if(!t)return;
+  if(last&&!last.done){resume(last);return}
+  dialog(tr("startSure"),tr("startP")(cfg[tid].min,t.q.length),tr("start"),()=>startNew(t,last?last.n+1:1));
+}
+async function startNew(t,n){
+  $("homeErr").textContent="";
+  const id=subId(t.id,me.uid,n),data={uid:me.uid,tid:t.id,n,nm:profile.name,group:profile.group,ans:"-".repeat(t.q.length),i:0,exits:0,away:0,done:false,mode:"",unc:[],startedAt:serverTimestamp(),lim:(cfg[t.id].min||0)*60};
+  try{await setDoc(doc(db,"subs",id),data);const d=await getDoc(doc(db,"subs",id));const s={id,...d.data()};mySubs.push(s);resume(s)}
+  catch(er){$("homeErr").textContent=errText(er)}
+}
+function resume(s){
+  const t=T_by(s.tid);if(!t)return;
+  const local=ls.get("zr2_run_"+s.id,null);
+  const run={...s,ans:(local&&local.ans&&local.ans.length===t.q.length&&local.ans.replace(/-/g,"").length>=s.ans.replace(/-/g,"").length)?local.ans:s.ans,hidAt:local&&local.hidAt||null,exits:Math.max(s.exits||0,local&&local.exits||0),away:Math.max(s.away||0,local&&local.away||0),i:s.i||0};
+  cur={t,run,over:false};show("vTest");$("tTitle").textContent=pick(t.title);$("warn").hidden=true;$("saveSt").textContent="";
+  renderQ();clearInterval(tick);tick=setInterval(clock,1000);clock();
+  if(run.hidAt)back();
+}
+const startMs=()=>ms(cur.run.startedAt)||Date.now();
+function clock(){
+  if(!cur)return;const r=cur.run;
+  if(!r.lim){$("clock").textContent=mmss((Date.now()-startMs())/1000);return}
+  const s=r.lim-(Date.now()-startMs())/1000;$("clock").textContent=mmss(s);$("clock").classList.toggle("low",s<300);
+  if(s<=0){clearInterval(tick);finish("time")}
+}
+function saveLocal(){const r=cur.run;ls.set("zr2_run_"+r.id,{ans:r.ans,exits:r.exits,away:r.away,hidAt:r.hidAt})}
+function queueSave(){saveLocal();clearTimeout(saveT);$("saveSt").textContent=tr("saving");saveT=setTimeout(pushSave,700)}
+async function pushSave(){if(!cur||cur.over)return;const r=cur.run;
+  try{await updateDoc(doc(db,"subs",r.id),{ans:r.ans,i:r.i,exits:r.exits,away:Math.round(r.away)});if(cur&&!cur.over)$("saveSt").textContent=tr("saved")}
+  catch(er){if(cur&&!cur.over)$("saveSt").textContent=tr("saveErr")}}
+function optText(t,i,l){const j=L.indexOf(l);if(j<0)return"";return isQ(t)?tr("cmp")[j]:pick(t.q[i].o[j])}
+function renderQ(){
+  const {t,run}=cur,q=t.q[run.i],n=t.q.length;
+  $("qn").textContent=`${tr("q")} ${run.i+1} ${tr("of")} ${n}`;
+  const txt=isQ(t)?pick(q.c):pick(q);$("qt").innerHTML=fmt(txt);$("qt").hidden=!txt;
+  if(imgOk(q.img)){$("qimg").src=q.img;$("qimg").hidden=false}else{$("qimg").hidden=true;$("qimg").removeAttribute("src")}
+  $("ab").hidden=!isQ(t);
+  if(isQ(t))$("ab").innerHTML=`<div class="box"><small>${esc(tr("qa"))}</small>${fmt(pick(q.a))}</div><div class="box"><small>${esc(tr("qb"))}</small>${fmt(pick(q.b))}</div>`;
+  const opts=isQ(t)?tr("cmp"):q.o.map(pick),a=run.ans[run.i];
+  $("opts").innerHTML=opts.map((o,j)=>`<button class="opt" data-o="${L[j]}" aria-pressed="${a===L[j]}"><span class="bub">${L[j]}</span><span>${fmt(o)}</span></button>`).join("");
+  $("grid").innerHTML=[...run.ans].map((x,j)=>`<button data-j="${j}" class="${x!=="-"?"a":""} ${j===run.i?"cur":""}" aria-label="${j+1}">${j+1}</button>`).join("");
+  $("prev").disabled=run.i===0;$("next").hidden=run.i===n-1;
+  $("prog").style.width=([...run.ans].filter(x=>x!=="-").length/n*100)+"%";
+}
+function setAns(o){const r=cur.run,arr=[...r.ans];arr[r.i]=arr[r.i]===o?"-":o;r.ans=arr.join("");renderQ();queueSave()}
+function go(i){cur.run.i=Math.max(0,Math.min(cur.t.q.length-1,i));renderQ();saveLocal();window.scrollTo({top:0})}
+$("opts").onclick=e=>{const b=e.target.closest("[data-o]");if(b)setAns(b.dataset.o)};
+$("grid").onclick=e=>{const b=e.target.closest("[data-j]");if(b)go(+b.dataset.j)};
+$("prev").onclick=()=>go(cur.run.i-1);$("next").onclick=()=>go(cur.run.i+1);
+$("finBtn").onclick=()=>{const n=[...cur.run.ans].filter(x=>x==="-").length;dialog(tr("sure"),n?tr("left")(n):tr("allDone"),tr("finish"),()=>finish(""))};
+document.addEventListener("keydown",e=>{if(!$("dlg").hidden&&e.key==="Escape")$("dlg").hidden=true;
+  if($("vTest").hidden||!cur||!$("dlg").hidden||e.target.matches("input,textarea,select"))return;
+  if(e.key==="ArrowRight")go(cur.run.i+1);if(e.key==="ArrowLeft")go(cur.run.i-1);
+  const k=e.key.toUpperCase();if(k.length===1&&"ABCD".includes(k))setAns(k)});
+
+function away(){if(!cur||cur.over||$("vTest").hidden)return;const r=cur.run;if(r.hidAt)return;
+  r.hidAt=Date.now();r.exits=(r.exits||0)+1;saveLocal();if(r.lim&&r.exits>=MAXEX)finish("left")}
+function back(){if(!cur||cur.over)return;const r=cur.run;if(!r.hidAt)return;
+  const gap=(Date.now()-r.hidAt)/1000;r.away=(r.away||0)+gap;r.hidAt=null;saveLocal();
+  if(!r.lim){queueSave();return}
+  if(gap>GRACE||r.exits>=MAXEX){finish("left");return}
+  $("warn").textContent=tr("warn");$("warn").hidden=false;queueSave()}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")away();else back()});
+window.addEventListener("pagehide",away);
+
+async function finish(mode){
+  if(!cur||cur.over)return;cur.over=true;clearInterval(tick);clearTimeout(saveT);
+  const r=cur.run,ref=doc(db,"subs",r.id),base={done:true,finishedAt:serverTimestamp(),mode,exits:r.exits||0,away:Math.round(r.away||0)};
+  show("vLoad");
+  try{await updateDoc(ref,{...base,ans:r.ans,i:r.i})}
+  catch(e){try{await updateDoc(ref,base)}catch(e2){}}
+  ls.del("zr2_run_"+r.id);
+  try{const d=await getDoc(ref);const s={id:r.id,...d.data()};const k=mySubs.findIndex(x=>x.id===r.id);if(k>=0)mySubs[k]=s;else mySubs.push(s);
+    await loadMyKeys();cur=null;openResult(s)}
+  catch(e){cur=null;show("vHome");renderHome()}
+}
+async function openResult(s){
+  if(!keys[s.tid])await loadMyKeys();
+  curRes=s;show("vRes");showRes(s);
+}
+function qText(t,i){const q=t.q[i];if(!isQ(t))return pick(q);const c=pick(q.c);return (c?c+"\n":"")+"A: "+pick(q.a)+"\nB: "+pick(q.b)}
+function showRes(s){
+  const t=T_by(s.tid),k=keys[s.tid],n=t.q.length,ans=[...s.ans];
+  const secs=Math.max(0,(ms(s.finishedAt)-ms(s.startedAt))/1000);
+  const head=s.mode==="time"?tr("timeUp")+" ":s.mode==="left"?tr("leftT")+" ":"";
+  if(!k){$("rTitle").textContent=head||tr("resultSent");$("rSub").textContent=`${pick(t.title)} · ${tr("took")}: ${mmss(secs)}`;$("ring").innerHTML="";$("marks").innerHTML="";$("errs").innerHTML=`<p class="stat">${esc(tr("keyWait"))}</p>`;$("uncHint").hidden=true;return}
+  const sc=grade(k.k,ans),p=n?sc/n:0,C=2*Math.PI*50;
+  $("rTitle").textContent=head+tr("res")(sc,n);
+  $("rSub").textContent=`${pick(t.title)}${s.n>1?" · "+tr("attemptN")(s.n):""} · ${tr("took")}: ${mmss(secs)} · ${tr("resultSent")}`;
+  $("ring").innerHTML=`<circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="24" font-weight="700" fill="#fff">${Math.round(p*100)}%</text>`;
+  $("marks").innerHTML=ans.map((a,i)=>{const ok=a!=="-"&&a===k.k[i];return `<div class="mk ${ok?"y":"n"}"><b>${i+1}</b>${esc(a==="-"?"—":a)} ${ok?"✓":"✗"}${ok?"":`<small>→ ${esc(k.k[i])}</small>`}</div>`}).join("");
+  const unc=new Set(s.unc||[]),wrong=ans.map((a,i)=>[a,i]).filter(([a,i])=>a!==k.k[i]);
+  $("uncHint").hidden=!wrong.length;
+  $("errs").innerHTML=!wrong.length?`<p style="margin:0;font-weight:600;color:var(--ok)">${esc(tr("allRight"))}</p>`:wrong.map(([a,i])=>{const q=t.q[i],sol=k.sol&&k.sol[i];return `<div class="er"><div class="qn">${esc(tr("q"))} ${i+1}</div><div class="qt">${fmt(qText(t,i))}</div>${imgOk(q.img)?`<img class="qimg" src="${esc(q.img)}" alt="">`:""}<div class="yo">${esc(tr("yourA"))}: ${a!=="-"?fmt(a+" — "+optText(t,i,a)):esc(tr("noA"))}</div><div class="ri">${esc(tr("rightA"))}: ${fmt(k.k[i]+" — "+optText(t,i,k.k[i]))}</div>${sol?`<div class="sol"><b>${esc(tr("solH"))}</b>${fmt(pick(sol))}</div>`:""}<button class="unc" data-unc="${i}" aria-pressed="${unc.has(i+1)}">${esc(tr(unc.has(i+1)?"uncOn":"uncB"))}</button></div>`}).join("");
+}
+$("errs").onclick=async e=>{const b=e.target.closest("[data-unc]");if(!b||!curRes)return;const q=+b.dataset.unc+1,u=new Set(curRes.unc||[]);u.has(q)?u.delete(q):u.add(q);
+  curRes.unc=[...u].sort((a,b)=>a-b);b.setAttribute("aria-pressed",u.has(q));b.textContent=tr(u.has(q)?"uncOn":"uncB");
+  try{await updateDoc(doc(db,"subs",curRes.id),{unc:curRes.unc})}catch(er){}};
+$("resHome").onclick=()=>{curRes=null;if(isTeacher){show("vTeach");renderTeach()}else{show("vHome");renderHome()}};
+
+/* ---------- teacher ---------- */
+let T_subs=[],T_stu={},T_grp={},T_cfg={},T_ret={},T_keys={},ttab="res";
+function startTeacher(){
+  show("vTeach");renderTeach();
+  const on=(q,f)=>unsub.push(onSnapshot(q,f,er=>{$("tErr").textContent=errText(er)}));
+  on(collection(db,"subs"),s=>{T_subs=s.docs.map(d=>({id:d.id,...d.data()}));renderTeach()});
+  on(collection(db,"students"),s=>{T_stu={};s.docs.forEach(d=>T_stu[d.id]=d.data());renderTeach()});
+  on(collection(db,"groups"),s=>{T_grp={};s.docs.forEach(d=>T_grp[d.id]=d.data().name);renderTeach()});
+  on(collection(db,"retakes"),s=>{T_ret={};s.docs.forEach(d=>T_ret[d.id]=d.data());renderTeach()});
+  on(doc(db,"config","tests"),d=>{T_cfg=d.exists()?(d.data().t||{}):{};renderTeach()});
+  loadTeacherKeys();
+}
+async function loadTeacherKeys(){try{const s=await getDocs(collection(db,"keys"));T_keys={};s.docs.forEach(d=>T_keys[d.id]=d.data());renderTeach()}catch(er){$("tErr").textContent=errText(er)}}
+document.querySelector("#tTabs").onclick=e=>{const b=e.target.closest("[data-tt]");if(!b)return;ttab=b.dataset.tt;renderTeach()};
+const grpOpts=(sel,withAll)=>(withAll?`<option value="">${esc(tr("all"))}</option>`:"")+Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<option value="${esc(id)}"${id===sel?" selected":""}>${esc(n)}</option>`).join("");
+const tstOpts=(sel,extra)=>(extra||"")+TESTS.map(t=>`<option value="${esc(t.id)}"${t.id===sel?" selected":""}>${esc(pick(t.title))}</option>`).join("");
+function keepSel(id,html){const v=$(id).value;$(id).innerHTML=html;if([...$(id).options].some(o=>o.value===v))$(id).value=v}
+function renderTeach(){
+  if($("vTeach").hidden)return;
+  document.querySelectorAll("#tTabs [data-tt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tt===ttab));
+  for(const k of ["res","rank","stu","grp","tst"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;
+  if(ttab==="res")renderResults();if(ttab==="rank")renderRank();if(ttab==="stu")renderStudents();if(ttab==="grp")renderGroups();if(ttab==="tst")renderTests();
+}
+const nameOf=s=>(T_stu[s.uid]&&T_stu[s.uid].name)||s.nm||"?";
+const groupOf=s=>(T_stu[s.uid]&&T_stu[s.uid].group)||s.group||"";
+function scoreOf(s){const k=T_keys[s.tid];return k?grade(k.k,s.ans):null}
+function renderResults(){
+  keepSel("fTest",tstOpts("",`<option value="">${esc(tr("all"))}</option>`));keepSel("fGroup",grpOpts("",true));
+  const ft=$("fTest").value,fg=$("fGroup").value;
+  const rows=T_subs.filter(s=>(!ft||s.tid===ft)&&(!fg||groupOf(s)===fg)).sort((a,b)=>ms(b.startedAt)-ms(a.startedAt));
+  $("resStat").textContent=tr("total")(rows.length);
+  $("resBody").innerHTML=rows.map(s=>{const t=T_by(s.tid),n=t?t.q.length:s.ans.length,sc=scoreOf(s),p=sc==null?0:sc/n,col=p>=.8?"var(--ok)":p>=.5?"var(--co)":"var(--coral)";
+    const secs=s.done?(ms(s.finishedAt)-ms(s.startedAt))/1000:0,rk=s.tid+"__"+s.uid,up=(T_ret[rk]&&T_ret[rk].upTo)||1;
+    const flags=s.mode==="left"?`<span class="pill red">${esc(tr("leftM"))}</span>`:s.exits?`<span class="pill red">${esc(tr("exM")(s.exits))}</span>`:"";
+    const unc=s.unc&&s.unc.length?` <span class="pill am">? ${s.unc.map(x=>"№"+x).join(", ")}</span>`:"";
+    const latest=!T_subs.some(o=>o.tid===s.tid&&o.uid===s.uid&&o.n>s.n);
+    const rbtn=s.done&&latest?(up>=s.n+1?`<span class="pill gr">${esc(tr("retakeOn")(s.n+1))}</span>`:`<button class="link" data-rt="${esc(s.id)}">${esc(tr("retakeB"))}</button>`):"";
+    return `<tr><td><b>${esc(nameOf(s))}</b><div class="stat">${esc(T_grp[groupOf(s)]||"")}</div></td><td>${esc(t?pick(t.title):s.tid)}${s.n>1?` <span class="pill gr">${esc(tr("attemptN")(s.n))}</span>`:""}</td><td class="n">${s.done?(sc==null?"—":`<span class="pill" style="color:${col}">${sc}/${n}</span> ${Math.round(p*100)}%`):`<span class="pill am">${esc(tr("inProg"))}</span>`}</td><td class="n">${s.done?mmss(secs):""} ${flags}</td><td class="n">${esc(dstr(s.startedAt))}${unc}</td><td>${rbtn}<button class="danger" data-del="${esc(s.id)}">${esc(tr("delB"))}</button></td></tr>`}).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
+  // analysis
+  const by={};for(const s of rows){if(!s.done)continue;const k=T_keys[s.tid];if(!k)continue;const g=by[s.tid]||(by[s.tid]={n:0,w:{},u:{}});g.n++;
+    [...s.ans].forEach((a,i)=>{if(a!==k.k[i])g.w[i+1]=(g.w[i+1]||0)+1});(s.unc||[]).forEach(q=>g.u[q]=(g.u[q]||0)+1)}
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,10);
+  const gs=Object.entries(by);
+  $("analysis").innerHTML=!gs.length?`<p class="stat">${esc(tr("anNone"))}</p>`:gs.map(([tid,g])=>{const t=T_by(tid),w=top(g.w),u=top(g.u);
+    return `<div><b>${esc(t?pick(t.title):tid)}</b> <span class="stat">· ${esc(tr("total")(g.n))}</span>${u.length?`<p class="stat">${esc(tr("anUnc"))}</p><div class="acts">${u.map(([q,c])=>`<span class="pill am">№${esc(q)} · ${esc(tr("stu")(c))}</span>`).join("")}</div>`:""}${w.length?`<p class="stat">${esc(tr("anWrong"))}</p><div class="acts">${w.map(([q,c])=>`<span class="pill gr">№${esc(q)} · ${esc(tr("stu")(c))}</span>`).join("")}</div>`:""}</div>`}).join("");
+}
+$("fTest").onchange=renderResults;$("fGroup").onchange=renderResults;
+$("resBody").onclick=async e=>{const b=e.target.closest("button");if(!b)return;$("tErr").textContent="";
+  try{
+    if(b.dataset.rt){const s=T_subs.find(x=>x.id===b.dataset.rt);if(!s)return;b.disabled=true;await setDoc(doc(db,"retakes",s.tid+"__"+s.uid),{uid:s.uid,tid:s.tid,upTo:s.n+1})}
+    if(b.dataset.del){const s=T_subs.find(x=>x.id===b.dataset.del);if(!s)return;dialog(tr("delB")+"?",`${nameOf(s)} · ${pick(T_by(s.tid)?.title)}`,tr("delB"),async()=>{try{await deleteDoc(doc(db,"subs",s.id))}catch(er){$("tErr").textContent=errText(er)}})}
+  }catch(er){$("tErr").textContent=errText(er)}};
+function rankData(){
+  const ft=$("rTest").value,fg=$("rGroup").value,res={};
+  for(const s of T_subs){if(!s.done||s.n!==1)continue;if(fg&&groupOf(s)!==fg)continue;if(ft&&s.tid!==ft)continue;const k=T_keys[s.tid];if(!k)continue;
+    const r=res[s.uid]||(res[s.uid]={nm:nameOf(s),g:T_grp[groupOf(s)]||"",sum:0,cnt:0,sc:0,n:0});const sc=grade(k.k,s.ans);r.sum+=sc/k.k.length;r.cnt++;r.sc=sc;r.n=k.k.length}
+  return Object.values(res).map(r=>({...r,p:r.cnt?r.sum/r.cnt:0})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm));
+}
+function renderRank(){
+  keepSel("rTest",tstOpts("",`<option value="">${esc(tr("allTests"))}</option>`));keepSel("rGroup",grpOpts("",true));
+  const ft=$("rTest").value,d=rankData();
+  $("rankList").innerHTML=d.length?d.map(r=>`<li><span><b>${esc(r.nm)}</b> <span class="stat">${esc(r.g)}</span></span><span class="n"><b>${ft?`${r.sc}/${r.n} · `:""}${Math.round(r.p*100)}%</b>${ft?"":` <span class="stat">(${r.cnt})</span>`}</span></li>`).join(""):`<li class="stat">${esc(tr("noData"))}</li>`;
+}
+$("rTest").onchange=renderRank;$("rGroup").onchange=renderRank;
+$("copyRank").onclick=()=>{const ft=$("rTest").value,d=rankData();copyText(d.map((r,i)=>`${i+1}. ${r.nm}${r.g?" ("+r.g+")":""} — ${ft?r.sc+"/"+r.n+", ":""}${Math.round(r.p*100)}%`).join("\n"),$("copyRank"),"copyRank")};
+
+function renderStudents(){
+  keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));
+  $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=tr("noGroups");
+  const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
+  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><b>${esc(s.name)}</b></td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="5" class="stat">${esc(tr("noData"))}</td></tr>`;
+}
+$("sFilter").onchange=renderStudents;
+$("sName").addEventListener("input",()=>{if($("sLogin").dataset.touched)return;$("sLogin").value=translit($("sName").value)});
+$("sLogin").addEventListener("input",()=>{$("sLogin").dataset.touched="1"});
+function translit(s){const m={а:"a",ә:"a",б:"b",в:"v",г:"g",ғ:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"i",і:"i",к:"k",қ:"q",л:"l",м:"m",н:"n",ң:"n",о:"o",ө:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ұ:"u",ү:"u",ф:"f",х:"h",һ:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sh",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"};
+  const w=s.toLowerCase().trim().split(/\s+/).filter(Boolean);if(!w.length)return"";const r=x=>[...x].map(c=>m[c]??c).join("").replace(/[^a-z0-9]/g,"");
+  return (r(w[0])+(w[1]?"."+r(w[1]).slice(0,1):"")+String(Math.floor(10+Math.random()*90))).slice(0,30)}
+const newPw=()=>String(Math.floor(100000+Math.random()*900000));
+$("sPass").value=newPw();
+$("stuForm").onsubmit=async e=>{
+  e.preventDefault();$("tErr").textContent="";
+  const name=$("sName").value.trim(),login=$("sLogin").value.trim().toLowerCase(),pw=$("sPass").value.trim(),group=$("sGroup").value;
+  if(!/^[a-z0-9._-]{3,30}$/.test(login)||login===TEACHER){$("tErr").textContent=tr("badLoginF");return}
+  $("stuAdd").disabled=true;
+  const sec=initializeApp(firebaseConfig,"sec"+Date.now());
+  try{
+    const cred=await createUserWithEmailAndPassword(getAuth(sec),emailOf(login),pw);
+    await setDoc(doc(db,"students",cred.user.uid),{name,login,group,pw});
+    await signOut(getAuth(sec)).catch(()=>{});
+    $("stuOut").textContent=tr("stuMsg")(name,login,pw);$("stuOut").hidden=false;$("stuCopy").hidden=false;
+    $("sName").value="";$("sLogin").value="";delete $("sLogin").dataset.touched;$("sPass").value=newPw();$("sName").focus();
+  }catch(er){$("tErr").textContent=/email-already-in-use/.test(er.code||"")?tr("loginTaken"):errText(er)}
+  finally{deleteApp(sec).catch(()=>{});$("stuAdd").disabled=false}
+};
+$("stuCopy").onclick=()=>copyText($("stuOut").textContent,$("stuCopy"),"copy");
+$("stuBody").onchange=async e=>{const s=e.target.closest("[data-mv]");if(!s)return;try{await updateDoc(doc(db,"students",s.dataset.mv),{group:s.value})}catch(er){$("tErr").textContent=errText(er)}};
+$("stuBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.cp){const s=T_stu[b.dataset.cp];copyText(tr("stuMsg")(s.name,s.login,s.pw||""),b,"copy")}
+  if(b.dataset.rm){const s=T_stu[b.dataset.rm];dialog(tr("delStuSure"),s.name,tr("delB"),async()=>{try{await deleteDoc(doc(db,"students",b.dataset.rm))}catch(er){$("tErr").textContent=errText(er)}})}};
+
+function renderGroups(){
+  const cnt={};Object.values(T_stu).forEach(s=>cnt[s.group]=(cnt[s.group]||0)+1);
+  $("grpList").innerHTML=Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<li><span><b>${esc(n)}</b> <span class="stat">${esc(tr("stuCount")(cnt[id]||0))}</span></span><button class="danger" data-gd="${esc(id)}">${esc(tr("delB"))}</button></li>`).join("")||`<li class="stat">${esc(tr("noData"))}</li>`;
+}
+$("grpForm").onsubmit=async e=>{e.preventDefault();const n=$("gName").value.trim();if(!n)return;
+  const id="g"+Date.now().toString(36);try{await setDoc(doc(db,"groups",id),{name:n});$("gName").value=""}catch(er){$("tErr").textContent=errText(er)}};
+$("grpList").onclick=e=>{const b=e.target.closest("[data-gd]");if(!b)return;dialog(tr("delGrpSure"),T_grp[b.dataset.gd],tr("delB"),async()=>{try{await deleteDoc(doc(db,"groups",b.dataset.gd))}catch(er){$("tErr").textContent=errText(er)}})};
+
+function renderTests(){
+  $("tstList").innerHTML=TESTS.map(t=>{const c=T_cfg[t.id],k=T_keys[t.id];
+    if(!c||!k)return `<div class="sheet"><b>${esc(pick(t.title))}</b><p class="stat">${esc(tr("noKey"))}</p></div>`;
+    const gs=c.groups||[];
+    return `<div class="sheet"><div class="acts" style="justify-content:space-between"><b>${esc(pick(t.title))}</b><span class="stat">${t.q.length} ${esc(tr("qs"))} · ${c.min?c.min+" "+esc(tr("min")):esc(tr("noLimit"))}</span></div>
+      ${t.src?`<p class="stat">${esc(tr("src"))}: ${esc(t.src)}</p>`:""}
+      <div class="chk"><label><input type="checkbox" data-act="${esc(t.id)}"${c.active?" checked":""}> ${esc(tr("active"))}</label></div>
+      <p class="stat">${esc(tr("groupsFor"))}</p>
+      <div class="chk">${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<label><input type="checkbox" data-tg="${esc(t.id)}" value="${esc(id)}"${gs.includes(id)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>
+      ${k.fixes&&k.fixes.length?`<details><summary class="stat">${esc(tr("fixT"))} (${k.fixes.length})</summary><ul class="fixes">${k.fixes.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></details>`:""}</div>`}).join("");
+}
+$("tstList").onchange=async e=>{const i=e.target;$("tErr").textContent="";
+  try{
+    if(i.dataset.act)await setDoc(doc(db,"config","tests"),{t:{[i.dataset.act]:{active:i.checked}}},{merge:true});
+    if(i.dataset.tg){const tid=i.dataset.tg,gs=[...document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]:checked`)].map(x=>x.value);await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:gs}}},{merge:true})}
+  }catch(er){$("tErr").textContent=errText(er)}};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decryptKeys(pass){
+  const enc=await (await fetch("data/keys.enc.json",{cache:"no-cache"})).json();
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(enc.salt),iterations:200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(enc.iv)},key,b64(enc.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+$("impGo").onclick=async()=>{
+  $("impMsg").textContent=tr("loading");$("impGo").disabled=true;
+  let data;try{data=await decryptKeys($("impKey").value.trim())}catch(e){$("impMsg").textContent=tr("impBad");$("impGo").disabled=false;return}
+  try{
+    const t={};let n=0;
+    for(const [id,v] of Object.entries(data)){const test=T_by(id);if(!test)continue;
+      await setDoc(doc(db,"keys",id),{k:v.k,sol:v.sol||[],fixes:v.fixes||[]});
+      const c=T_cfg[id]||{};t[id]={min:test.min||0,active:c.active??false,groups:c.groups||[]};n++}
+    await setDoc(doc(db,"config","tests"),{t},{merge:true});
+    $("impMsg").textContent=tr("impOk")(n);$("impKey").value="";await loadTeacherKeys();
+  }catch(er){$("impMsg").textContent=errText(er)}
+  $("impGo").disabled=false;
+};
+
+applyLang();

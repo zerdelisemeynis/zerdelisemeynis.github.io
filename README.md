@@ -1,1 +1,9 @@
-# zerdelisemeynis.github.io
+# Zerdeli Semey · НИШ пробниктері
+
+Сайт: https://zerdelisemeynis.github.io
+
+Оқушылар логинмен кіріп, НИШ пробниктерін тапсырады; нәтижелер мұғалімге автоматты түрде келеді.
+
+- `data/tests.json` — сұрақтар (жауапсыз)
+- `data/keys.enc.json` — жауаптар мен шешулер (шифрланған, мұғалім «Тесттер → Жаңарту» арқылы жүктейді)
+- `firestore.rules` — Firebase қауіпсіздік ережелері
