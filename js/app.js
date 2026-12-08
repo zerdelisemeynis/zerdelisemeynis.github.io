@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796810000";
-import {T} from "./i18n.js?v=1796810000";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796830000";
+import {T} from "./i18n.js?v=1796830000";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -981,24 +981,52 @@ function renderFarmTeach(){keepSel("fmGroup",grpOpts("",true)+gradeOpts());const
     return `<tr><td><b>${esc(s.name)}</b><div class="stat">${esc(T_grp[s.group]||"")}</div></td><td>${esc(tr("fmRow")(o.a,o.c,min))}</td><td class="n"><b>${o.tot}</b></td><td>${blk?`<span class="pill red">${esc(tr("fmBlk"))}</span> <button class="link" data-fmok="${esc(u)}">${esc(tr("fmAllow"))}</button>`:`<span class="pill gr">${esc(tr("fmOkS"))}</span>`}</td></tr>`}).join("")||`<tr><td colspan="4" class="stat">${esc(tr("noData"))}</td></tr>`}
 $("fmGroup").onchange=renderFarmTeach;
 $("fmBody").onclick=async e=>{const b=e.target.closest("[data-fmok]");if(!b)return;b.disabled=true;try{await setDoc(doc(db,"farm",b.dataset.fmok),{blk:""},{merge:true})}catch(er){$("tErr").textContent=errText(er)}};
-function renderTests(){
-  $("tstList").innerHTML=TESTS.map(t=>{const c=T_cfg[t.id],k=T_keys[t.id];
-    if(!c||!k)return `<div class="sheet"><b>${esc(tName(t))}</b><p class="stat">${esc(tr("noKey"))}</p></div>`;
-    const gs=c.groups||[];
-    return `<div class="sheet"><div class="acts" style="justify-content:space-between"><b>${esc(tName(t))}</b><span class="stat">${t.q.length} ${esc(tr("qs"))} · ${c.min?c.min+" "+esc(tr("min")):esc(tr("noLimit"))}</span></div>
-      ${t.src?`<p class="stat">${esc(tr("src"))}: ${esc(t.src)}</p>`:""}
-      <label class="tnm"><span class="stat">${esc(tr("tNameL"))}</span><input data-tn="${esc(t.id)}" maxlength="80" value="${esc(c.name||"")}" placeholder="${esc(pick(t.title))}"></label>
-      <div class="chk"><label><input type="checkbox" data-act="${esc(t.id)}"${c.active?" checked":""}> ${esc(tr("active"))}</label></div>
+let tOpen=new Set();
+const tGrade=t=>t.grade||6;
+function tsFill(){keepSel("tsGroup",`<option value="">${esc(tr("all"))}</option>`+Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join(""));
+  const gr=[...new Set(TESTS.map(tGrade))].sort();keepSel("tsGr",`<option value="">${esc(tr("tsAllGr"))}</option>`+gr.map(g=>`<option value="${g}">${esc(tr("gradeS")(g))}</option>`).join(""));
+  keepSel("tsSec",`<option value="">${esc(tr("tsAllSec"))}</option>`+["math","quant","topic","extra"].map(k=>`<option value="${k}">${esc(tr("tsSecN")[k])}</option>`).join(""));
+  keepSel("tsSt",`<option value="">${esc(tr("tsAllSt"))}</option><option value="on">${esc(tr("tsOn"))}</option><option value="off">${esc(tr("tsOff"))}</option>`)}
+function tsList(){const q=$("tsQ").value.trim().toLowerCase(),sec=$("tsSec").value,gr=$("tsGr").value,st=$("tsSt").value,grp=$("tsGroup").value;
+  return TESTS.filter(t=>t.sec!=="farm").filter(t=>{const c=T_cfg[t.id]||{};
+    if(sec&&t.sec!==sec)return false;if(gr&&tGrade(t)!==+gr)return false;
+    const on=!!c.active&&(!grp||(c.groups||[]).includes(grp));if(st==="on"&&!on)return false;if(st==="off"&&on)return false;
+    if(q){const hay=[tName(t),t.title&&t.title.kz,t.title&&t.title.ru].join(" ").toLowerCase().replace(/ё/g,"е").replace(/й/g,"и").replace(/ә/g,"а");
+      if(!q.replace(/ё/g,"е").replace(/й/g,"и").replace(/ә/g,"а").replace(/№/g," ").split(/\s+/).filter(Boolean).every(w=>/^\d+$/.test(w)?new RegExp("(^|\\D)"+w+"(\\D|$)").test(hay):hay.includes(w)))return false}
+    return true})}
+function renderTests(){tsFill();const list=tsList(),grp=$("tsGroup").value;
+  $("tsCnt").textContent=tr("tsCnt")(list.length,TESTS.filter(t=>t.sec!=="farm").length);
+  $("tsBulk").hidden=!grp;if(grp)$("tsBulkL").textContent=tr("tsBulkL")(T_grp[grp]||"",list.length);
+  const gname=g=>T_grp[g]||"?";
+  $("tstList").innerHTML=list.map(t=>{const c=T_cfg[t.id],k=T_keys[t.id],id=esc(t.id);
+    if(!c||!k)return `<div class="trow off"><div class="thd"><span class="tnm2"><b>${esc(tName(t))}</b><span class="stat">${esc(tr("noKey"))}</span></span></div></div>`;
+    const gs=c.groups||[],open=tOpen.has(t.id),on=!!c.active&&gs.length>0;
+    const meta=`${esc(tr("tsSecN")[t.sec]||t.sec)} · ${t.q.length} ${esc(tr("qs"))} · ${c.min?c.min+" "+esc(tr("min")):esc(tr("noLimit"))}`;
+    const gl=gs.length?(gs.length===Object.keys(T_grp).length?esc(tr("allGroups")):gs.map(g=>esc(gname(g))).sort().join(", ")):"—";
+    return `<div class="trow${on?" on":""}${open?" open":""}" data-row="${id}"><div class="thd">
+      <label class="sw" title="${esc(tr("active"))}"><input type="checkbox" data-act="${id}"${c.active?" checked":""}><i></i></label>
+      <button class="tnm2" type="button" data-tog="${id}"><b>${esc(tName(t))}</b><span class="stat">${meta}</span><span class="stat tgl">${esc(tr("groupsFor"))}: ${gl}</span></button>
+      <button class="tchev" type="button" data-tog="${id}" aria-label="⚙">${open?"▴":"⚙"}</button></div>
+      ${open?`<div class="tbody">
+      <div class="filters"><label class="f"><span>${esc(tr("tNameL"))}</span><input data-tn="${id}" maxlength="80" value="${esc(c.name||"")}" placeholder="${esc(pick(t.title))}"></label>
+      <label class="f"><span>${esc(tr("tsMin"))}</span><input data-tmin="${id}" type="number" inputmode="numeric" min="0" max="300" value="${c.min||0}"></label></div>
       <p class="stat">${esc(tr("groupsFor"))}</p>
-      <div class="chk">${Object.keys(T_grp).length?`<label class="all"><input type="checkbox" data-tga="${esc(t.id)}"${Object.keys(T_grp).every(g=>gs.includes(g))?" checked":""}> <b>${esc(tr("allGroups"))}</b></label>`:""}${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<label><input type="checkbox" data-tg="${esc(t.id)}" value="${esc(id)}"${gs.includes(id)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>
-      ${FARM_ON?"":"<!--"}<div class="chk fgrow"><span class="stat">${esc(tr("fgL"))}</span>${[4,5,6].map(g=>`<label><input type="checkbox" data-fg="${esc(t.id)}" value="${g}"${(c.fg||[]).includes(g)?" checked":""}> ${esc(tr("gradeS")(g))}</label>`).join("")}</div>${FARM_ON?"":"-->"}
-      ${k.fixes&&k.fixes.length?`<details><summary class="stat">${esc(tr("fixT"))} (${k.fixes.length})</summary><ul class="fixes">${k.fixes.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></details>`:""}</div>`}).join("");
-}
+      <div class="chk">${Object.keys(T_grp).length?`<label class="all"><input type="checkbox" data-tga="${id}"${Object.keys(T_grp).every(g=>gs.includes(g))?" checked":""}> <b>${esc(tr("allGroups"))}</b></label>`:""}${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([g,n])=>`<label><input type="checkbox" data-tg="${id}" value="${esc(g)}"${gs.includes(g)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>
+      ${t.src?`<p class="stat">${esc(tr("src"))}: ${esc(t.src)}</p>`:""}
+      ${k.fixes&&k.fixes.length?`<details><summary class="stat">${esc(tr("fixT"))} (${k.fixes.length})</summary><ul class="fixes">${k.fixes.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></details>`:""}</div>`:""}</div>`}).join("")||`<div class="empty">${esc(tr("noData"))}</div>`}
+$("tsQ").addEventListener("input",renderTests);["tsSec","tsGr","tsSt","tsGroup"].forEach(x=>$(x).onchange=renderTests);
+$("tstList").addEventListener("click",e=>{const b=e.target.closest("[data-tog]");if(!b)return;const id=b.dataset.tog;tOpen.has(id)?tOpen.delete(id):tOpen.add(id);renderTests()});
+async function tsBulk(open){const grp=$("tsGroup").value;if(!grp)return;const list=tsList().filter(t=>T_cfg[t.id]&&T_keys[t.id]);if(!list.length)return;
+  dialog(tr(open?"tsOpenB":"tsCloseB")+"?",tr("tsBulkL")(T_grp[grp]||"",list.length),tr(open?"tsOpenB":"tsCloseB"),async()=>{const t={};
+    for(const x of list){const c=T_cfg[x.id]||{},gs=new Set(c.groups||[]);open?gs.add(grp):gs.delete(grp);t[x.id]={groups:[...gs],...(open?{active:true}:{})}}
+    try{await setDoc(doc(db,"config","tests"),{t},{merge:true})}catch(er){$("tErr").textContent=errText(er)}})}
+$("tsOpen").onclick=()=>tsBulk(true);$("tsClose").onclick=()=>tsBulk(false);
 $("tstList").onchange=async e=>{const i=e.target;$("tErr").textContent="";
   try{
     if(i.dataset.fg){const tid=i.dataset.fg,fg=[...document.querySelectorAll(`[data-fg="${CSS.escape(tid)}"]:checked`)].map(x=>+x.value);
       const c=T_cfg[tid]||{};if(fg.length&&!c.fk){$("tErr").className="err okmsg";$("tErr").textContent=tr("fgWriting");await writeFkeys(tid);$("tErr").className="err";$("tErr").textContent=""}
       await setDoc(doc(db,"config","tests"),{t:{[tid]:{fg,...(fg.length?{fk:true}:{})}}},{merge:true});return}
+    if(i.dataset.tmin){const v=Math.max(0,Math.min(300,parseInt(i.value)||0));i.value=v;await setDoc(doc(db,"config","tests"),{t:{[i.dataset.tmin]:{min:v,minEd:true}}},{merge:true});return}
     if(i.dataset.tn){const v=i.value.trim().slice(0,80);await setDoc(doc(db,"config","tests"),{t:{[i.dataset.tn]:{name:v}}},{merge:true});i.blur();return}
     if(i.dataset.act)await setDoc(doc(db,"config","tests"),{t:{[i.dataset.act]:{active:i.checked}}},{merge:true});
     if(i.dataset.tga){const tid=i.dataset.tga;document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]`).forEach(x=>x.checked=i.checked);await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:i.checked?Object.keys(T_grp):[]}}},{merge:true});return}
@@ -1025,7 +1053,7 @@ $("impGo").onclick=async()=>{
       if(v.hwAns){await setDoc(doc(db,"keys",id),{hwAns:v.hwAns});n++;continue}
       const test=T_by(id);if(!test)continue;
       await setDoc(doc(db,"keys",id),{k:v.k,sol:v.sol||[],fixes:v.fixes||[]});if((T_cfg[id]||{}).fk)refk.push(id);
-      const c=T_cfg[id]||{},fresh=!T_cfg[id]&&test.grade;t[id]={min:test.min||0,active:fresh?true:(c.active??false),groups:fresh?Object.keys(T_grp).filter(g=>gradeRaw(T_grp[g])===test.grade):(c.groups||[])};n++}
+      const c=T_cfg[id]||{},fresh=!T_cfg[id]&&test.grade;t[id]={min:c.minEd?c.min:(test.min||0),active:fresh?true:(c.active??false),groups:fresh?Object.keys(T_grp).filter(g=>gradeRaw(T_grp[g])===test.grade):(c.groups||[])};n++}
     await setDoc(doc(db,"config","tests"),{t},{merge:true});
     $("impMsg").textContent=tr("impOk")(n);$("impKey").value="";await loadTeacherKeys();for(const id of refk)await writeFkeys(id);
   }catch(er){$("impMsg").textContent=errText(er)}
