@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796850000";
-import {T} from "./i18n.js?v=1796850000";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796860000";
+import {T} from "./i18n.js?v=1796860000";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -638,6 +638,7 @@ $("miMis").onclick=async()=>{closeDrawer();show("vMis");$("misList").innerHTML=`
 $("miIdea").onclick=()=>{closeDrawer();$("ideaMsg").textContent="";show("vIdea")};
 $("ideaBack").onclick=()=>{show("vHome");renderHome()};
 $("ideaForm").onsubmit=async e=>{e.preventDefault();const txt=$("ideaIn").value.replace(/\s+\n/g,"\n").trim().slice(0,600);if(txt.length<3){$("ideaMsg").textContent=tr("ideaShort");return}
+  if(msgBad(txt)){$("ideaMsg").textContent=tr("ideaBad");return}
   const last=ls.get("zr_idea_t",0);if(Date.now()-last<60000){$("ideaMsg").textContent=tr("ideaWait");return}
   $("ideaSend").disabled=true;$("ideaMsg").textContent=tr("saving");
   try{await setDoc(doc(db,"msgs",me.uid+"__"+Date.now()),{uid:me.uid,name:profile.name,group:profile.group,text:txt,at:serverTimestamp()});ls.set("zr_idea_t",Date.now());$("ideaIn").value="";$("ideaMsg").textContent=tr("ideaSent")}
@@ -662,6 +663,9 @@ function nickBad(n){const low=n.toLowerCase(),lat=low.replace(/0/g,"o").replace(
   const phon2=phon.replace(/й/g,"ы"),tl=translit(lat).replace(/[^a-z]/g,"");
   const vs=[lat,look,phon,phon2,tl,low.replace(/[_.]/g,"").replace(/ё/g,"е")];
   return BAD.some(w=>vs.some(v=>v.includes(w.replace(/ё/g,"е"))||v.includes(w)))}
+function msgBad(t){const roots=BAD.map(w=>w.replace(/ё/g,"е"));
+  return t.toLowerCase().replace(/ё/g,"е").split(/[^a-zа-яәғқңөұүһі0-9]+/).filter(Boolean).some(w=>{const lat=w.replace(/0/g,"o").replace(/3/g,"e").replace(/@/g,"a");
+    return roots.some(r=>r.length>=4?lat.includes(r):lat.startsWith(r)&&(r.length>=3||lat.length<=4))})}
 $("mNkP").onsubmit=async e=>{e.preventDefault();const n=$("nickIn").value.trim().replace(/^@/,""),st=$("statusIn").value.replace(/\s+/g," ").trim().slice(0,60);
   if(n&&!NICK_RE.test(n)){$("nkMsg").textContent=tr("nickBadF");return}
   if(n&&nickBad(n)){$("nkMsg").textContent=tr("nickBadW");return}
