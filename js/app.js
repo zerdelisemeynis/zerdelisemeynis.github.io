@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796697132";
-import {T} from "./i18n.js?v=1796697132";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796697153";
+import {T} from "./i18n.js?v=1796697153";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -21,7 +21,7 @@ const fmt=s=>esc(s)
   .replace(/(\d+|\b[a-zA-Z])\/(\d+|[a-zA-Z]\b)/g,(m,a,b)=>FR(a,b))
   .replace(/(\d) (см²|см|дм|м²|м|км|кг|г|ц|т|сағ|мин|ч|°|%)(?![\wа-яәғқңөұүһі])/gi,"$1&nbsp;$2");
 const imgOk=s=>typeof s==="string"&&/^img\/[\w.-]+$/.test(s);
-const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach","vMis","vProf"];
+const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach","vMis","vProf","vDay"];
 const show=v=>{for(const id of VIEWS)$(id).hidden=id!==v;document.body.classList.toggle("testing",v==="vTest");window.scrollTo(0,0)};
 const ms=ts=>ts&&typeof ts.toMillis==="function"?ts.toMillis():(typeof ts==="number"?ts:0);
 const dstr=ts=>{const t=ms(ts);if(!t)return"";const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
@@ -45,7 +45,7 @@ const hashColor=s=>COLORS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLO
 const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
 function avHtml(l,name,uid,cls){l=l||{};const ok=typeof l.avatar==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(l.avatar);
   return `<span class="av ${cls||""}" style="background:${esc(ok?"#fff":(l.color&&COLORS.includes(l.color)?l.color:hashColor(uid||name)))}">${ok?`<img src="${l.avatar}" alt="">`:esc(initials(name))}</span>`}
-const ptsOf=(correct,bonus)=>Math.floor((correct||0)/20)*3+(bonus||0);
+const ptsOf=(correct,bonus,dz)=>Math.floor((correct||0)/20)*3+(bonus||0)+(dz||0);
 
 /* ---------- state ---------- */
 let HWF=[],T_hwf=[],leaders={},T_lead={},TESTS=[],me=null,profile=null,isTeacher=false,groups={},cfg={},mySubs=[],myRet={},keys={},tab=ls.get("zr_tab","math"),cur=null,curRes=null,tick=null,saveT=null,unsub=[];
@@ -108,6 +108,7 @@ async function loadStudent(){
   mySubs=s.docs.map(d=>({id:d.id,...d.data()}));
   myRet={};r.docs.forEach(d=>{const x=d.data();myRet[x.tid]=x.upTo||1});
   await loadMyKeys();
+  await loadMyDaily();
   unsub.push(onSnapshot(collection(db,"leader"),s=>{leaders={};s.docs.forEach(d=>leaders[d.id]=d.data());if(!$("vHome").hidden)renderHome();if(!$("vProf").hidden)renderDrawer()},()=>{}));
   const open=mySubs.find(x=>!x.done);
   if(open&&T_by(open.tid)){resume(open);return}
@@ -120,20 +121,20 @@ async function loadMyKeys(){
 function myCorrect(){const best={};for(const s of mySubs){if(!s.done)continue;const k=keys[s.tid];if(!k)continue;best[s.tid]=Math.max(best[s.tid]||0,grade(k.k,s.ans))}return Object.values(best).reduce((a,b)=>a+b,0)}
 let lbMine=true;
 const CR_TOTAL=1239456543,fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
-function bankLeft(L,meLive){let t=0;for(const [u,l] of Object.entries(L||{})){if(!l||!l.name)continue;t+=(meLive&&u===meLive.uid)?meLive.p:ptsOf(l.correct,l.bonus)}if(meLive&&!(L||{})[meLive.uid])t+=meLive.p;return Math.max(0,CR_TOTAL-t)}
+function bankLeft(L,meLive){let t=0;for(const [u,l] of Object.entries(L||{})){if(!l||!l.name)continue;t+=(meLive&&u===meLive.uid)?meLive.p:ptsOf(l.correct,l.bonus,l.dz)}if(meLive&&!(L||{})[meLive.uid])t+=meLive.p;return Math.max(0,CR_TOTAL-t)}
 const CR_PTS="1 239 456 543",CR_BADGE=`<span class="ico istx"><span class="btx tCREATOR">👑 CREATOR</span></span>`;
 const CR_AV=cls=>`<span class="av ${cls||""} crav"><img src="img/creator.jpg" alt=""></span>`;
 const CREATOR_LI_F=()=>`<button class="crbar" data-pf="__creator" type="button">${CR_AV()}<span class="crn"><b>Нұрым аға</b><span class="crs">${esc(tr("crRole"))}</span></span><span class="btx tCREATOR crb">CREATOR</span></button>`;
 let CREATOR_LI="";
 const CREATOR_CARD_OLD=()=>`<div class="pcTop">${CR_AV("xl")}<div class="pcId"><div class="pname">Нұрым аға</div><div class="crline"><span class="btx tCREATOR">👑 CREATOR</span></div><div class="pgrp">${esc(tr("crRole"))}</div></div></div><p class="pstatus">${esc(tr("crStatus"))}</p><div class="pzp crz"><b>${CR_PTS}</b><span>ZetPoint</span></div>`;
-const CREATOR_CARD=()=>{const left=bankLeft(leaders,{uid:me.uid,p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus)});
+const CREATOR_CARD=()=>{const left=bankLeft(leaders,{uid:me.uid,p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz())});
   return `<div class="pcTop">${CR_AV("xl")}<div class="pcId"><div class="pname">Нұрым аға</div><div class="crline"><span class="btx tCREATOR">👑 CREATOR</span></div><div class="pgrp">${esc(tr("crRole"))}</div></div></div><p class="pstatus">${esc(tr("crStatus"))}</p><div class="pzp crz"><b>${fmtN(left)}</b><span>${esc(tr("bankLeftL"))}</span></div><p class="pleft">${esc(tr("bankP"))}</p>`};
-function renderBank(){if(!profile)return;const left=bankLeft(leaders,{uid:me.uid,p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus)});
+function renderBank(){if(!profile)return;const left=bankLeft(leaders,{uid:me.uid,p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz())});
   $("bankBox").innerHTML=`<button class="bank" data-pf="__creator" type="button">${CR_AV()}<span class="bk"><span class="bkl">${esc(tr("bankH"))}</span><b>${fmtN(left)}</b><span class="bks">${esc(tr("bankS"))}</span></span><span class="btx tCREATOR crb">CREATOR</span></button>`}
 function renderLB(){
   $("rkMine").setAttribute("aria-pressed",lbMine);$("rkAll").setAttribute("aria-pressed",!lbMine);
-  const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(!lbMine||l.group===profile.group)).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus):ptsOf(l.correct,l.bonus)}));
-  if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus)});
+  const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(!lbMine||l.group===profile.group)).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus,myDz()):ptsOf(l.correct,l.bonus,l.dz)}));
+  if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz())});
   rows.sort((a,b)=>b.p-a.p||String(a.l.name).localeCompare(String(b.l.name)));
   $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}" data-pf="${esc(r.u)}" tabindex="0" role="button">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b class="fn">${esc(r.l.name)}</b>${icoHtml(r.l)||nickOf(r.l)?`<span class="sub">${icoHtml(r.l)}${nickOf(r.l)?`<span class="nick">@${esc(nickOf(r.l))}</span>`:""}</span>`:""}${lbMine?"":`<span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
 }
@@ -190,7 +191,8 @@ function renderHome(){
   $("hiGroup").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
   const mc=myCorrect(),ml=leaders[me.uid]||{};
   $("myAv").outerHTML=avHtml(ml,profile.name,me.uid,"big").replace('<span class="av big"','<button class="av big" id="myAv" aria-label="'+esc(tr("avatarB"))+'"').replace(/<\/span>$/,"</button>");
-  $("myZp").textContent=ptsOf(mc,ml.bonus);$("zpLeft").textContent=tr("nowN")(mc)+" "+tr("zpLeft")(20-mc%20);
+  renderDaily();
+  $("myZp").textContent=ptsOf(mc,ml.bonus,myDz());$("zpLeft").textContent=tr("nowN")(mc)+" "+tr("zpLeft")(20-mc%20);
   $("avColors").innerHTML=COLORS.map(c=>`<button style="background:${c}" data-col="${c}" aria-pressed="${ml.color===c}" aria-label="${c}"></button>`).join("");
   $("avColWrap").hidden=!!ml.avatar;$("avRemove").hidden=!ml.avatar;
   if(!$("drawer").hidden)renderDrawer();
@@ -271,6 +273,63 @@ async function pushSave(){if(!cur||cur.over)return;const r=cur.run;
   pushBlurs(r)}
 async function pushBlurs(r){if(!r.blurs||r.blurs===r.blursSent)return;try{await updateDoc(doc(db,"subs",r.id),{blurs:r.blurs});r.blursSent=r.blurs}catch(e){}}
 function optText(t,i,l){if(isNum(t))return "";const j=L.indexOf(l);if(j<0)return"";return isQ(t)?tr("cmp")[j]:pick(t.q[i].o[j])}
+// ===== Күн есебі / Задача дня =====
+const DSTART=Date.UTC(2026,11,8),D_LIM=[0,120,40];
+let DAILY=[],myDaily={},dRun=null,dTick=null;
+const dailyReady=fetch("data/daily.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DAILY=Array.isArray(d)?d:[]}).catch(()=>{DAILY=[]});
+const almDate=(t=Date.now())=>new Date(t+5*3600e3).toISOString().slice(0,10);
+function dailyQ(ds){if(!DAILY.length)return null;const n=Math.round((Date.parse(ds)-DSTART)/864e5);return DAILY[((n%DAILY.length)+DAILY.length)%DAILY.length]}
+async function hashA(id,l){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("zd:"+id+":"+l));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,20)}
+function streakInfo(dates){const ds=[...new Set(dates)].sort(),runs=[];let len=0,prev=null;
+  for(const d of ds){if(prev&&Date.parse(d)-Date.parse(prev)===864e5)len++;else{if(len)runs.push({len,end:prev});len=1}prev=d}
+  if(len)runs.push({len,end:prev});
+  const last=runs[runs.length-1],today=almDate(),yest=almDate(Date.now()-864e5);
+  return {streak:last&&(last.end===today||last.end===yest)?last.len:0,bonus:runs.reduce((a,r)=>a+Math.floor(r.len/7)*5,0)}}
+function dzOf(docs){return docs.filter(x=>x.ok===true).length+streakInfo(docs.map(x=>x.date)).bonus}
+function myDz(){return dzOf(Object.values(myDaily))}
+async function loadMyDaily(){await dailyReady;myDaily={};try{const s=await getDocs(query(collection(db,"daily"),where("uid","==",me.uid)));s.docs.forEach(d=>{const date=d.id.split("__")[0];myDaily[date]={id:d.id,date,...d.data()}})}catch(e){}}
+function dStage(d){if(!d)return "new";if(d.ok===true)return "ok";if(!("a1" in d))return "run1";if(!d.t2)return "offer2";if(!("a2" in d))return "run2";return "fail"}
+function renderDaily(){const c=$("dCard");if(!c)return;const ds=almDate(),q=dailyQ(ds);if(!q){c.hidden=true;return}c.hidden=false;
+  const st=dStage(myDaily[ds]),{streak}=streakInfo(Object.keys(myDaily));
+  const msg={new:"dNew",ok:"dOk",run1:"dInProg",run2:"dInProg",offer2:"dSecond",fail:"dFail"}[st],btn={new:"dGo",run1:"dCont",run2:"dCont",offer2:"dTry2",fail:"dSee"}[st];
+  c.className="sheet daily"+(st==="ok"?" done":"");
+  c.innerHTML=`<div class="dfire${streak?"":" off"}"><span>🔥</span><b>${streak}</b><small>${esc(tr("dDays"))}</small></div><div class="dtx"><h2>${esc(tr("dTitle"))}</h2><p>${esc(tr(msg))}</p><p class="stat">${esc(tr("dRule"))}</p></div>${btn?`<button class="btn" id="dGo">${esc(tr(btn))}</button>`:""}`;
+  const b=$("dGo");if(b)b.onclick=openDaily}
+function dRender(n,locked){const {q,d}=dRun;$("dQt").innerHTML=fmt(pick(q));$("dNo").textContent=n===2?tr("dTry2"):"";
+  const bad=n===2?d.a1:null;
+  $("dOpts").innerHTML=q.o.map((o,j)=>{const l=L[j];return `<button class="opt" data-o="${l}" aria-pressed="${dRun.sel===l}"${locked||l===bad?" disabled":""}${l===bad?' data-bad="1"':""}><span class="bub">${l}</span><span>${fmt(pick(o))}</span></button>`}).join("")}
+async function openDaily(){const ds=almDate(),q=dailyQ(ds);if(!q||!me)return;const id=ds+"__"+me.uid,ref=doc(db,"daily",id);
+  show("vDay");clearInterval(dTick);$("dMsg").textContent=tr("loading");$("dOpts").innerHTML="";$("dQt").innerHTML="";$("dSend").hidden=true;$("dNext").hidden=true;$("dClock").textContent="";$("dClock").classList.remove("low");
+  try{if(!myDaily[ds])await setDoc(ref,{uid:me.uid,t1:serverTimestamp()});
+    const snap=await getDoc(ref);const d={id,date:ds,...snap.data()};myDaily[ds]=d;dRun={q,ds,ref,d,sel:null,n:0};
+    const st=dStage(d);
+    if(st==="run1")dStart(1);else if(st==="run2")dStart(2);else if(st==="offer2")dOffer2(false);else dEnd()}
+  catch(er){$("dMsg").textContent=errText(er)}}
+function dLeft(n){const d=dRun.d,t=ms(n===1?d.t1:d.t2)||Date.now();return D_LIM[n]-(Date.now()-t)/1000}
+function dStart(n){dRun.n=n;dRun.sel=null;dRender(n,false);$("dMsg").textContent="";$("dSend").hidden=false;$("dNext").hidden=true;
+  const tickF=()=>{const s=dLeft(n);$("dClock").textContent=mmss(Math.max(0,s));$("dClock").classList.toggle("low",s<=15);if(s<=0){clearInterval(dTick);dSubmit(true)}};
+  clearInterval(dTick);dTick=setInterval(tickF,250);tickF()}
+async function dSubmit(timeUp){if(!dRun||!dRun.n)return;const n=dRun.n,l=timeUp?"":dRun.sel;
+  if(!timeUp&&!l){$("dMsg").textContent=tr("dPick");return}
+  clearInterval(dTick);dRun.n=0;$("dSend").hidden=true;dRender(n,true);
+  const ok=!!l&&(await hashA(dRun.q.id,l))===dRun.q.h,upd={["a"+n]:l,ok};
+  try{await updateDoc(dRun.ref,upd);Object.assign(dRun.d,upd)}catch(er){$("dMsg").textContent=errText(er);return}
+  if(ok){$("dMsg").textContent=tr("dRight");dMark(l);dEndBtn();return}
+  if(n===1)dOffer2(timeUp);else dEnd(timeUp)}
+function dOffer2(timeUp){dRender(2,true);$("dMsg").textContent=(timeUp?tr("dTimeUp")+" ":"")+tr("dWrong");$("dSend").hidden=true;$("dClock").textContent=mmss(D_LIM[2]);$("dClock").classList.remove("low");
+  const b=$("dNext");b.hidden=false;b.textContent=tr("dTry2");b.onclick=async()=>{b.hidden=true;$("dMsg").textContent=tr("loading");
+    try{await updateDoc(dRun.ref,{t2:serverTimestamp()});const snap=await getDoc(dRun.ref);Object.assign(dRun.d,snap.data());myDaily[dRun.ds]=dRun.d;dStart(2)}catch(er){$("dMsg").textContent=errText(er)}}}
+async function dEnd(timeUp){const d=dRun.d;dRender(d.t2?2:1,true);
+  if(d.ok===true){$("dMsg").textContent=tr("dRight");dMark(d.a2||d.a1)}
+  else{let right="";for(const l of L.slice(0,dRun.q.o.length))if((await hashA(dRun.q.id,l))===dRun.q.h)right=l;
+    $("dMsg").textContent=(timeUp?tr("dTimeUp")+" ":"")+tr("dAns")(right);dMark(right)}
+  $("dClock").textContent="";dEndBtn()}
+function dMark(l){const b=document.querySelector(`#dOpts [data-o="${l}"]`);if(b)b.classList.add("right")}
+function dEndBtn(){const b=$("dNext");b.hidden=false;b.textContent=tr("dBack");b.onclick=()=>{show("vHome");renderHome()}}
+$("dOpts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||b.disabled||!dRun||!dRun.n)return;dRun.sel=b.dataset.o;document.querySelectorAll("#dOpts .opt").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("dSend").onclick=()=>dSubmit(false);
+$("dBackTop").onclick=()=>{clearInterval(dTick);show("vHome");renderHome()};
+
 function setWm(){const w=$("wm");if(!w)return;const d=new Date(),txt=(profile&&profile.name||"")+" · "+String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0");w.innerHTML=Array(40).fill(`<span>${esc(txt)}</span>`).join("")}
 function renderQ(){
   const {t,run}=cur,q=t.q[run.i],n=t.q.length;
@@ -378,9 +437,9 @@ const mtOk=m=>!!m&&/^\d{4}-\d{2}$/.test(m.d||"")&&mtParts(m).length>0;
 const mtTot=m=>{const p=mtParts(m);return {s:p.reduce((a,x)=>a+x.s,0),m:p.reduce((a,x)=>a+x.m,0)}};
 const mtLbl=k=>tr(k==="math"?"mtMath":"mtQuant");
 const monthName=d=>{const i=+String(d).slice(5,7)-1;return (tr("months")[i]||"")+" "+String(d).slice(0,4)};
-function rankOf(uid){const l=leaders[uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),(leaders[u]||{}).bonus):ptsOf(leaders[u].correct,leaders[u].bonus);
+function rankOf(uid){const l=leaders[uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),(leaders[u]||{}).bonus,myDz()):ptsOf(leaders[u].correct,leaders[u].bonus,leaders[u].dz);
   const us=Object.keys(leaders).filter(u=>leaders[u].name&&leaders[u].group===l.group);const mine=pts(uid);return {pos:1+us.filter(u=>u!==uid&&pts(u)>mine).length,of:us.length}}
-function myRank(){const ml=leaders[me.uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),ml.bonus):ptsOf(leaders[u].correct,leaders[u].bonus);
+function myRank(){const ml=leaders[me.uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),ml.bonus,myDz()):ptsOf(leaders[u].correct,leaders[u].bonus,leaders[u].dz);
   const us=Object.keys(leaders).filter(u=>leaders[u].name&&leaders[u].group===profile.group);if(!us.includes(me.uid))us.push(me.uid);
   const mine=pts(me.uid);return {pos:1+us.filter(u=>u!==me.uid&&pts(u)>mine).length,of:us.length}}
 const badge=i=>TXB[i]?`<span class="btx t${i}">${i}</span>`:EMB[i]?`<span class="bem ${EMB[i]}">${i}</span>`:i;
@@ -406,12 +465,12 @@ function renderDrawer(){
   $("pAv").outerHTML=avHtml(ml,profile.name,me.uid,"xl").replace('<span class="av xl"','<button class="av xl" id="pAv" aria-label="'+esc(tr("avatarB"))+'"').replace(/<\/span>$/,"</button>");
   $("pName").innerHTML=`<span class="pn">${esc(nickOf(ml)||profile.name)}</span>`+icoHtml(ml);const st=statusOf(ml);$("pStatus").textContent=st;$("pStatus").hidden=!st;
   $("pGrp").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
-  $("pZp").textContent=ptsOf(mc,ml.bonus);$("pBar").style.width=((mc%20)/20*100)+"%";
+  $("pZp").textContent=ptsOf(mc,ml.bonus,myDz());$("pBar").style.width=((mc%20)/20*100)+"%";
   $("pLeft").textContent=tr("nowN")(mc)+" "+tr("zpLeft")(left);
   const rk=myRank(),mt=profile.mt;
   $("pStats").innerHTML=`<div><b>${mc}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div>`+(mtOk(mt)?(()=>{const t=mtTot(mt),pv=mtOk(profile.mtPrev)?mtTot(profile.mtPrev):null,d=pv?Math.round(t.s/t.m*100)-Math.round(pv.s/pv.m*100):0;
     return `<div class="wide mtw"><div class="mth"><span>${esc(tr("mtShort"))} · ${esc(monthName(mt.d))}</span>${pv?`<i class="${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${Math.abs(d)}%</i>`:""}</div><div class="mtp">${mtParts(mt).map(p=>`<div><b>${p.s}<small>/${p.m}</small></b><span>${esc(mtLbl(p.k))}</span></div>`).join("")}</div></div>`})():"");
-  $("mIcCur").innerHTML=iconOk(ml.icon)?badge(ml.icon):"";const myPts=ptsOf(mc,ml.bonus);
+  $("mIcCur").innerHTML=iconOk(ml.icon)?badge(ml.icon):"";const myPts=ptsOf(mc,ml.bonus,myDz());
   $("icList").innerHTML=`<button data-ic="" aria-pressed="${!iconOk(ml.icon)}" class="none">${esc(tr("iconNone"))}</button>`+ICONS.map(i=>`<button data-ic="${i}" aria-pressed="${ml.icon===i}">${i}</button>`).join("");
   $("premList").innerHTML=PREM.map(([i,n])=>myPts>=n?`<button data-ic="${i}" class="prem${TXB[i]?" lim":""}" aria-pressed="${ml.icon===i}">${badge(i)}<small>${n}${n===1000?"+":""}</small></button>`:`<button class="prem locked${TXB[i]?" lim":""}" disabled aria-label="${esc(tr("premLock")(n))}"><span>${badge(i)}</span><small class="lk">🔒 ${n}${n===1000?"+":""} ZP</small></button>`).join("");
   const gr=Array.isArray(ml.grants)?ml.grants.filter(g=>SPEC.includes(g)):[];$("specWrap").hidden=!gr.length;
@@ -454,7 +513,7 @@ $("mNkP").onsubmit=async e=>{e.preventDefault();const n=$("nickIn").value.trim()
 /* other student's profile */
 function openProfile(uid){if(uid==="__creator"){$("pfCard").innerHTML=CREATOR_CARD();$("pfSheet").hidden=false;document.body.classList.add("dopen");$("pfClose").focus();return}
   if(uid===me.uid){openDrawer(null);return}const l=leaders[uid];if(!l)return;
-  const nk=nickOf(l),st=statusOf(l),rk=rankOf(uid),pts=ptsOf(l.correct,l.bonus),grp=groups[l.group]||"";
+  const nk=nickOf(l),st=statusOf(l),rk=rankOf(uid),pts=ptsOf(l.correct,l.bonus,l.dz),grp=groups[l.group]||"";
   $("pfCard").innerHTML=`<div class="pcTop">${avHtml(l,l.name,uid,"xl")}<div class="pcId"><div class="pname">${esc(nk||l.name)}${icoHtml(l)}</div>${nk?`<div class="pgrp">${esc(l.name)}</div>`:""}<div class="pgrp">${esc(grp?tr("grp")(grp):"")}</div></div></div>${st?`<p class="pstatus">${esc(st)}</p>`:""}
     <div class="pzp"><b>${pts}</b><span>ZetPoint</span></div><div class="pstats"><div><b>${l.correct||0}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div></div>`;
   $("pfSheet").hidden=false;document.body.classList.add("dopen");$("pfClose").focus()}
@@ -470,7 +529,7 @@ const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(
 async function cardBlob(){
   const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   try{await Promise.all(["800 120px Montserrat","700 60px Montserrat","600 40px Inter","italic 500 34px Inter"].map(f=>document.fonts.load(f)))}catch(e){}
-  const F="Montserrat,Inter,sans-serif",ml=leaders[me.uid]||{},mc=myCorrect(),rk=myRank(),mt=profile.mt,zp=ptsOf(mc,ml.bonus);
+  const F="Montserrat,Inter,sans-serif",ml=leaders[me.uid]||{},mc=myCorrect(),rk=myRank(),mt=profile.mt,zp=ptsOf(mc,ml.bonus,myDz());
   // background
   let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0c2407");g.addColorStop(.55,"#1d4a0b");g.addColorStop(1,"#3d6d0c");x.fillStyle=g;x.fillRect(0,0,W,H);
   const glow=(X,Y,r,col)=>{const gg=x.createRadialGradient(X,Y,0,X,Y,r);gg.addColorStop(0,col);gg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gg;x.fillRect(0,0,W,H)};
@@ -551,16 +610,18 @@ function startTeacher(){
   on(collection(db,"leader"),s=>{T_lead={};s.docs.forEach(d=>T_lead[d.id]=d.data());T_ready.lead=true;renderTeach();queueSync()});
   on(collection(db,"subs"),()=>{T_ready.subs=true;queueSync()});
   on(collection(db,"students"),()=>{T_ready.stu=true;queueSync()});
+  unsub.push(onSnapshot(collection(db,"daily"),s=>{T_daily=s.docs.map(d=>({id:d.id,date:d.id.split("__")[0],...d.data()}));T_ready.daily=true;queueSync()},()=>{T_ready.daily=true;queueSync()}));
   loadTeacherKeys();
 }
-const T_ready={};let syncT=null;
+const T_ready={};let syncT=null,T_daily=[];
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncLeaders,1500)}
 async function syncLeaders(){
-  if(!(T_ready.lead&&T_ready.subs&&T_ready.stu&&T_ready.keys))return;
+  if(!(T_ready.lead&&T_ready.subs&&T_ready.stu&&T_ready.keys&&T_ready.daily))return;
   for(const [uid,s] of Object.entries(T_stu)){
     const best={};for(const x of T_subs){if(x.uid!==uid||!x.done)continue;const k=T_keys[x.tid];if(!k)continue;best[x.tid]=Math.max(best[x.tid]||0,grade(k.k,x.ans))}
     const correct=Object.values(best).reduce((a,b)=>a+b,0),l=T_lead[uid]||{};
-    if(l.name!==s.name||l.group!==s.group||l.correct!==correct){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct},{merge:true})}catch(er){}}
+    const dz=dzOf(T_daily.filter(x=>x.uid===uid));
+    if(l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz},{merge:true})}catch(er){}}
   }
 }
 async function loadTeacherKeys(){try{const s=await getDocs(collection(db,"keys"));T_keys={};s.docs.forEach(d=>T_keys[d.id]=d.data());T_ready.keys=true;queueSync();renderTeach()}catch(er){$("tErr").textContent=errText(er)}}
@@ -604,7 +665,7 @@ $("resBody").onclick=async e=>{const b=e.target.closest("button");if(!b)return;$
     if(b.dataset.rt){const s=T_subs.find(x=>x.id===b.dataset.rt);if(!s)return;b.disabled=true;await setDoc(doc(db,"retakes",s.tid+"__"+s.uid),{uid:s.uid,tid:s.tid,upTo:s.n+1})}
     if(b.dataset.del){const s=T_subs.find(x=>x.id===b.dataset.del);if(!s)return;dialog(tr("delB")+"?",`${nameOf(s)} · ${tName(T_by(s.tid))}`,tr("delB"),async()=>{try{await deleteDoc(doc(db,"subs",s.id))}catch(er){$("tErr").textContent=errText(er)}})}
   }catch(er){$("tErr").textContent=errText(er)}};
-function zpData(fg){return Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).map(([u,s])=>({nm:s.name,g:T_grp[s.group]||"",p:ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm))}
+function zpData(fg){return Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).map(([u,s])=>({nm:s.name,g:T_grp[s.group]||"",p:ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus,(T_lead[u]||{}).dz)})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm))}
 function rankData(){
   const ft=$("rTest").value,fg=$("rGroup").value,res={};
   for(const s of T_subs){if(!s.done||s.n!==1)continue;if(fg&&groupOf(s)!==fg)continue;if(ft&&s.tid!==ft)continue;const k=T_keys[s.tid];if(!k)continue;
@@ -656,7 +717,7 @@ function renderStudents(){
   {const all=Object.values(T_stu),by={};all.forEach(x=>by[x.group]=(by[x.group]||0)+1);const fgv=$("sFilter").value;
    $("stuCount").innerHTML=`<b>${esc(tr("stuTotal")(fgv?(by[fgv]||0):all.length))}</b>`+(fgv?"":`<div class="gcount">${Object.entries(by).sort((a,b)=>String(T_grp[a[0]]||"").localeCompare(String(T_grp[b[0]]||""))).map(([g,n])=>`<span>${esc(T_grp[g]||"?")}: <b>${n}</b></span>`).join("")}</div>`)}
   const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
-  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label>${(T_lead[u]||{}).nick||(T_lead[u]||{}).status?`<div class="nick">${T_lead[u].nick?"@"+esc(T_lead[u].nick):""}${T_lead[u].status?` «${esc(T_lead[u].status)}»`:""} <button class="link" data-nkclr="${esc(u)}">${esc(tr("nickClr"))}</button></div>`:""}</td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button><button class="ghost${((T_lead[u]||{}).grants||[]).length?" on":""}" data-tester="${esc(u)}" title="${esc(tr("testerB"))}">🧪</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="link" data-ed="${esc(u)}">${esc(tr("editB"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
+  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label>${(T_lead[u]||{}).nick||(T_lead[u]||{}).status?`<div class="nick">${T_lead[u].nick?"@"+esc(T_lead[u].nick):""}${T_lead[u].status?` «${esc(T_lead[u].status)}»`:""} <button class="link" data-nkclr="${esc(u)}">${esc(tr("nickClr"))}</button></div>`:""}</td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus,(T_lead[u]||{}).dz)}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button><button class="ghost${((T_lead[u]||{}).grants||[]).length?" on":""}" data-tester="${esc(u)}" title="${esc(tr("testerB"))}">🧪</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="link" data-ed="${esc(u)}">${esc(tr("editB"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
 }
 $("sFilter").onchange=renderStudents;
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-nkclr]");if(!b||!isTeacher)return;try{await setDoc(doc(db,"leader",b.dataset.nkclr),{nick:"",status:""},{merge:true})}catch(er){$("tErr").textContent=errText(er)}});
