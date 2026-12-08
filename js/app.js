@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796770000";
-import {T} from "./i18n.js?v=1796770000";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796780000";
+import {T} from "./i18n.js?v=1796780000";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -220,7 +220,7 @@ function renderHome(){
     if(last&&!last.done){st=`<p class="run">${esc(tr("inRun"))}</p>`;acts=`<button class="btn" data-go="${id}">${tr("cont")}</button>`}
     else if(last){st=`<p class="done">${k?esc(tr("res")(grade(k.k,last.ans),t.q.length)):""}${last.n>1?" · "+esc(tr("attemptN")(last.n)):""}</p>`;
       const canRe=(myRet[t.id]||1)>=last.n+1,wa=$("mWa").hidden?"":$("mWa").getAttribute("href");
-      acts=`<button class="btn" data-view="${id}">${tr("view")}</button>`+(canRe?`<button class="ghost" data-go="${id}">${tr("again")}</button>`:"")+(isQ(t)&&k?`<button class="gbtn" data-game="${id}">⚡ ${esc(tr("gName"))}</button>`:"");
+      acts=`<button class="btn" data-view="${id}">${tr("view")}</button>`+(canRe?`<button class="ghost" data-go="${id}">${tr("again")}</button>`:"")+(GAME_ON&&isQ(t)&&k?`<button class="gbtn" data-game="${id}">⚡ ${esc(tr("gName"))}</button>`:"");
       if(!canRe)st+=`<p class="rehint">${esc(tr("reHint"))}${wa?` <a href="${esc(wa)}" target="_blank" rel="noopener">${esc(tr("reWrite"))}</a>`:""}</p>`}
     else acts=`<button class="btn" data-go="${id}">${tr("start")}</button>`;
     const ic=t.sec==="quant"?`<div class="ic q">A?B</div>`:t.sec==="extra"?`<div class="ic t">+</div>`:t.sec==="topic"?`<div class="ic t">§</div>`:`<div class="ic">∑</div>`;
@@ -441,6 +441,7 @@ $("resHome2").onclick=()=>$("resHome").click();
 
 
 /* ---------- Н-версия КолХар: swipe game ---------- */
+const GAME_ON=false;
 const GDIR={left:"A",right:"B",up:"C",down:"D"};
 let G=null,gTick=null;
 function openGame(tid){const t=T_by(tid),k=keys[tid];if(!t||!k)return;
@@ -748,7 +749,6 @@ $("pShare").onclick=async()=>{$("pShare").disabled=true;$("shMsg").textContent=t
 let T_subs=[],T_stu={},T_grp={},T_cfg={},T_ret={},T_keys={},ttab="res";
 function tName(t){if(!t)return "";const c=(isTeacher?T_cfg:cfg)[t.id];return (c&&typeof c.name==="string"&&c.name.trim())||pick(t.title)}
 function startTeacher(){
-  document.querySelector('#tTabs [data-tt="farm"]').hidden=!FARM_ON;
   show("vTeach");renderTeach();
   const on=(q,f)=>unsub.push(onSnapshot(q,f,er=>{$("tErr").textContent=errText(er)}));
   on(collection(db,"subs"),s=>{T_subs=s.docs.map(d=>({id:d.id,...d.data()}));renderTeach()});
