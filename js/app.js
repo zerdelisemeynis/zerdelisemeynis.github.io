@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796760000";
-import {T} from "./i18n.js?v=1796760000";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796770000";
+import {T} from "./i18n.js?v=1796770000";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -21,7 +21,7 @@ const fmt=s=>esc(s)
   .replace(/(\d+|\b[a-zA-Z])\/(\d+|[a-zA-Z]\b)/g,(m,a,b)=>FR(a,b))
   .replace(/(\d) (см²|см|дм|м²|м|км|кг|г|ц|т|сағ|мин|ч|°|%)(?![\wа-яәғқңөұүһі])/gi,"$1&nbsp;$2");
 const imgOk=s=>typeof s==="string"&&/^img\/[\w.-]+$/.test(s);
-const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach","vMis","vProf","vDay","vFarm"];
+const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach","vMis","vProf","vDay","vFarm","vGame"];
 const show=v=>{for(const id of VIEWS)$(id).hidden=id!==v;document.body.classList.toggle("testing",v==="vTest");window.scrollTo(0,0)};
 const ms=ts=>ts&&typeof ts.toMillis==="function"?ts.toMillis():(typeof ts==="number"?ts:0);
 const dstr=ts=>{const t=ms(ts);if(!t)return"";const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
@@ -46,6 +46,7 @@ const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"")
 function avHtml(l,name,uid,cls){l=l||{};const ok=typeof l.avatar==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(l.avatar);
   return `<span class="av ${cls||""}" style="background:${esc(ok?"#fff":(l.color&&COLORS.includes(l.color)?l.color:hashColor(uid||name)))}">${ok?`<img src="${l.avatar}" alt="">`:esc(initials(name))}</span>`}
 const ptsOf=(correct,bonus,dz,fm)=>Math.floor(((correct||0)+(fm||0))/20)*3+(bonus||0)+(dz||0);
+const gradeRaw=n=>{const m=String(n||"").match(/\d/);return m?+m[0]:0};
 const gradeOfName=n=>{const m=String(n||"").match(/\d/);return m?+m[0]:6};
 const lp=l=>ptsOf(l&&l.correct,l&&l.bonus,l&&l.dz,l&&l.fm);
 
@@ -136,7 +137,7 @@ function renderBank(){if(!profile)return;const left=bankLeft(leaders,{uid:me.uid
   $("bankBox").innerHTML=`<button class="bank" data-pf="__creator" type="button">${CR_AV()}<span class="bk"><span class="bkl">${esc(tr("bankH"))}</span><b>${fmtN(left)}</b><span class="bks">${esc(tr("bankS"))}</span></span><span class="btx tCREATOR crb">CREATOR</span></button>`}
 function renderLB(){
   $("rkMine").setAttribute("aria-pressed",lbMine);$("rkAll").setAttribute("aria-pressed",!lbMine);
-  const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(lbMine?l.group===profile.group:(l.group===profile.group||(groups[l.group]!=null&&gradeOfName(groups[l.group])===myGrade())))).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus,myDz(),myFm()):lp(l)}));
+  const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(lbMine?l.group===profile.group:(()=>{if(l.group===profile.group)return true;const mg=gradeRaw(groups[profile.group]);if(!mg)return true;if(groups[l.group]==null)return false;const g=gradeRaw(groups[l.group]);return g===mg||g===0})())).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus,myDz(),myFm()):lp(l)}));
   if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz(),myFm())});
   rows.sort((a,b)=>b.p-a.p||String(a.l.name).localeCompare(String(b.l.name)));
   $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}" data-pf="${esc(r.u)}" tabindex="0" role="button">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b class="fn">${esc(r.l.name)}</b>${icoHtml(r.l)||nickOf(r.l)?`<span class="sub">${icoHtml(r.l)}${nickOf(r.l)?`<span class="nick">@${esc(nickOf(r.l))}</span>`:""}</span>`:""}${lbMine?"":`<span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
@@ -203,7 +204,8 @@ function renderHome(){
   const vis=t=>cfg[t.id]&&cfg[t.id].active&&(cfg[t.id].groups||[]).includes(profile.group);
   const g6=myGrade()>=6,has={hw:HWF.length>0,topic:TESTS.some(t=>t.sec==="topic"&&vis(t)),extra:TESTS.some(t=>t.sec==="extra"&&vis(t)),math:g6||TESTS.some(t=>t.sec==="math"&&vis(t)),quant:g6||TESTS.some(t=>t.sec==="quant"&&vis(t))};
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>{const k=b.dataset.tab;b.hidden=k in has&&!has[k]});
-  if(tab in has&&!has[tab])tab=g6?"math":has.extra?"extra":"farm";
+  has.farm=FARM_ON;
+  if(tab in has&&!has[tab])tab=g6?"math":has.extra?"extra":has.topic?"topic":"rank";
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
   $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("sFarm").hidden=tab!=="farm";$("tests").hidden=tab==="rank"||tab==="hw"||tab==="farm";
   if(tab==="farm"){renderFarmCard();return}
@@ -218,7 +220,7 @@ function renderHome(){
     if(last&&!last.done){st=`<p class="run">${esc(tr("inRun"))}</p>`;acts=`<button class="btn" data-go="${id}">${tr("cont")}</button>`}
     else if(last){st=`<p class="done">${k?esc(tr("res")(grade(k.k,last.ans),t.q.length)):""}${last.n>1?" · "+esc(tr("attemptN")(last.n)):""}</p>`;
       const canRe=(myRet[t.id]||1)>=last.n+1,wa=$("mWa").hidden?"":$("mWa").getAttribute("href");
-      acts=`<button class="btn" data-view="${id}">${tr("view")}</button>`+(canRe?`<button class="ghost" data-go="${id}">${tr("again")}</button>`:"");
+      acts=`<button class="btn" data-view="${id}">${tr("view")}</button>`+(canRe?`<button class="ghost" data-go="${id}">${tr("again")}</button>`:"")+(isQ(t)&&k?`<button class="gbtn" data-game="${id}">⚡ ${esc(tr("gName"))}</button>`:"");
       if(!canRe)st+=`<p class="rehint">${esc(tr("reHint"))}${wa?` <a href="${esc(wa)}" target="_blank" rel="noopener">${esc(tr("reWrite"))}</a>`:""}</p>`}
     else acts=`<button class="btn" data-go="${id}">${tr("start")}</button>`;
     const ic=t.sec==="quant"?`<div class="ic q">A?B</div>`:t.sec==="extra"?`<div class="ic t">+</div>`:t.sec==="topic"?`<div class="ic t">§</div>`:`<div class="ic">∑</div>`;
@@ -227,6 +229,7 @@ function renderHome(){
 document.querySelector("#sTabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;ls.set("zr_tab",tab);renderHome()}};
 $("tests").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.go)askStart(b.dataset.go);
+  if(b.dataset.game){openGame(b.dataset.game);return}
   if(b.dataset.view){const s=lastSub(b.dataset.view);if(s)openResult(s)}};
 
 let dlgYes=null;
@@ -437,8 +440,48 @@ $("resHome").onclick=()=>{curRes=null;if(isTeacher){show("vTeach");renderTeach()
 $("resHome2").onclick=()=>$("resHome").click();
 
 
+/* ---------- Н-версия КолХар: swipe game ---------- */
+const GDIR={left:"A",right:"B",up:"C",down:"D"};
+let G=null,gTick=null;
+function openGame(tid){const t=T_by(tid),k=keys[tid];if(!t||!k)return;
+  const order=t.q.map((q,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  G={t,k:arr(k.k),order,pos:0,ok:0,bad:0,skip:0,wrong:[],t0:Date.now(),lock:false};
+  show("vGame");$("gTitle").textContent=tName(t);$("gEnd").hidden=true;$("gPlay").hidden=false;
+  const c=tr("gDirs");$("gL").innerHTML=`<b>A</b><span>${esc(c[0])}</span>`;$("gR").innerHTML=`<b>B</b><span>${esc(c[1])}</span>`;$("gU").innerHTML=`<b>C</b><span>${esc(c[2])}</span>`;$("gD").innerHTML=`<b>D</b><span>${esc(c[3])}</span>`;
+  clearInterval(gTick);gTick=setInterval(()=>{if(G&&!G.done)$("gClock").textContent=mmss((Date.now()-G.t0)/1000)},500);gRender()}
+function gRender(){const {t,order,pos}=G;$("gProg").textContent=`${pos+1} / ${order.length}`;$("gScore").innerHTML=`<i class="y">✓ ${G.ok}</i><i class="n">✗ ${G.bad}</i>`;
+  const q=t.q[order[pos]],c=pick(q.c);const card=$("gCard");card.className="gcard nosel";card.style.transform="";
+  card.innerHTML=`${c?`<p class="gc">${fmt(c)}</p>`:""}<div class="gab"><div class="box"><small>A</small>${fmt(pick(q.a))}</div><div class="box"><small>B</small>${fmt(pick(q.b))}</div></div><p class="gfb" id="gFb"></p>`;G.lock=false}
+function gAnswer(l){if(!G||G.lock||G.done)return;G.lock=true;const i=G.order[G.pos],right=G.k[i],card=$("gCard");
+  if(l===null){G.skip++;card.classList.add("skip");setTimeout(gNext,250);return}
+  const ok=l===right;if(ok)G.ok++;else{G.bad++;G.wrong.push([i,l])}
+  card.classList.add(ok?"good":"bad");$("gFb").textContent=ok?"✓":`✗ ${tr("gRight")}: ${right} — ${tr("cmp")["ABCD".indexOf(right)]}`;
+  $("gScore").innerHTML=`<i class="y">✓ ${G.ok}</i><i class="n">✗ ${G.bad}</i>`;setTimeout(gNext,ok?450:1500)}
+function gNext(){if(!G)return;G.pos++;if(G.pos>=G.order.length){gEnd();return}gRender()}
+function gEnd(){G.done=true;clearInterval(gTick);const sec=Math.round((Date.now()-G.t0)/1000),n=G.order.length,key="zr_g_"+G.t.id,best=ls.get(key,null);
+  const better=!best||G.ok>best.ok||(G.ok===best.ok&&sec<best.sec);if(better)ls.set(key,{ok:G.ok,sec});
+  $("gPlay").hidden=true;$("gEnd").hidden=false;$("gClock").textContent=mmss(sec);
+  $("gSum").innerHTML=`<div class="gbig">${G.ok}<small>/${n}</small></div><p>${esc(tr("gSum")(G.ok,G.bad,G.skip,mmss(sec)))}</p><p class="stat">${better?"🏆 "+esc(tr("gBestNew")):esc(tr("gBest")(best.ok,mmss(best.sec)))}</p>`;
+  const k={k:G.k,sol:(keys[G.t.id]||{}).sol};$("gWrong").innerHTML=G.wrong.map(([i,a])=>errCard(G.t,k,a,i,new Set(),false)).join("");$("gWrongH").hidden=!G.wrong.length;window.scrollTo(0,0)}
+(()=>{const card=$("gCard");let x0=null,y0=0,pid=null;
+  card.addEventListener("pointerdown",e=>{if(!G||G.lock)return;x0=e.clientX;y0=e.clientY;pid=e.pointerId;try{card.setPointerCapture(pid)}catch(er){}card.style.transition="none"});
+  card.addEventListener("pointermove",e=>{if(x0===null||e.pointerId!==pid)return;const dx=e.clientX-x0,dy=e.clientY-y0;card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
+    const d=Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down"),far=Math.max(Math.abs(dx),Math.abs(dy))>60;
+    document.querySelectorAll(".ghint").forEach(h=>h.classList.toggle("on",far&&h.dataset.d===d))});
+  const end=e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;card.style.transition="";document.querySelectorAll(".ghint").forEach(h=>h.classList.remove("on"));
+    if(Math.max(Math.abs(dx),Math.abs(dy))<60){card.style.transform="";return}
+    const d=Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down");card.style.transform=`translate(${dx*2}px,${dy*2}px)`;gAnswer(GDIR[d])};
+  card.addEventListener("pointerup",end);card.addEventListener("pointercancel",()=>{x0=null;card.style.transform=""});
+  card.addEventListener("touchmove",e=>{if(x0!==null)e.preventDefault()},{passive:false})})();
+document.querySelectorAll(".ghint").forEach(h=>h.onclick=()=>gAnswer(GDIR[h.dataset.d]));
+$("gSkip").onclick=()=>gAnswer(null);
+document.addEventListener("keydown",e=>{if($("vGame").hidden||!G||G.done)return;const m={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"}[e.key];if(m){e.preventDefault();gAnswer(GDIR[m])}});
+$("gQuit").onclick=()=>{clearInterval(gTick);G=null;show("vHome");renderHome()};
+$("gAgain").onclick=()=>{if(G)openGame(G.t.id)};
+$("gBack").onclick=()=>$("gQuit").click();
+
 /* ---------- farm (student) ---------- */
-const FARM_DAY=7200,FARM_Q=180,FGRACE=3;
+const FARM_ON=false,FARM_DAY=7200,FARM_Q=180,FGRACE=3;
 let farmSt={},fAns={},fRun=null,fTick=null,fFlash="";
 const fDocId=q=>me.uid+"__"+q;
 const shh=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0};
@@ -705,6 +748,7 @@ $("pShare").onclick=async()=>{$("pShare").disabled=true;$("shMsg").textContent=t
 let T_subs=[],T_stu={},T_grp={},T_cfg={},T_ret={},T_keys={},ttab="res";
 function tName(t){if(!t)return "";const c=(isTeacher?T_cfg:cfg)[t.id];return (c&&typeof c.name==="string"&&c.name.trim())||pick(t.title)}
 function startTeacher(){
+  document.querySelector('#tTabs [data-tt="farm"]').hidden=!FARM_ON;
   show("vTeach");renderTeach();
   const on=(q,f)=>unsub.push(onSnapshot(q,f,er=>{$("tErr").textContent=errText(er)}));
   on(collection(db,"subs"),s=>{T_subs=s.docs.map(d=>({id:d.id,...d.data()}));renderTeach()});
@@ -947,7 +991,7 @@ function renderTests(){
       <div class="chk"><label><input type="checkbox" data-act="${esc(t.id)}"${c.active?" checked":""}> ${esc(tr("active"))}</label></div>
       <p class="stat">${esc(tr("groupsFor"))}</p>
       <div class="chk">${Object.keys(T_grp).length?`<label class="all"><input type="checkbox" data-tga="${esc(t.id)}"${Object.keys(T_grp).every(g=>gs.includes(g))?" checked":""}> <b>${esc(tr("allGroups"))}</b></label>`:""}${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<label><input type="checkbox" data-tg="${esc(t.id)}" value="${esc(id)}"${gs.includes(id)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>
-      <div class="chk fgrow"><span class="stat">${esc(tr("fgL"))}</span>${[4,5,6].map(g=>`<label><input type="checkbox" data-fg="${esc(t.id)}" value="${g}"${(c.fg||[]).includes(g)?" checked":""}> ${esc(tr("gradeS")(g))}</label>`).join("")}</div>
+      ${FARM_ON?"":"<!--"}<div class="chk fgrow"><span class="stat">${esc(tr("fgL"))}</span>${[4,5,6].map(g=>`<label><input type="checkbox" data-fg="${esc(t.id)}" value="${g}"${(c.fg||[]).includes(g)?" checked":""}> ${esc(tr("gradeS")(g))}</label>`).join("")}</div>${FARM_ON?"":"-->"}
       ${k.fixes&&k.fixes.length?`<details><summary class="stat">${esc(tr("fixT"))} (${k.fixes.length})</summary><ul class="fixes">${k.fixes.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></details>`:""}</div>`}).join("");
 }
 $("tstList").onchange=async e=>{const i=e.target;$("tErr").textContent="";
