@@ -385,3 +385,6 @@ body.authed .wa{display:none}
 .totop.on{opacity:1;transform:none;pointer-events:auto}
 .totop:active{transform:scale(.92)}
 body.dopen .totop{display:none}
+.qcard{position:relative;overflow:hidden}
+.qcard>*:not(.wm){position:relative;z-index:1}
+.wm{position:absolute;inset:-40%;z-index:0;pointer-events:none;user-select:none;display:flex;flex-wrap:wrap;gap:28px 46px;align-content:flex-start;transform:rotate(-24deg);font:600 15px Inter,sans-serif;color:var(--co);opacity:.13;white-space:nowrap}

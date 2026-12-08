@@ -1,8 +1,8 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796695751";
-import {T} from "./i18n.js?v=1796695751";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796695879";
+import {T} from "./i18n.js?v=1796695879";
 
-const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=5,MAXEX=2,L="ABCDE";
+const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 /* ---------- helpers ---------- */
@@ -252,7 +252,7 @@ function resume(s){
   const local=ls.get("zr2_run_"+s.id,null);
   const filled=a=>arr(a).filter(x=>!blank(x)).length;
   const run={...s,ans:(local&&local.ans&&local.ans.length===t.q.length&&filled(local.ans)>=filled(s.ans))?local.ans:s.ans,hidAt:local&&local.hidAt||null,exits:Math.max(s.exits||0,local&&local.exits||0),away:Math.max(s.away||0,local&&local.away||0),i:s.i||0};
-  cur={t,run,over:false};show("vTest");$("tTitle").textContent=pick(t.title);$("warn").hidden=true;$("saveSt").textContent="";
+  cur={t,run,over:false};show("vTest");setWm();$("tTitle").textContent=pick(t.title);$("warn").hidden=true;$("saveSt").textContent="";
   renderQ();clearInterval(tick);tick=setInterval(clock,1000);clock();
   if(run.hidAt)back();
 }
@@ -269,6 +269,7 @@ async function pushSave(){if(!cur||cur.over)return;const r=cur.run;
   try{await updateDoc(doc(db,"subs",r.id),{ans:r.ans,i:r.i,exits:r.exits,away:Math.round(r.away)});if(cur&&!cur.over)$("saveSt").textContent=tr("saved")}
   catch(er){if(cur&&!cur.over)$("saveSt").textContent=tr("saveErr")}}
 function optText(t,i,l){if(isNum(t))return "";const j=L.indexOf(l);if(j<0)return"";return isQ(t)?tr("cmp")[j]:pick(t.q[i].o[j])}
+function setWm(){const w=$("wm");if(!w)return;const d=new Date(),txt=(profile&&profile.name||"")+" · "+String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0");w.innerHTML=Array(40).fill(`<span>${esc(txt)}</span>`).join("")}
 function renderQ(){
   const {t,run}=cur,q=t.q[run.i],n=t.q.length;
   $("qn").textContent=`${tr("q")} ${run.i+1} ${tr("of")} ${n}`;
@@ -570,7 +571,7 @@ function renderResults(){
   $("resStat").textContent=tr("total")(rows.length);
   $("resBody").innerHTML=rows.map(s=>{const t=T_by(s.tid),n=t?t.q.length:arr(s.ans).length,sc=scoreOf(s),p=sc==null?0:sc/n,col=p>=.8?"var(--ok)":p>=.5?"var(--co)":"var(--coral)";
     const secs=s.done?(ms(s.finishedAt)-ms(s.startedAt))/1000:0,rk=s.tid+"__"+s.uid,up=(T_ret[rk]&&T_ret[rk].upTo)||1;
-    const flags=s.mode==="left"?`<span class="pill red">${esc(tr("leftM"))}</span>`:s.exits?`<span class="pill red">${esc(tr("exM")(s.exits))}</span>`:"";
+    const flags=s.mode==="left"?`<span class="pill red">${esc(tr("leftM"))}${s.away?" · "+Math.round(s.away)+tr("secS"):""}</span>`:s.exits?`<span class="pill red">${esc(tr("exM")(s.exits))}${s.away?" · "+Math.round(s.away)+tr("secS"):""}</span>`:"";
     const unc=s.unc&&s.unc.length?` <span class="pill am">? ${s.unc.map(x=>"№"+x).join(", ")}</span>`:"";
     const latest=!T_subs.some(o=>o.tid===s.tid&&o.uid===s.uid&&o.n>s.n);
     const rbtn=s.done&&latest?(up>=s.n+1?`<span class="pill gr">${esc(tr("retakeOn")(s.n+1))}</span>`:`<button class="link" data-rt="${esc(s.id)}">${esc(tr("retakeB"))}</button>`):"";
