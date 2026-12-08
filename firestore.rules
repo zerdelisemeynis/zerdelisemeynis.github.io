@@ -45,7 +45,7 @@ service cloud.firestore {
         && nd().keys().hasOnly(['uid','t1','q']) && nd().uid == request.auth.uid && nd().t1 == request.time;
       allow update: if isTeacher() || (signed() && resource.data.uid == request.auth.uid && (
         (!('a1' in resource.data) && dch().hasOnly(['a1','ok']) && nd().a1 is string && nd().ok is bool
-          && (nd().ok == false || request.time <= resource.data.t1 + duration.value(130, 's')))
+          && (nd().ok == false || request.time <= resource.data.t1 + duration.value(310, 's')))
         || ('a1' in resource.data && resource.data.ok == false && !('t2' in resource.data)
           && dch().hasOnly(['t2']) && nd().t2 == request.time && sid.split('__')[0] == today())
         || ('t2' in resource.data && !('a2' in resource.data) && dch().hasOnly(['a2','ok']) && nd().a2 is string && nd().ok is bool
