@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796880000";
-import {T} from "./i18n.js?v=1796880000";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796740789";
+import {T} from "./i18n.js?v=1796740789";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -771,14 +771,14 @@ $("pShare").onclick=async()=>{$("pShare").disabled=true;$("shMsg").textContent=t
   }catch(er){$("shMsg").textContent=errText(er)}finally{$("pShare").disabled=false}};
 
 /* ---------- teacher ---------- */
-let T_subs=[],T_stu={},T_grp={},T_cfg={},T_ret={},T_keys={},ttab="res";
+let T_grpOk=false,T_loadErr="",T_subs=[],T_stu={},T_grp={},T_cfg={},T_ret={},T_keys={},ttab="res";
 function tName(t){if(!t)return "";const c=(isTeacher?T_cfg:cfg)[t.id];return (c&&typeof c.name==="string"&&c.name.trim())||pick(t.title)}
 function startTeacher(){
   show("vTeach");renderTeach();
-  const on=(q,f)=>unsub.push(onSnapshot(q,f,er=>{$("tErr").textContent=errText(er)}));
+  const on=(q,f)=>unsub.push(onSnapshot(q,f,er=>{T_loadErr=errText(er);$("tErr").textContent=T_loadErr}));
   on(collection(db,"subs"),s=>{T_subs=s.docs.map(d=>({id:d.id,...d.data()}));renderTeach()});
   on(collection(db,"students"),s=>{T_stu={};s.docs.forEach(d=>T_stu[d.id]=d.data());renderTeach()});
-  on(collection(db,"groups"),s=>{T_grp={};s.docs.forEach(d=>T_grp[d.id]=d.data().name);renderTeach()});
+  on(collection(db,"groups"),s=>{T_grp={};s.docs.forEach(d=>T_grp[d.id]=d.data().name);T_grpOk=true;renderTeach()});
   on(collection(db,"retakes"),s=>{T_ret={};s.docs.forEach(d=>T_ret[d.id]=d.data());renderTeach()});
   on(doc(db,"config","tests"),d=>{T_cfg=d.exists()?(d.data().t||{}):{};renderTeach()});
   on(collection(db,"hwfiles"),s=>{T_hwf=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.at)-ms(a.at));renderTeach()});
@@ -898,7 +898,7 @@ $("edForm").onsubmit=async e=>{e.preventDefault();const u=edU;if(!u)return;const
 function renderStudents(){
   renderMt();
   keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));keepSel("mvTo",grpOpts("",false));
-  $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=tr("noGroups");
+  $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=T_loadErr||(T_grpOk?tr("noGroups"):"…");
   {const all=Object.values(T_stu),by={};all.forEach(x=>by[x.group]=(by[x.group]||0)+1);const fgv=$("sFilter").value;
    $("stuCount").innerHTML=`<b>${esc(tr("stuTotal")(fgv?(by[fgv]||0):all.length))}</b>`+(fgv?"":`<div class="gcount">${Object.entries(by).sort((a,b)=>String(T_grp[a[0]]||"").localeCompare(String(T_grp[b[0]]||""))).map(([g,n])=>`<span>${esc(T_grp[g]||"?")}: <b>${n}</b></span>`).join("")}</div>`)}
   const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
