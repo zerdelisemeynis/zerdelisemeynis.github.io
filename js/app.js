@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796830000";
-import {T} from "./i18n.js?v=1796830000";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796840000";
+import {T} from "./i18n.js?v=1796840000";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -876,6 +876,13 @@ function renderStudents(){
   $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label>${(T_lead[u]||{}).nick||(T_lead[u]||{}).status?`<div class="nick">${T_lead[u].nick?"@"+esc(T_lead[u].nick):""}${T_lead[u].status?` «${esc(T_lead[u].status)}»`:""} <button class="link" data-nkclr="${esc(u)}">${esc(tr("nickClr"))}</button></div>`:""}</td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${lp(T_lead[u])}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button><button class="ghost${((T_lead[u]||{}).grants||[]).length?" on":""}" data-tester="${esc(u)}" title="${esc(tr("testerB"))}">🧪</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="link" data-ed="${esc(u)}">${esc(tr("editB"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
 }
 $("sFilter").onchange=renderStudents;
+function stuRows(){const fg=$("sFilter").value;return Object.values(T_stu).filter(s=>!fg||s.group===fg).sort((a,b)=>String(T_grp[a.group]||"").localeCompare(String(T_grp[b.group]||""))||(a.name||"").localeCompare(b.name||""))}
+$("stuCopyAll").onclick=()=>{const r=stuRows();if(!r.length)return;const fg=$("sFilter").value;let last=null,out=[];
+  for(const s of r){if(!fg&&s.group!==last){out.push("— "+(T_grp[s.group]||"?")+" —");last=s.group}out.push(tr("stuMsg")(s.name,s.login,s.pw||""))}
+  copyText(out.join("\n\n"),$("stuCopyAll"),"stuCopyAll")};
+$("stuCopyShort").onclick=()=>{const r=stuRows();if(!r.length)return;const fg=$("sFilter").value;let last=null,out=["zerdelisemeynis.github.io"];
+  for(const s of r){if(!fg&&s.group!==last){out.push("","— "+(T_grp[s.group]||"?")+" —");last=s.group}out.push(`${s.name} — ${s.login} / ${s.pw||""}`)}
+  copyText(out.join("\n"),$("stuCopyShort"),"stuCopyShort")};
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-nkclr]");if(!b||!isTeacher)return;try{await setDoc(doc(db,"leader",b.dataset.nkclr),{nick:"",status:""},{merge:true})}catch(er){$("tErr").textContent=errText(er)}});
 $("sName").addEventListener("input",()=>{if($("sLogin").dataset.touched)return;$("sLogin").value=translit($("sName").value)});
 $("sLogin").addEventListener("input",()=>{$("sLogin").dataset.touched="1"});
