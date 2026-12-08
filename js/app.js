@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796698426";
-import {T} from "./i18n.js?v=1796698426";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796760000";
+import {T} from "./i18n.js?v=1796760000";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -21,7 +21,7 @@ const fmt=s=>esc(s)
   .replace(/(\d+|\b[a-zA-Z])\/(\d+|[a-zA-Z]\b)/g,(m,a,b)=>FR(a,b))
   .replace(/(\d) (см²|см|дм|м²|м|км|кг|г|ц|т|сағ|мин|ч|°|%)(?![\wа-яәғқңөұүһі])/gi,"$1&nbsp;$2");
 const imgOk=s=>typeof s==="string"&&/^img\/[\w.-]+$/.test(s);
-const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach","vMis","vProf","vDay"];
+const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach","vMis","vProf","vDay","vFarm"];
 const show=v=>{for(const id of VIEWS)$(id).hidden=id!==v;document.body.classList.toggle("testing",v==="vTest");window.scrollTo(0,0)};
 const ms=ts=>ts&&typeof ts.toMillis==="function"?ts.toMillis():(typeof ts==="number"?ts:0);
 const dstr=ts=>{const t=ms(ts);if(!t)return"";const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
@@ -45,7 +45,9 @@ const hashColor=s=>COLORS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLO
 const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
 function avHtml(l,name,uid,cls){l=l||{};const ok=typeof l.avatar==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(l.avatar);
   return `<span class="av ${cls||""}" style="background:${esc(ok?"#fff":(l.color&&COLORS.includes(l.color)?l.color:hashColor(uid||name)))}">${ok?`<img src="${l.avatar}" alt="">`:esc(initials(name))}</span>`}
-const ptsOf=(correct,bonus,dz)=>Math.floor((correct||0)/20)*3+(bonus||0)+(dz||0);
+const ptsOf=(correct,bonus,dz,fm)=>Math.floor(((correct||0)+(fm||0))/20)*3+(bonus||0)+(dz||0);
+const gradeOfName=n=>{const m=String(n||"").match(/\d/);return m?+m[0]:6};
+const lp=l=>ptsOf(l&&l.correct,l&&l.bonus,l&&l.dz,l&&l.fm);
 
 /* ---------- state ---------- */
 let HWF=[],T_hwf=[],leaders={},T_lead={},TESTS=[],me=null,profile=null,isTeacher=false,groups={},cfg={},mySubs=[],myRet={},keys={},tab=ls.get("zr_tab","math"),cur=null,curRes=null,tick=null,saveT=null,unsub=[];
@@ -109,6 +111,7 @@ async function loadStudent(){
   myRet={};r.docs.forEach(d=>{const x=d.data();myRet[x.tid]=x.upTo||1});
   await loadMyKeys();
   await loadMyDaily();
+  await loadMyFarm();
   unsub.push(onSnapshot(collection(db,"leader"),s=>{leaders={};s.docs.forEach(d=>leaders[d.id]=d.data());if(!$("vHome").hidden)renderHome();if(!$("vProf").hidden)renderDrawer()},()=>{}));
   const open=mySubs.find(x=>!x.done);
   if(open&&T_by(open.tid)){resume(open);return}
@@ -121,20 +124,20 @@ async function loadMyKeys(){
 function myCorrect(){const best={};for(const s of mySubs){if(!s.done)continue;const k=keys[s.tid];if(!k)continue;best[s.tid]=Math.max(best[s.tid]||0,grade(k.k,s.ans))}return Object.values(best).reduce((a,b)=>a+b,0)}
 let lbMine=true;
 const CR_TOTAL=1239456543,fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
-function bankLeft(L,meLive){let t=0;for(const [u,l] of Object.entries(L||{})){if(!l||!l.name)continue;t+=(meLive&&u===meLive.uid)?meLive.p:ptsOf(l.correct,l.bonus,l.dz)}if(meLive&&!(L||{})[meLive.uid])t+=meLive.p;return Math.max(0,CR_TOTAL-t)}
+function bankLeft(L,meLive){let t=0;for(const [u,l] of Object.entries(L||{})){if(!l||!l.name)continue;t+=(meLive&&u===meLive.uid)?meLive.p:lp(l)}if(meLive&&!(L||{})[meLive.uid])t+=meLive.p;return Math.max(0,CR_TOTAL-t)}
 const CR_PTS="1 239 456 543",CR_BADGE=`<span class="ico istx"><span class="btx tCREATOR">👑 CREATOR</span></span>`;
 const CR_AV=cls=>`<span class="av ${cls||""} crav"><img src="img/creator.jpg" alt=""></span>`;
 const CREATOR_LI_F=()=>`<button class="crbar" data-pf="__creator" type="button">${CR_AV()}<span class="crn"><b>Нұрым аға</b><span class="crs">${esc(tr("crRole"))}</span></span><span class="btx tCREATOR crb">CREATOR</span></button>`;
 let CREATOR_LI="";
 const CREATOR_CARD_OLD=()=>`<div class="pcTop">${CR_AV("xl")}<div class="pcId"><div class="pname">Нұрым аға</div><div class="crline"><span class="btx tCREATOR">👑 CREATOR</span></div><div class="pgrp">${esc(tr("crRole"))}</div></div></div><p class="pstatus">${esc(tr("crStatus"))}</p><div class="pzp crz"><b>${CR_PTS}</b><span>ZetPoint</span></div>`;
-const CREATOR_CARD=()=>{const left=bankLeft(leaders,{uid:me.uid,p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz())});
+const CREATOR_CARD=()=>{const left=bankLeft(leaders,{uid:me.uid,p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz(),myFm())});
   return `<div class="pcTop">${CR_AV("xl")}<div class="pcId"><div class="pname">Нұрым аға</div><div class="crline"><span class="btx tCREATOR">👑 CREATOR</span></div><div class="pgrp">${esc(tr("crRole"))}</div></div></div><p class="pstatus">${esc(tr("crStatus"))}</p><div class="pzp crz"><b>${fmtN(left)}</b><span>${esc(tr("bankLeftL"))}</span></div><p class="pleft">${esc(tr("bankP"))}</p>`};
-function renderBank(){if(!profile)return;const left=bankLeft(leaders,{uid:me.uid,p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz())});
+function renderBank(){if(!profile)return;const left=bankLeft(leaders,{uid:me.uid,p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz(),myFm())});
   $("bankBox").innerHTML=`<button class="bank" data-pf="__creator" type="button">${CR_AV()}<span class="bk"><span class="bkl">${esc(tr("bankH"))}</span><b>${fmtN(left)}</b><span class="bks">${esc(tr("bankS"))}</span></span><span class="btx tCREATOR crb">CREATOR</span></button>`}
 function renderLB(){
   $("rkMine").setAttribute("aria-pressed",lbMine);$("rkAll").setAttribute("aria-pressed",!lbMine);
-  const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(!lbMine||l.group===profile.group)).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus,myDz()):ptsOf(l.correct,l.bonus,l.dz)}));
-  if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz())});
+  const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(lbMine?l.group===profile.group:(l.group===profile.group||(groups[l.group]!=null&&gradeOfName(groups[l.group])===myGrade())))).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus,myDz(),myFm()):lp(l)}));
+  if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz(),myFm())});
   rows.sort((a,b)=>b.p-a.p||String(a.l.name).localeCompare(String(b.l.name)));
   $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}" data-pf="${esc(r.u)}" tabindex="0" role="button">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b class="fn">${esc(r.l.name)}</b>${icoHtml(r.l)||nickOf(r.l)?`<span class="sub">${icoHtml(r.l)}${nickOf(r.l)?`<span class="nick">@${esc(nickOf(r.l))}</span>`:""}</span>`:""}${lbMine?"":`<span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span><span class="pts">${r.p}</span></li>`).join("");
 }
@@ -182,6 +185,7 @@ async function compress(file){
 }
 const readDataURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
 
+function myGrade(){return gradeOfName(groups[profile&&profile.group])}
 function lastSub(tid){return mySubs.filter(x=>x.tid===tid).sort((a,b)=>b.n-a.n)[0]||null}
 function renderHome(){
   $("hiName").textContent=tr("hi")((profile.name||"").split(" ")[0]||profile.name);
@@ -192,16 +196,17 @@ function renderHome(){
   const mc=myCorrect(),ml=leaders[me.uid]||{};
   $("myAv").outerHTML=avHtml(ml,profile.name,me.uid,"big").replace('<span class="av big"','<button class="av big" id="myAv" aria-label="'+esc(tr("avatarB"))+'"').replace(/<\/span>$/,"</button>");
   renderDaily();
-  $("myZp").textContent=ptsOf(mc,ml.bonus,myDz());$("zpLeft").textContent=tr("nowN")(mc)+" "+tr("zpLeft")(20-mc%20);
+  $("myZp").textContent=ptsOf(mc,ml.bonus,myDz(),myFm());{const mf=mc+myFm();$("zpLeft").textContent=tr("nowN")(mf)+" "+tr("zpLeft")(20-mf%20)}
   $("avColors").innerHTML=COLORS.map(c=>`<button style="background:${c}" data-col="${c}" aria-pressed="${ml.color===c}" aria-label="${c}"></button>`).join("");
   $("avColWrap").hidden=!!ml.avatar;$("avRemove").hidden=!ml.avatar;
   if(!$("drawer").hidden)renderDrawer();
   const vis=t=>cfg[t.id]&&cfg[t.id].active&&(cfg[t.id].groups||[]).includes(profile.group);
-  const has={hw:HWF.length>0,topic:TESTS.some(t=>t.sec==="topic"&&vis(t)),extra:TESTS.some(t=>t.sec==="extra"&&vis(t))};
+  const g6=myGrade()>=6,has={hw:HWF.length>0,topic:TESTS.some(t=>t.sec==="topic"&&vis(t)),extra:TESTS.some(t=>t.sec==="extra"&&vis(t)),math:g6||TESTS.some(t=>t.sec==="math"&&vis(t)),quant:g6||TESTS.some(t=>t.sec==="quant"&&vis(t))};
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>{const k=b.dataset.tab;b.hidden=k in has&&!has[k]});
-  if(tab in has&&!has[tab])tab="math";
+  if(tab in has&&!has[tab])tab=g6?"math":has.extra?"extra":"farm";
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
-  $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("tests").hidden=tab==="rank"||tab==="hw";
+  $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("sFarm").hidden=tab!=="farm";$("tests").hidden=tab==="rank"||tab==="hw"||tab==="farm";
+  if(tab==="farm"){renderFarmCard();return}
   if(tab==="rank"){renderLB();return}
   if(tab==="hw"){renderHwStudent();return}
   const list=TESTS.filter(t=>t.sec===tab&&cfg[t.id]&&cfg[t.id].active&&(cfg[t.id].groups||[]).includes(profile.group));
@@ -275,10 +280,11 @@ async function pushBlurs(r){if(!r.blurs||r.blurs===r.blursSent)return;try{await 
 function optText(t,i,l){if(isNum(t))return "";const j=L.indexOf(l);if(j<0)return"";return isQ(t)?tr("cmp")[j]:pick(t.q[i].o[j])}
 // ===== Күн есебі / Задача дня =====
 const DSTART=Date.UTC(2026,11,8),D_LIM=[0,120,40];
-let DAILY=[],myDaily={},dRun=null,dTick=null;
-const dailyReady=fetch("data/daily.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DAILY=Array.isArray(d)?d:[]}).catch(()=>{DAILY=[]});
+let DAILY6=[],DAILY5=[],myDaily={},dRun=null,dTick=null;
+const getJ=(u,f)=>fetch(u,{cache:"no-cache"}).then(r=>r.json()).then(d=>f(Array.isArray(d)?d:[])).catch(()=>{});
+const dailyReady=Promise.all([getJ("data/daily.json",d=>DAILY6=d),getJ("data/daily5.json",d=>DAILY5=d)]);
 const almDate=(t=Date.now())=>new Date(t+5*3600e3).toISOString().slice(0,10);
-function dailyQ(ds){if(!DAILY.length)return null;const n=Math.round((Date.parse(ds)-DSTART)/864e5);return DAILY[((n%DAILY.length)+DAILY.length)%DAILY.length]}
+function dailyQ(ds){const g=myGrade(),DAILY=g===5?DAILY5:g>=6?DAILY6:[];if(!DAILY.length)return null;const n=Math.round((Date.parse(ds)-DSTART)/864e5);return DAILY[((n%DAILY.length)+DAILY.length)%DAILY.length]}
 async function hashA(id,l){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("zd:"+id+":"+l));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,20)}
 function streakInfo(dates){const ds=[...new Set(dates)].sort(),runs=[];let len=0,prev=null;
   for(const d of ds){if(prev&&Date.parse(d)-Date.parse(prev)===864e5)len++;else{if(len)runs.push({len,end:prev});len=1}prev=d}
@@ -299,14 +305,14 @@ function dRender(n,locked){const {q,d}=dRun;$("dQt").innerHTML=fmt(pick(q));$("d
   const bad=n===2?d.a1:null;
   $("dOpts").innerHTML=q.o.map((o,j)=>{const l=L[j];return `<button class="opt" data-o="${l}" aria-pressed="${dRun.sel===l}"${locked||l===bad?" disabled":""}${l===bad?' data-bad="1"':""}><span class="bub">${l}</span><span>${fmt(pick(o))}</span></button>`}).join("")}
 async function openDaily(){const ds=almDate(),q=dailyQ(ds);if(!q||!me)return;const id=ds+"__"+me.uid,ref=doc(db,"daily",id);
-  show("vDay");clearInterval(dTick);$("dMsg").textContent=tr("loading");$("dOpts").innerHTML="";$("dQt").innerHTML="";$("dSend").hidden=true;$("dNext").hidden=true;$("dClock").textContent="";$("dClock").classList.remove("low");
-  try{if(!myDaily[ds])await setDoc(ref,{uid:me.uid,t1:serverTimestamp()});
+  show("vDay");clearInterval(dTick);$("dSolBox").hidden=true;$("dMsg").textContent=tr("loading");$("dOpts").innerHTML="";$("dQt").innerHTML="";$("dSend").hidden=true;$("dNext").hidden=true;$("dClock").textContent="";$("dClock").classList.remove("low");
+  try{if(!myDaily[ds]){try{await setDoc(ref,{uid:me.uid,t1:serverTimestamp(),q:q.id})}catch(e){if(!/permission/.test(e.code||""))throw e;await setDoc(ref,{uid:me.uid,t1:serverTimestamp()})}}
     const snap=await getDoc(ref);const d={id,date:ds,...snap.data()};myDaily[ds]=d;dRun={q,ds,ref,d,sel:null,n:0};
     const st=dStage(d);
     if(st==="run1")dStart(1);else if(st==="run2")dStart(2);else if(st==="offer2")dOffer2(false);else dEnd()}
   catch(er){$("dMsg").textContent=errText(er)}}
 function dLeft(n){const d=dRun.d,t=ms(n===1?d.t1:d.t2)||Date.now();return D_LIM[n]-(Date.now()-t)/1000}
-function dStart(n){dRun.n=n;dRun.sel=null;dRender(n,false);$("dMsg").textContent="";$("dSend").hidden=false;$("dNext").hidden=true;
+function dStart(n){$("dSolBox").hidden=true;dRun.n=n;dRun.sel=null;dRender(n,false);$("dMsg").textContent="";$("dSend").hidden=false;$("dNext").hidden=true;
   const tickF=()=>{const s=dLeft(n);$("dClock").textContent=mmss(Math.max(0,s));$("dClock").classList.toggle("low",s<=15);if(s<=0){clearInterval(dTick);dSubmit(true)}};
   clearInterval(dTick);dTick=setInterval(tickF,250);tickF()}
 async function dSubmit(timeUp){if(!dRun||!dRun.n)return;const n=dRun.n,l=timeUp?"":dRun.sel;
@@ -314,7 +320,7 @@ async function dSubmit(timeUp){if(!dRun||!dRun.n)return;const n=dRun.n,l=timeUp?
   clearInterval(dTick);dRun.n=0;$("dSend").hidden=true;dRender(n,true);
   const ok=!!l&&(await hashA(dRun.q.id,l))===dRun.q.h,upd={["a"+n]:l,ok};
   try{await updateDoc(dRun.ref,upd);Object.assign(dRun.d,upd)}catch(er){$("dMsg").textContent=errText(er);return}
-  if(ok){$("dMsg").textContent=tr("dRight");dMark(l);dEndBtn();return}
+  if(ok){$("dMsg").textContent=tr("dRight");dMark(l);dEndBtn();dSol();return}
   if(n===1)dOffer2(timeUp);else dEnd(timeUp)}
 function dOffer2(timeUp){dRender(2,true);$("dMsg").textContent=(timeUp?tr("dTimeUp")+" ":"")+tr("dWrong");$("dSend").hidden=true;$("dClock").textContent=mmss(D_LIM[2]);$("dClock").classList.remove("low");
   const b=$("dNext");b.hidden=false;b.textContent=tr("dTry2");b.onclick=async()=>{b.hidden=true;$("dMsg").textContent=tr("loading");
@@ -323,7 +329,11 @@ async function dEnd(timeUp){const d=dRun.d;dRender(d.t2?2:1,true);
   if(d.ok===true){$("dMsg").textContent=tr("dRight");dMark(d.a2||d.a1)}
   else{let right="";for(const l of L.slice(0,dRun.q.o.length))if((await hashA(dRun.q.id,l))===dRun.q.h)right=l;
     $("dMsg").textContent=(timeUp?tr("dTimeUp")+" ":"")+tr("dAns")(right);dMark(right)}
-  $("dClock").textContent="";dEndBtn()}
+  $("dClock").textContent="";dEndBtn();dSol()}
+const dsolCache={};
+async function dSol(){const box=$("dSolBox");box.hidden=true;box.innerHTML="";if(!dRun)return;const id=dRun.q.id;
+  try{if(!dsolCache[id]){const d=await getDoc(doc(db,"dsol",id));if(!d.exists())return;dsolCache[id]=d.data()}
+    const s=dsolCache[id].s;if(!s)return;box.innerHTML=`<b>${esc(tr("solH"))}</b>${fmt(pick(s))}`;box.hidden=false}catch(e){}}
 function dMark(l){const b=document.querySelector(`#dOpts [data-o="${l}"]`);if(b)b.classList.add("right")}
 function dEndBtn(){const b=$("dNext");b.hidden=false;b.textContent=tr("dBack");b.onclick=()=>{show("vHome");renderHome()}}
 $("dOpts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||b.disabled||!dRun||!dRun.n)return;dRun.sel=b.dataset.o;document.querySelectorAll("#dOpts .opt").forEach(x=>x.setAttribute("aria-pressed",x===b))};
@@ -334,7 +344,7 @@ function setWm(){const w=$("wm");if(!w)return;const d=new Date(),txt=(profile&&p
 function renderQ(){
   const {t,run}=cur,q=t.q[run.i],n=t.q.length;
   $("qn").textContent=`${tr("q")} ${run.i+1} ${tr("of")} ${n}`;
-  const txt=isNum(t)?q.t:isQ(t)?pick(q.c):pick(q);$("qt").innerHTML=fmt(txt);$("qt").hidden=!txt;
+  const txt=isNum(t)?pick(q.t):isQ(t)?pick(q.c):pick(q);$("qt").innerHTML=fmt(txt);$("qt").hidden=!txt;
   if(imgOk(q.img)){$("qimg").src=q.img;$("qimg").hidden=false}else{$("qimg").hidden=true;$("qimg").removeAttribute("src")}
   $("ab").hidden=!isQ(t);
   if(isQ(t))$("ab").innerHTML=`<div class="box"><small>${esc(tr("qa"))}</small>${fmt(pick(q.a))}</div><div class="box"><small>${esc(tr("qb"))}</small>${fmt(pick(q.b))}</div>`;
@@ -400,7 +410,7 @@ async function openResult(s){
   if(!keys[s.tid])await loadMyKeys();
   curRes=s;show("vRes");showRes(s);
 }
-function qText(t,i){const q=t.q[i];if(isNum(t))return q.t;if(!isQ(t))return pick(q);const c=pick(q.c);return (c?c+"\n":"")+"A: "+pick(q.a)+"\nB: "+pick(q.b)}
+function qText(t,i){const q=t.q[i];if(isNum(t))return pick(q.t);if(!isQ(t))return pick(q);const c=pick(q.c);return (c?c+"\n":"")+"A: "+pick(q.a)+"\nB: "+pick(q.b)}
 function errCard(t,k,a,i,unc,withUnc){const q=t.q[i],sol=k.sol&&k.sol[i];return `<div class="er"><div class="qn">${esc(tr("q"))} ${isNum(t)?"№"+(q.n||i+1):i+1}</div><div class="qt">${fmt(qText(t,i))}</div>${imgOk(q.img)?`<img class="qimg" src="${esc(q.img)}" alt="">`:""}<div class="yo">${esc(tr("yourA"))}: ${!blank(a)?(isNum(t)?esc(showNum(a)):fmt(a+" — "+optText(t,i,a))):esc(tr("noA"))}</div><div class="ri">${esc(tr("rightA"))}: ${isNum(t)?esc(showNum(k.k[i])):fmt(k.k[i]+" — "+optText(t,i,k.k[i]))}</div>${sol?`<div class="sol"><b>${esc(tr("solH"))}</b>${fmt(pick(sol))}</div>`:""}${withUnc?`<button class="unc" data-unc="${i}" aria-pressed="${unc.has(i+1)}">${esc(tr(unc.has(i+1)?"uncOn":"uncB"))}</button>`:""}</div>`}
 function showRes(s){
   const t=T_by(s.tid),k=keys[s.tid],n=t.q.length,ans=arr(s.ans);
@@ -411,7 +421,7 @@ function showRes(s){
   $("rTitle").textContent=head+tr("res")(sc,n);
   $("rSub").textContent=`${tName(t)}${s.n>1?" · "+tr("attemptN")(s.n):""} · ${tr("took")}: ${mmss(secs)} · ${tr("resultSent")}`;
   $("ring").innerHTML=`<circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="24" font-weight="700" fill="#fff">${Math.round(p*100)}%</text>`;
-  $("marks").innerHTML=ans.map((a,i)=>{const ok=eqAns(a,k.k[i]);return `<div class="mk ${ok?"y":"n"}"><b>${isNum(t)?(t.q[i].n||i+1):i+1}</b>${esc(blank(a)?"—":showNum(a))} ${ok?"✓":"✗"}${ok?"":`<small>→ ${esc(showNum(k.k[i]))}</small>`}</div>`}).join("");
+  $("marks").innerHTML=ans.map((a,i)=>{const ok=eqAns(a,k.k[i]);return `<button type="button" class="mk ${ok?"y":"n"}" data-mq="${i}"><b>${isNum(t)?(t.q[i].n||i+1):i+1}</b>${esc(blank(a)?"—":showNum(a))} ${ok?"✓":"✗"}${ok?"":`<small>→ ${esc(showNum(k.k[i]))}</small>`}</button>`}).join("");
   const unc=new Set(s.unc||[]),wrong=ans.map((a,i)=>[a,i]).filter(([a,i])=>!eqAns(a,k.k[i]));
   $("uncHint").hidden=!wrong.length;
   $("errs").innerHTML=!wrong.length?`<p style="margin:0;font-weight:600;color:var(--ok)">${esc(tr("allRight"))}</p>`:wrong.map(([a,i])=>errCard(t,k,a,i,unc,true)).join("");
@@ -419,12 +429,108 @@ function showRes(s){
 $("errs").onclick=async e=>{const b=e.target.closest("[data-unc]");if(!b||!curRes)return;const q=+b.dataset.unc+1,u=new Set(curRes.unc||[]);u.has(q)?u.delete(q):u.add(q);
   curRes.unc=[...u].sort((a,b)=>a-b);b.setAttribute("aria-pressed",u.has(q));b.textContent=tr(u.has(q)?"uncOn":"uncB");
   try{await updateDoc(doc(db,"subs",curRes.id),{unc:curRes.unc})}catch(er){}};
+function openQ(t,k,a,i){$("qBody").innerHTML=errCard(t,k,a,i,new Set(),false).replace('<div class="er">',`<div class="er${eqAns(a,k.k[i])?" ok":""}">`);$("qSheet").hidden=false;document.body.classList.add("dopen");$("qClose").focus()}
+const closeQ=()=>{$("qSheet").hidden=true;if($("drawer").hidden)document.body.classList.remove("dopen")};
+$("qClose").onclick=closeQ;$("qBack").onclick=closeQ;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("qSheet").hidden)closeQ()});
+$("marks").onclick=e=>{const b=e.target.closest("[data-mq]");if(!b||!curRes)return;const t=T_by(curRes.tid),k=keys[curRes.tid];if(!t||!k)return;const i=+b.dataset.mq;openQ(t,k,arr(curRes.ans)[i],i)};
 $("resHome").onclick=()=>{curRes=null;if(isTeacher){show("vTeach");renderTeach()}else{show("vHome");renderHome()}};
 $("resHome2").onclick=()=>$("resHome").click();
 
 
+/* ---------- farm (student) ---------- */
+const FARM_DAY=7200,FARM_Q=180,FGRACE=3;
+let farmSt={},fAns={},fRun=null,fTick=null,fFlash="";
+const fDocId=q=>me.uid+"__"+q;
+const shh=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0};
+function myFm(){let n=0;for(const k in fAns)if(fAns[k].ok===true)n++;return n}
+const fBlocked=()=>farmSt.blk===almDate();
+const fUsed=()=>farmSt.d===almDate()?(farmSt.sec||0):0;
+const fUsedNow=()=>fRun?fRun.base+fRun.acc:fUsed();
+function fTodayStat(){const d=almDate();let a=0,c=0;for(const k in fAns){const x=fAns[k];if(x.d===d){a++;if(x.ok===true)c++}}return {a,c}}
+async function loadMyFarm(){farmSt={};fAns={};
+  try{const d=await getDoc(doc(db,"farm",me.uid));if(d.exists())farmSt=d.data()}catch(e){}
+  try{const s=await getDocs(query(collection(db,"fans"),where("uid","==",me.uid)));s.docs.forEach(d=>{const x=d.data();if(x.q)fAns[x.q]=x})}catch(e){}
+  const c=farmSt.cur;
+  if(c&&!fAns[c]){try{await fCommit(c,"")}catch(e){}
+    if(farmSt.d===almDate()&&!fBlocked()){try{await fSetSt({blk:almDate()})}catch(e){}fFlash="fBlkNow"}}}
+function farmPool(){const g=myGrade(),out=[];
+  for(const t of TESTS){const c=cfg[t.id];if(!c||!c.fk||!Array.isArray(c.fg)||!c.fg.includes(g))continue;
+    if(mySubs.some(x=>x.tid===t.id))continue;
+    t.q.forEach((q,i)=>{const id=t.id+"__"+i;if(!fAns[id])out.push(id)})}
+  return out.sort((a,b)=>shh(me.uid+a)-shh(me.uid+b))}
+async function fSetSt(o){await setDoc(doc(db,"farm",me.uid),{uid:me.uid,...o},{merge:true});Object.assign(farmSt,o)}
+async function fCommit(id,a){await setDoc(doc(db,"fans",fDocId(id)),{uid:me.uid,q:id,tid:id.split("__")[0],a,d:almDate(),t:serverTimestamp()});fAns[id]={uid:me.uid,q:id,a,d:almDate()}}
+function renderFarmCard(){const box=$("sFarm");const st=fTodayStat(),used=Math.round(fUsed()/60);
+  let msg="",btn="";
+  if(fBlocked())msg=tr(fFlash==="fBlkNow"?"fBlkNow":"fBlk");else if(fUsed()>=FARM_DAY)msg=tr("fTime");else if(!farmPool().length)msg=tr("fNone");else btn=st.a?"fCont":"fGo";
+  box.innerHTML=`<section class="sheet fcard"><h2>⚡ ${esc(tr("fH"))}</h2><p class="stat">${esc(tr("fP"))}</p>
+    <div class="fstats"><div><b>${myFm()}</b><span>${esc(tr("fmTotal"))}</span></div><div><b>${st.c}<small>/${st.a}</small></b><span>${esc(tr("fmToday"))}</span></div><div><b>${used}<small>/120</small></b><span>мин</span></div></div>
+    ${msg?`<p class="fmsg${fBlocked()?" bad":""}">${esc(msg)}</p>`:""}${btn?`<button class="btn" id="fGo">${esc(tr(btn))}</button>`:""}</section>`;
+  const b=$("fGo");if(b)b.onclick=openFarm}
+function openFarm(){if(fBlocked()||fUsed()>=FARM_DAY)return;fFlash="";
+  fRun={base:fUsed(),acc:0,last:Date.now(),q:null,maxA:0,flushAt:Date.now()};
+  show("vFarm");const w=$("fwm");{const d=new Date(),txt=(profile&&profile.name||"")+" · "+String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0");w.innerHTML=Array(40).fill(`<span>${esc(txt)}</span>`).join("")}
+  clearInterval(fTick);fTick=setInterval(fTickF,250);fNextQ()}
+function fTickF(){if(!fRun)return;const now=Date.now();
+  if(document.visibilityState==="visible"&&!$("vFarm").hidden)fRun.acc+=(now-fRun.last)/1000;fRun.last=now;
+  $("fDay").textContent=tr("fLeftDay")(mmss(Math.max(0,FARM_DAY-fUsedNow())));
+  const q=fRun.q;
+  if(q&&!q.done&&!q.busy){const s=FARM_Q-(now-q.at)/1000;$("fClock").textContent=mmss(Math.max(0,s));$("fClock").classList.toggle("low",s<=30);if(s<=0)fSubmit(true)}
+  // split screen / small window = another app next to the test
+  const a=window.innerWidth*window.innerHeight;if(a>fRun.maxA)fRun.maxA=a;else if(q&&!q.done&&a<fRun.maxA*.65)fBlockNow();
+  if(now-fRun.flushAt>30000)fFlush()}
+async function fFlush(){if(!fRun)return;fRun.flushAt=Date.now();const sec=Math.round(fUsedNow());try{await fSetSt({d:almDate(),sec})}catch(e){}}
+async function fNextQ(){if(!fRun)return;const r=fRun;
+  if(fBlocked())return fExit();if(fUsedNow()>=FARM_DAY)return fExit();
+  const pool=farmPool();if(!pool.length)return fExit();
+  const id=pool[0],[tid,si]=id.split("__"),t=T_by(tid),i=+si;if(!t)return fExit();
+  $("fMsg").textContent=tr("loading");$("fMsg").className="dmsg";$("fSol").hidden=true;$("fNext").hidden=true;$("fSend").hidden=true;$("fOpts").innerHTML="";$("fQt").innerHTML="";$("fNumRow").hidden=true;$("fAb").hidden=true;$("fImg").hidden=true;$("fTask").hidden=true;
+  try{const sec=Math.round(fUsedNow());r.base=sec;r.acc=0;await fSetSt({cur:id,st:serverTimestamp(),d:almDate(),sec})}catch(er){$("fMsg").textContent=errText(er);return}
+  r.q={id,t,i,at:Date.now(),sel:null,done:false};$("fMsg").textContent="";fRenderQ()}
+function fRenderQ(){const r=fRun.q,{t,i}=r,q=t.q[i],num=isNum(t);
+  $("fTopic").textContent=tName(t)+(num&&q.n?" · №"+q.n:"");
+  $("fTask").hidden=!t.task;$("fTask").textContent=pick(t.task);
+  const txt=num?pick(q.t):isQ(t)?pick(q.c):pick(q);$("fQt").innerHTML=fmt(txt);$("fQt").hidden=!txt;
+  if(imgOk(q.img)){$("fImg").src=q.img;$("fImg").hidden=false}else{$("fImg").hidden=true;$("fImg").removeAttribute("src")}
+  $("fAb").hidden=!isQ(t);if(isQ(t))$("fAb").innerHTML=`<div class="box"><small>${esc(tr("qa"))}</small>${fmt(pick(q.a))}</div><div class="box"><small>${esc(tr("qb"))}</small>${fmt(pick(q.b))}</div>`;
+  $("fNumRow").hidden=!num;$("fOpts").hidden=num;if(num){$("fNumIn").value="";$("fNumIn").disabled=false}
+  fRenderOpts();$("fSend").hidden=false;$("fNext").hidden=true;$("fSol").hidden=true;window.scrollTo(0,0)}
+function fRenderOpts(right,bad){const r=fRun.q,{t,i}=r;if(isNum(t))return;const opts=isQ(t)?tr("cmp"):t.q[i].o.map(pick);
+  $("fOpts").innerHTML=opts.map((o,j)=>{const l=L[j];return `<button class="opt${l===right?" right":""}${l===bad?" bad":""}" data-o="${l}" aria-pressed="${r.sel===l}"${r.done?" disabled":""}><span class="bub">${l}</span><span>${fmt(o)}</span></button>`}).join("")}
+$("fOpts").onclick=e=>{const b=e.target.closest("[data-o]");const r=fRun&&fRun.q;if(!b||!r||r.done)return;r.sel=b.dataset.o;fRenderOpts()};
+$("fNumIn").addEventListener("input",e=>{const v=cleanNum(e.target.value);if(v!==e.target.value)e.target.value=v});
+$("fNumIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fSubmit(false)}});
+$("fKpad").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");const r=fRun&&fRun.q;if(!b||!r||r.done)return;const k=b.dataset.k;let v=$("fNumIn").value;
+  if(k==="⌫")v=v.slice(0,-1);else if(k==="−"){if(v==="")v="−";else return}else v=v+k;$("fNumIn").value=cleanNum(v)});
+async function fSubmit(timeUp){const r=fRun&&fRun.q;if(!r||r.done||r.busy)return;const num=isNum(r.t);
+  const a=timeUp?"":(num?normNum($("fNumIn").value).slice(0,12):(r.sel||""));
+  if(!timeUp&&(blank(a)||a==="-")){$("fMsg").textContent=tr("fPick");return}
+  r.busy=true;$("fSend").hidden=true;$("fMsg").textContent=tr("loading");
+  try{await fCommit(r.id,a)}catch(er){r.busy=false;$("fSend").hidden=false;$("fMsg").textContent=errText(er);return}
+  r.done=true;r.busy=false;if(num)$("fNumIn").disabled=true;$("fClock").textContent="";$("fClock").classList.remove("low");
+  let kd=null;try{const d=await getDoc(doc(db,"fkey",r.id));if(d.exists())kd=d.data()}catch(e){}
+  if(!kd){$("fMsg").textContent="";fShowNext();return}
+  const ok=!blank(a)&&eqAns(a,kd.k);fAns[r.id].ok=ok;updateDoc(doc(db,"fans",fDocId(r.id)),{ok}).catch(()=>{});
+  const lab=num?showNum(kd.k):kd.k+" — "+optText(r.t,r.i,kd.k);
+  if(!num)fRenderOpts(kd.k,!ok&&a?a:null);
+  $("fMsg").className="dmsg "+(ok?"ok":"bad");$("fMsg").innerHTML=ok?esc(tr("fRight")):(timeUp?esc(tr("fTimeUp"))+" ":"")+esc(tr("fWrong")("")).replace(/\s*$/,"")+" "+fmt(lab);
+  if(!ok&&kd.sol){$("fSol").innerHTML=`<b>${esc(tr("solH"))}</b>${fmt(pick(kd.sol))}`;$("fSol").hidden=false}
+  fShowNext()}
+function fShowNext(){$("fNext").hidden=false;fFlush()}
+$("fSend").onclick=()=>fSubmit(false);
+$("fNext").onclick=()=>fNextQ();
+$("fPauseB").onclick=()=>{const r=fRun&&fRun.q;if(r&&!r.done){dialog(tr("fPauseQ"),tr("fPauseP"),tr("fPause"),async()=>{try{await fCommit(r.id,"")}catch(e){}r.done=true;fExit()});return}fExit()};
+async function fExit(){if(!fRun)return;clearInterval(fTick);await fFlush();fRun=null;show("vHome");tab="farm";renderHome()}
+async function fBlockNow(){const r=fRun&&fRun.q;if(!r||r.done||r.blocking)return;r.blocking=true;r.done=true;
+  try{await fCommit(r.id,"")}catch(e){}
+  try{await fSetSt({blk:almDate(),sec:Math.round(fUsedNow())})}catch(e){farmSt.blk=almDate()}
+  fFlash="fBlkNow";clearInterval(fTick);fRun=null;show("vHome");tab="farm";renderHome()}
+document.addEventListener("visibilitychange",()=>{const r=fRun&&fRun.q;if(!r||r.done||$("vFarm").hidden)return;
+  if(document.visibilityState==="hidden"){r.hidAt=Date.now();return}
+  if(r.hidAt){const gap=(Date.now()-r.hidAt)/1000;r.hidAt=null;if(gap>FGRACE)fBlockNow();else{$("fMsg").className="dmsg bad";$("fMsg").textContent=tr("fWarn")}}});
+
 /* ---------- menu, icons, emoji ---------- */
-const ICONS=["👴🏿","🥷🏼","🧚🏻","🧝🏻‍♀️","🦁","🐼","🦊","🐨","🐝","🐳","🦦","🦥","🐉","🐦‍🔥"];
+const ICONS=["👴🏿","🥷🏼","🧚🏻","🧝🏻‍♀️","🦁","🐼","🦊","🐨","🐝","🐳","🦦","🦥","🐉","🐦‍🔥","🦄"];
 const PREM=[["🏵️",100],["🔥",200],["🌬️",300],["AURA",400],["SIGMA",500],["MVP",600],["67",800],["VIP",900],["LEGEND",1000]];
 const TXB={XOXO:["#ec4899","#a855f7","#fbcfe8","#500724"],TESTER:["#0ea5e9","#22d3ee","#e0f2fe","#082f49"],AURA:["#7c3aed","#22d3ee","#f0abfc","#3b0764"],SIGMA:["#1f2937","#64748b","#e5e7eb","#000"],MVP:["#f59e0b","#fde047","#b45309","#78350f"],"67":["#ffd84d","#ff7a3d","#e0287a","#7a1240"],VIP:["#111","#3a2f0b","#facc15","#000"],LEGEND:["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7"]};
 const SPEC=["XOXO","TESTER"];
@@ -437,9 +543,9 @@ const mtOk=m=>!!m&&/^\d{4}-\d{2}$/.test(m.d||"")&&mtParts(m).length>0;
 const mtTot=m=>{const p=mtParts(m);return {s:p.reduce((a,x)=>a+x.s,0),m:p.reduce((a,x)=>a+x.m,0)}};
 const mtLbl=k=>tr(k==="math"?"mtMath":"mtQuant");
 const monthName=d=>{const i=+String(d).slice(5,7)-1;return (tr("months")[i]||"")+" "+String(d).slice(0,4)};
-function rankOf(uid){const l=leaders[uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),(leaders[u]||{}).bonus,myDz()):ptsOf(leaders[u].correct,leaders[u].bonus,leaders[u].dz);
+function rankOf(uid){const l=leaders[uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),(leaders[u]||{}).bonus,myDz(),myFm()):lp(leaders[u]);
   const us=Object.keys(leaders).filter(u=>leaders[u].name&&leaders[u].group===l.group);const mine=pts(uid);return {pos:1+us.filter(u=>u!==uid&&pts(u)>mine).length,of:us.length}}
-function myRank(){const ml=leaders[me.uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),ml.bonus,myDz()):ptsOf(leaders[u].correct,leaders[u].bonus,leaders[u].dz);
+function myRank(){const ml=leaders[me.uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),ml.bonus,myDz(),myFm()):lp(leaders[u]);
   const us=Object.keys(leaders).filter(u=>leaders[u].name&&leaders[u].group===profile.group);if(!us.includes(me.uid))us.push(me.uid);
   const mine=pts(me.uid);return {pos:1+us.filter(u=>u!==me.uid&&pts(u)>mine).length,of:us.length}}
 const badge=i=>TXB[i]?`<span class="btx t${i}">${i}</span>`:EMB[i]?`<span class="bem ${EMB[i]}">${i}</span>`:i;
@@ -460,17 +566,17 @@ document.querySelector(".mlist").addEventListener("click",e=>{const b=e.target.c
   p.hidden=!open;b.setAttribute("aria-expanded",open)});
 function renderDrawer(){
   $("dStu").hidden=!profile;if(!profile)return;
-  const ml=leaders[me.uid]||{},mc=myCorrect(),left=20-mc%20;
+  const ml=leaders[me.uid]||{},mc=myCorrect(),mf=mc+myFm(),left=20-mf%20;
   $("prAv").innerHTML=avHtml(ml,profile.name,me.uid,"xl");renderBank();
   $("pAv").outerHTML=avHtml(ml,profile.name,me.uid,"xl").replace('<span class="av xl"','<button class="av xl" id="pAv" aria-label="'+esc(tr("avatarB"))+'"').replace(/<\/span>$/,"</button>");
   $("pName").innerHTML=`<span class="pn">${esc(nickOf(ml)||profile.name)}</span>`+icoHtml(ml);const st=statusOf(ml);$("pStatus").textContent=st;$("pStatus").hidden=!st;
   $("pGrp").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
-  $("pZp").textContent=ptsOf(mc,ml.bonus,myDz());$("pBar").style.width=((mc%20)/20*100)+"%";
-  $("pLeft").textContent=tr("nowN")(mc)+" "+tr("zpLeft")(left);
+  $("pZp").textContent=ptsOf(mc,ml.bonus,myDz(),myFm());$("pBar").style.width=((mf%20)/20*100)+"%";
+  $("pLeft").textContent=tr("nowN")(mf)+" "+tr("zpLeft")(left);
   const rk=myRank(),mt=profile.mt;
   $("pStats").innerHTML=`<div><b>${mc}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div>`+(mtOk(mt)?(()=>{const t=mtTot(mt),pv=mtOk(profile.mtPrev)?mtTot(profile.mtPrev):null,d=pv?Math.round(t.s/t.m*100)-Math.round(pv.s/pv.m*100):0;
     return `<div class="wide mtw"><div class="mth"><span>${esc(tr("mtShort"))} · ${esc(monthName(mt.d))}</span>${pv?`<i class="${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${Math.abs(d)}%</i>`:""}</div><div class="mtp">${mtParts(mt).map(p=>`<div><b>${p.s}<small>/${p.m}</small></b><span>${esc(mtLbl(p.k))}</span></div>`).join("")}</div></div>`})():"");
-  $("mIcCur").innerHTML=iconOk(ml.icon)?badge(ml.icon):"";const myPts=ptsOf(mc,ml.bonus,myDz());
+  $("mIcCur").innerHTML=iconOk(ml.icon)?badge(ml.icon):"";const myPts=ptsOf(mc,ml.bonus,myDz(),myFm());
   $("icList").innerHTML=`<button data-ic="" aria-pressed="${!iconOk(ml.icon)}" class="none">${esc(tr("iconNone"))}</button>`+ICONS.map(i=>`<button data-ic="${i}" aria-pressed="${ml.icon===i}">${i}</button>`).join("");
   $("premList").innerHTML=PREM.map(([i,n])=>myPts>=n?`<button data-ic="${i}" class="prem${TXB[i]?" lim":""}" aria-pressed="${ml.icon===i}">${badge(i)}<small>${n}${n===1000?"+":""}</small></button>`:`<button class="prem locked${TXB[i]?" lim":""}" disabled aria-label="${esc(tr("premLock")(n))}"><span>${badge(i)}</span><small class="lk">🔒 ${n}${n===1000?"+":""} ZP</small></button>`).join("");
   const gr=Array.isArray(ml.grants)?ml.grants.filter(g=>SPEC.includes(g)):[];$("specWrap").hidden=!gr.length;
@@ -513,7 +619,7 @@ $("mNkP").onsubmit=async e=>{e.preventDefault();const n=$("nickIn").value.trim()
 /* other student's profile */
 function openProfile(uid){if(uid==="__creator"){$("pfCard").innerHTML=CREATOR_CARD();$("pfSheet").hidden=false;document.body.classList.add("dopen");$("pfClose").focus();return}
   if(uid===me.uid){openDrawer(null);return}const l=leaders[uid];if(!l)return;
-  const nk=nickOf(l),st=statusOf(l),rk=rankOf(uid),pts=ptsOf(l.correct,l.bonus,l.dz),grp=groups[l.group]||"";
+  const nk=nickOf(l),st=statusOf(l),rk=rankOf(uid),pts=lp(l),grp=groups[l.group]||"";
   $("pfCard").innerHTML=`<div class="pcTop">${avHtml(l,l.name,uid,"xl")}<div class="pcId"><div class="pname">${esc(nk||l.name)}${icoHtml(l)}</div>${nk?`<div class="pgrp">${esc(l.name)}</div>`:""}<div class="pgrp">${esc(grp?tr("grp")(grp):"")}</div></div></div>${st?`<p class="pstatus">${esc(st)}</p>`:""}
     <div class="pzp"><b>${pts}</b><span>ZetPoint</span></div><div class="pstats"><div><b>${l.correct||0}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div></div>`;
   $("pfSheet").hidden=false;document.body.classList.add("dopen");$("pfClose").focus()}
@@ -529,7 +635,7 @@ const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(
 async function cardBlob(){
   const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   try{await Promise.all(["800 120px Montserrat","700 60px Montserrat","600 40px Inter","italic 500 34px Inter"].map(f=>document.fonts.load(f)))}catch(e){}
-  const F="Montserrat,Inter,sans-serif",ml=leaders[me.uid]||{},mc=myCorrect(),rk=myRank(),mt=profile.mt,zp=ptsOf(mc,ml.bonus,myDz());
+  const F="Montserrat,Inter,sans-serif",ml=leaders[me.uid]||{},mc=myCorrect(),rk=myRank(),mt=profile.mt,zp=ptsOf(mc,ml.bonus,myDz(),myFm());
   // background
   let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0c2407");g.addColorStop(.55,"#1d4a0b");g.addColorStop(1,"#3d6d0c");x.fillStyle=g;x.fillRect(0,0,W,H);
   const glow=(X,Y,r,col)=>{const gg=x.createRadialGradient(X,Y,0,X,Y,r);gg.addColorStop(0,col);gg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gg;x.fillRect(0,0,W,H)};
@@ -610,30 +716,36 @@ function startTeacher(){
   on(collection(db,"leader"),s=>{T_lead={};s.docs.forEach(d=>T_lead[d.id]=d.data());T_ready.lead=true;renderTeach();queueSync()});
   on(collection(db,"subs"),()=>{T_ready.subs=true;queueSync()});
   on(collection(db,"students"),()=>{T_ready.stu=true;queueSync()});
+  unsub.push(onSnapshot(collection(db,"fans"),s=>{T_fans=s.docs.map(d=>d.data());T_ready.fans=true;queueSync();if(ttab==="farm")renderTeach()},()=>{T_ready.fans=true;queueSync()}));
+  unsub.push(onSnapshot(collection(db,"farm"),s=>{T_farm={};s.docs.forEach(d=>T_farm[d.id]=d.data());if(ttab==="farm")renderTeach()},()=>{}));
   unsub.push(onSnapshot(collection(db,"daily"),s=>{T_daily=s.docs.map(d=>({id:d.id,date:d.id.split("__")[0],...d.data()}));T_ready.daily=true;queueSync()},()=>{T_ready.daily=true;queueSync()}));
   loadTeacherKeys();
 }
-const T_ready={};let syncT=null,T_daily=[];
+const T_ready={};let syncT=null,T_daily=[],T_fans=[],T_farm={};
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncLeaders,1500)}
 async function syncLeaders(){
-  if(!(T_ready.lead&&T_ready.subs&&T_ready.stu&&T_ready.keys&&T_ready.daily))return;
+  if(!(T_ready.lead&&T_ready.subs&&T_ready.stu&&T_ready.keys&&T_ready.daily&&T_ready.fans))return;
   for(const [uid,s] of Object.entries(T_stu)){
     const best={};for(const x of T_subs){if(x.uid!==uid||!x.done)continue;const k=T_keys[x.tid];if(!k)continue;best[x.tid]=Math.max(best[x.tid]||0,grade(k.k,x.ans))}
     const correct=Object.values(best).reduce((a,b)=>a+b,0),l=T_lead[uid]||{};
-    const dz=dzOf(T_daily.filter(x=>x.uid===uid));
-    if(l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz},{merge:true})}catch(er){}}
+    const dz=dzOf(T_daily.filter(x=>x.uid===uid)),fm=fmOf(uid);
+    if(l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz||(l.fm||0)!==fm){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz,fm},{merge:true})}catch(er){}}
   }
 }
+function fmOf(uid){let n=0;for(const x of T_fans){if(x.uid!==uid||!x.q)continue;const k=T_keys[x.tid],i=+x.q.split("__")[1];if(k&&k.k&&eqAns(x.a,arr(k.k)[i]))n++}return n}
 async function loadTeacherKeys(){try{const s=await getDocs(collection(db,"keys"));T_keys={};s.docs.forEach(d=>T_keys[d.id]=d.data());T_ready.keys=true;queueSync();renderTeach()}catch(er){$("tErr").textContent=errText(er)}}
 document.querySelector("#tTabs").onclick=e=>{const b=e.target.closest("[data-tt]");if(!b)return;ttab=b.dataset.tt;renderTeach()};
 const grpOpts=(sel,withAll)=>(withAll?`<option value="">${esc(tr("all"))}</option>`:"")+Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<option value="${esc(id)}"${id===sel?" selected":""}>${esc(n)}</option>`).join("");
+const gradesOf=()=>[...new Set(Object.values(T_grp).map(gradeOfName))].sort();
+const gradeOpts=()=>gradesOf().map(g=>`<option value="__g${g}">${esc(tr("gradeAll")(g))}</option>`).join("");
+const inG=(gid,fg)=>!fg||gid===fg||(fg.startsWith("__g")&&gradeOfName(T_grp[gid])===+fg.slice(3));
 const tstOpts=(sel,extra)=>(extra||"")+TESTS.map(t=>`<option value="${esc(t.id)}"${t.id===sel?" selected":""}>${esc(tName(t))}</option>`).join("");
 function keepSel(id,html){const v=$(id).value;$(id).innerHTML=html;if([...$(id).options].some(o=>o.value===v))$(id).value=v}
 function renderTeach(){
   if($("vTeach").hidden)return;
   document.querySelectorAll("#tTabs [data-tt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tt===ttab));
-  for(const k of ["res","hw","rank","stu","grp","tst"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;
-  if(ttab==="res")renderResults();if(ttab==="hw")renderHwTeach();if(ttab==="rank")renderRank();if(ttab==="stu")renderStudents();if(ttab==="grp")renderGroups();if(ttab==="tst")renderTests();
+  for(const k of ["res","hw","rank","stu","grp","tst","farm"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;
+  if(ttab==="res")renderResults();if(ttab==="hw")renderHwTeach();if(ttab==="rank")renderRank();if(ttab==="stu")renderStudents();if(ttab==="grp")renderGroups();if(ttab==="tst")renderTests();if(ttab==="farm")renderFarmTeach();
 }
 const nameOf=s=>(T_stu[s.uid]&&T_stu[s.uid].name)||s.nm||"?";
 const groupOf=s=>(T_stu[s.uid]&&T_stu[s.uid].group)||s.group||"";
@@ -665,15 +777,15 @@ $("resBody").onclick=async e=>{const b=e.target.closest("button");if(!b)return;$
     if(b.dataset.rt){const s=T_subs.find(x=>x.id===b.dataset.rt);if(!s)return;b.disabled=true;await setDoc(doc(db,"retakes",s.tid+"__"+s.uid),{uid:s.uid,tid:s.tid,upTo:s.n+1})}
     if(b.dataset.del){const s=T_subs.find(x=>x.id===b.dataset.del);if(!s)return;dialog(tr("delB")+"?",`${nameOf(s)} · ${tName(T_by(s.tid))}`,tr("delB"),async()=>{try{await deleteDoc(doc(db,"subs",s.id))}catch(er){$("tErr").textContent=errText(er)}})}
   }catch(er){$("tErr").textContent=errText(er)}};
-function zpData(fg){return Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).map(([u,s])=>({nm:s.name,g:T_grp[s.group]||"",p:ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus,(T_lead[u]||{}).dz)})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm))}
+function zpData(fg){return Object.entries(T_stu).filter(([u,s])=>inG(s.group,fg)).map(([u,s])=>({nm:s.name,g:T_grp[s.group]||"",p:lp(T_lead[u])})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm))}
 function rankData(){
   const ft=$("rTest").value,fg=$("rGroup").value,res={};
-  for(const s of T_subs){if(!s.done||s.n!==1)continue;if(fg&&groupOf(s)!==fg)continue;if(ft&&s.tid!==ft)continue;const k=T_keys[s.tid];if(!k)continue;
+  for(const s of T_subs){if(!s.done||s.n!==1)continue;if(!inG(groupOf(s),fg))continue;if(ft&&s.tid!==ft)continue;const k=T_keys[s.tid];if(!k)continue;
     const r=res[s.uid]||(res[s.uid]={nm:nameOf(s),g:T_grp[groupOf(s)]||"",sum:0,cnt:0,sc:0,n:0});const sc=grade(k.k,s.ans);r.sum+=sc/k.k.length;r.cnt++;r.sc=sc;r.n=k.k.length}
   return Object.values(res).map(r=>({...r,p:r.cnt?r.sum/r.cnt:0})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm));
 }
 function renderRank(){$("tBank").innerHTML=`<b>${fmtN(bankLeft(T_lead))}</b> <span>${esc(tr("bankLeftL"))}</span><p class="stat">${esc(tr("bankT"))}</p>`;
-  keepSel("rTest",tstOpts("",`<option value="__zp">${esc(tr("zpRank"))}</option><option value="">${esc(tr("allTests"))}</option>`));keepSel("rGroup",grpOpts("",true));
+  keepSel("rTest",tstOpts("",`<option value="__zp">${esc(tr("zpRank"))}</option><option value="">${esc(tr("allTests"))}</option>`));keepSel("rGroup",grpOpts("",true)+gradeOpts());
   if($("rTest").value==="__zp"){const fg=$("rGroup").value,d=zpData(fg);$("rankList").innerHTML=d.length?d.map(r=>`<li><span><b>${esc(r.nm)}</b> <span class="stat">${esc(r.g)}</span></span><span class="n"><b>${r.p} ZP</b></span></li>`).join(""):`<li class="stat">${esc(tr("noData"))}</li>`;return}
   const ft=$("rTest").value,d=rankData();
   $("rankList").innerHTML=d.length?d.map(r=>`<li><span><b>${esc(r.nm)}</b> <span class="stat">${esc(r.g)}</span></span><span class="n"><b>${ft?`${r.sc}/${r.n} · `:""}${Math.round(r.p*100)}%</b>${ft?"":` <span class="stat">(${r.cnt})</span>`}</span></li>`).join(""):`<li class="stat">${esc(tr("noData"))}</li>`;
@@ -717,7 +829,7 @@ function renderStudents(){
   {const all=Object.values(T_stu),by={};all.forEach(x=>by[x.group]=(by[x.group]||0)+1);const fgv=$("sFilter").value;
    $("stuCount").innerHTML=`<b>${esc(tr("stuTotal")(fgv?(by[fgv]||0):all.length))}</b>`+(fgv?"":`<div class="gcount">${Object.entries(by).sort((a,b)=>String(T_grp[a[0]]||"").localeCompare(String(T_grp[b[0]]||""))).map(([g,n])=>`<span>${esc(T_grp[g]||"?")}: <b>${n}</b></span>`).join("")}</div>`)}
   const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
-  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label>${(T_lead[u]||{}).nick||(T_lead[u]||{}).status?`<div class="nick">${T_lead[u].nick?"@"+esc(T_lead[u].nick):""}${T_lead[u].status?` «${esc(T_lead[u].status)}»`:""} <button class="link" data-nkclr="${esc(u)}">${esc(tr("nickClr"))}</button></div>`:""}</td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus,(T_lead[u]||{}).dz)}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button><button class="ghost${((T_lead[u]||{}).grants||[]).length?" on":""}" data-tester="${esc(u)}" title="${esc(tr("testerB"))}">🧪</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="link" data-ed="${esc(u)}">${esc(tr("editB"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
+  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label>${(T_lead[u]||{}).nick||(T_lead[u]||{}).status?`<div class="nick">${T_lead[u].nick?"@"+esc(T_lead[u].nick):""}${T_lead[u].status?` «${esc(T_lead[u].status)}»`:""} <button class="link" data-nkclr="${esc(u)}">${esc(tr("nickClr"))}</button></div>`:""}</td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${lp(T_lead[u])}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button><button class="ghost${((T_lead[u]||{}).grants||[]).length?" on":""}" data-tester="${esc(u)}" title="${esc(tr("testerB"))}">🧪</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="link" data-ed="${esc(u)}">${esc(tr("editB"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
 }
 $("sFilter").onchange=renderStudents;
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-nkclr]");if(!b||!isTeacher)return;try{await setDoc(doc(db,"leader",b.dataset.nkclr),{nick:"",status:""},{merge:true})}catch(er){$("tErr").textContent=errText(er)}});
@@ -818,6 +930,13 @@ $("grpForm").onsubmit=async e=>{e.preventDefault();const n=$("gName").value.trim
 $("waForm").onsubmit=async e=>{e.preventDefault();const w=$("waNum").value.replace(/\D/g,"");try{await setDoc(doc(db,"config","site"),{wa:w},{merge:true});$("waMsg").textContent=tr("waSaved");if(w){$("waBtn").href="https://wa.me/"+w;$("waBtn").hidden=false}else $("waBtn").hidden=true}catch(er){$("waMsg").textContent=errText(er)}};
 $("grpList").onclick=e=>{const b=e.target.closest("[data-gd]");if(!b)return;dialog(tr("delGrpSure"),T_grp[b.dataset.gd],tr("delB"),async()=>{try{await deleteDoc(doc(db,"groups",b.dataset.gd))}catch(er){$("tErr").textContent=errText(er)}})};
 
+function renderFarmTeach(){keepSel("fmGroup",grpOpts("",true)+gradeOpts());const fg=$("fmGroup").value,d=almDate();
+  const st={};for(const x of T_fans){const o=st[x.uid]||(st[x.uid]={a:0,c:0,tot:0});const k=T_keys[x.tid],ok=!!(k&&k.k&&eqAns(x.a,arr(k.k)[+String(x.q).split("__")[1]]));if(ok)o.tot++;if(x.d===d){o.a++;if(ok)o.c++}}
+  const rows=Object.entries(T_stu).filter(([u,s])=>inG(s.group,fg)).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
+  $("fmBody").innerHTML=rows.map(([u,s])=>{const o=st[u]||{a:0,c:0,tot:0},f=T_farm[u]||{},blk=f.blk===d,min=f.d===d?Math.round((f.sec||0)/60):0;
+    return `<tr><td><b>${esc(s.name)}</b><div class="stat">${esc(T_grp[s.group]||"")}</div></td><td>${esc(tr("fmRow")(o.a,o.c,min))}</td><td class="n"><b>${o.tot}</b></td><td>${blk?`<span class="pill red">${esc(tr("fmBlk"))}</span> <button class="link" data-fmok="${esc(u)}">${esc(tr("fmAllow"))}</button>`:`<span class="pill gr">${esc(tr("fmOkS"))}</span>`}</td></tr>`}).join("")||`<tr><td colspan="4" class="stat">${esc(tr("noData"))}</td></tr>`}
+$("fmGroup").onchange=renderFarmTeach;
+$("fmBody").onclick=async e=>{const b=e.target.closest("[data-fmok]");if(!b)return;b.disabled=true;try{await setDoc(doc(db,"farm",b.dataset.fmok),{blk:""},{merge:true})}catch(er){$("tErr").textContent=errText(er)}};
 function renderTests(){
   $("tstList").innerHTML=TESTS.map(t=>{const c=T_cfg[t.id],k=T_keys[t.id];
     if(!c||!k)return `<div class="sheet"><b>${esc(tName(t))}</b><p class="stat">${esc(tr("noKey"))}</p></div>`;
@@ -828,15 +947,22 @@ function renderTests(){
       <div class="chk"><label><input type="checkbox" data-act="${esc(t.id)}"${c.active?" checked":""}> ${esc(tr("active"))}</label></div>
       <p class="stat">${esc(tr("groupsFor"))}</p>
       <div class="chk">${Object.keys(T_grp).length?`<label class="all"><input type="checkbox" data-tga="${esc(t.id)}"${Object.keys(T_grp).every(g=>gs.includes(g))?" checked":""}> <b>${esc(tr("allGroups"))}</b></label>`:""}${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<label><input type="checkbox" data-tg="${esc(t.id)}" value="${esc(id)}"${gs.includes(id)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>
+      <div class="chk fgrow"><span class="stat">${esc(tr("fgL"))}</span>${[4,5,6].map(g=>`<label><input type="checkbox" data-fg="${esc(t.id)}" value="${g}"${(c.fg||[]).includes(g)?" checked":""}> ${esc(tr("gradeS")(g))}</label>`).join("")}</div>
       ${k.fixes&&k.fixes.length?`<details><summary class="stat">${esc(tr("fixT"))} (${k.fixes.length})</summary><ul class="fixes">${k.fixes.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></details>`:""}</div>`}).join("");
 }
 $("tstList").onchange=async e=>{const i=e.target;$("tErr").textContent="";
   try{
+    if(i.dataset.fg){const tid=i.dataset.fg,fg=[...document.querySelectorAll(`[data-fg="${CSS.escape(tid)}"]:checked`)].map(x=>+x.value);
+      const c=T_cfg[tid]||{};if(fg.length&&!c.fk){$("tErr").className="err okmsg";$("tErr").textContent=tr("fgWriting");await writeFkeys(tid);$("tErr").className="err";$("tErr").textContent=""}
+      await setDoc(doc(db,"config","tests"),{t:{[tid]:{fg,...(fg.length?{fk:true}:{})}}},{merge:true});return}
     if(i.dataset.tn){const v=i.value.trim().slice(0,80);await setDoc(doc(db,"config","tests"),{t:{[i.dataset.tn]:{name:v}}},{merge:true});i.blur();return}
     if(i.dataset.act)await setDoc(doc(db,"config","tests"),{t:{[i.dataset.act]:{active:i.checked}}},{merge:true});
     if(i.dataset.tga){const tid=i.dataset.tga;document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]`).forEach(x=>x.checked=i.checked);await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:i.checked?Object.keys(T_grp):[]}}},{merge:true});return}
     if(i.dataset.tg){const tid=i.dataset.tg,gs=[...document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]:checked`)].map(x=>x.value);const all=document.querySelector(`[data-tga="${CSS.escape(tid)}"]`);if(all)all.checked=gs.length===Object.keys(T_grp).length;await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:gs}}},{merge:true})}
   }catch(er){$("tErr").textContent=errText(er)}};
+async function writeFkeys(tid){const k=T_keys[tid];if(!k||!k.k)return;const ks=arr(k.k),sol=k.sol||[];
+  for(let a=0;a<ks.length;a+=400){const b=writeBatch(db);for(let i=a;i<Math.min(ks.length,a+400);i++)b.set(doc(db,"fkey",tid+"__"+i),{k:String(ks[i]),sol:sol[i]||null});await b.commit()}}
+async function writeDsol(m){const e=Object.entries(m);for(let a=0;a<e.length;a+=400){const b=writeBatch(db);e.slice(a,a+400).forEach(([id,s])=>b.set(doc(db,"dsol",id),{s}));await b.commit()}}
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function decryptKeys(pass){
   const enc=await (await fetch("data/keys.enc.json",{cache:"no-cache"})).json();
@@ -850,12 +976,14 @@ $("impGo").onclick=async()=>{
   let data;try{data=await decryptKeys($("impKey").value.trim())}catch(e){$("impMsg").textContent=tr("impBad");$("impGo").disabled=false;return}
   try{
     const t={};let n=0;
-    for(const [id,v] of Object.entries(data)){if(v.hwAns){await setDoc(doc(db,"keys",id),{hwAns:v.hwAns});n++;continue}
+    const refk=[];
+    for(const [id,v] of Object.entries(data)){if(v.dsol){await writeDsol(v.dsol);continue}
+      if(v.hwAns){await setDoc(doc(db,"keys",id),{hwAns:v.hwAns});n++;continue}
       const test=T_by(id);if(!test)continue;
-      await setDoc(doc(db,"keys",id),{k:v.k,sol:v.sol||[],fixes:v.fixes||[]});
+      await setDoc(doc(db,"keys",id),{k:v.k,sol:v.sol||[],fixes:v.fixes||[]});if((T_cfg[id]||{}).fk)refk.push(id);
       const c=T_cfg[id]||{};t[id]={min:test.min||0,active:c.active??false,groups:c.groups||[]};n++}
     await setDoc(doc(db,"config","tests"),{t},{merge:true});
-    $("impMsg").textContent=tr("impOk")(n);$("impKey").value="";await loadTeacherKeys();
+    $("impMsg").textContent=tr("impOk")(n);$("impKey").value="";await loadTeacherKeys();for(const id of refk)await writeFkeys(id);
   }catch(er){$("impMsg").textContent=errText(er)}
   $("impGo").disabled=false;
 };

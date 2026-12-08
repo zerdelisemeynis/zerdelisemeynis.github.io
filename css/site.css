@@ -400,3 +400,28 @@ body.dopen .totop{display:none}
 #dOpts .opt.right{border-color:var(--ok);background:#e6f6ec}#dOpts .opt.right .bub{background:var(--ok);border-color:var(--ok);color:#fff}
 #dOpts .opt[data-bad]{opacity:.45;text-decoration:line-through}
 #dOpts .opt:disabled{cursor:default}
+/* 2026-12-08: farm, clickable answer sheet, centred WhatsApp */
+.mwa{justify-content:center;text-align:center}
+.nosel,.nosel *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nosel input{-webkit-user-select:text;user-select:text}
+button.mk{background:none;font:inherit;min-height:0;padding:6px 4px;cursor:pointer;font-weight:400}
+button.mk:active{filter:brightness(.94)}
+.er.ok .yo{color:var(--ok)}
+.qbox{max-height:88vh;overflow:auto;background:#fff}
+.qbox .er{border:0;padding:0}
+.fcard{background:linear-gradient(135deg,#f1fbe2,#fff);border-color:#cfe8a6}
+.fstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fstats div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:2px;text-align:center}
+.fstats b{font:800 24px Montserrat,sans-serif;color:var(--co)}.fstats small{font-size:14px;color:var(--mute)}.fstats span{font-size:12px;color:var(--mute)}
+.fmsg{margin:0;font-weight:600}.fmsg.bad{color:var(--coral)}
+.fcard .btn{min-height:52px;font-weight:700}
+.fq .dhead{flex-wrap:wrap}.fday{flex:1;font-size:13px;color:var(--mute);text-align:center}
+.ftopic{margin:0;font-weight:700;font-size:13px;color:var(--co);text-transform:uppercase;letter-spacing:.03em}
+.fq .btn{min-height:52px;font-weight:700}
+.dmsg.ok{color:var(--ok)}.dmsg.bad{color:var(--coral)}
+#fOpts .opt.right{border-color:var(--ok);background:#e6f6ec}#fOpts .opt.right .bub{background:var(--ok);border-color:var(--ok);color:#fff}
+#fOpts .opt.bad{border-color:var(--coral);background:#fdecea}#fOpts .opt.bad .bub{background:var(--coral);border-color:var(--coral);color:#fff}
+#fOpts .opt:disabled{cursor:default;opacity:1}
+.fgrow{align-items:center}
+.dhead .clock:empty{display:none}
+#tTabs.auto button{flex:1 1 22%}

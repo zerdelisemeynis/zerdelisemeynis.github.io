@@ -8,6 +8,10 @@ service cloud.firestore {
     function cfg(t) { return get(/databases/$(db)/documents/config/tests).data.t[t]; }
     function nd() { return request.resource.data; }
     function mine(uid) { return signed() && request.auth.uid == uid; }
+    function today() {
+      let t = request.time + duration.value(5, 'h');
+      return string(t.year()) + '-' + (t.month() < 10 ? '0' : '') + string(t.month()) + '-' + (t.day() < 10 ? '0' : '') + string(t.day());
+    }
 
     match /config/{x} { allow read: if signed() || x == 'site'; allow write: if isTeacher(); }
     match /groups/{x} { allow read: if signed(); allow write: if isTeacher(); }
@@ -27,7 +31,7 @@ service cloud.firestore {
           && (!('nick' in nd()) || (nd().nick is string && (nd().nick == '' || nd().nick.matches('^[A-Za-z0-9_.А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһ]{3,20}$'))))
           && (!('status' in nd()) || (nd().status is string && nd().status.size() <= 60));
       }
-      function premOk(o) { return !('icon' in nd()) || ((!(nd().icon in prem()) || (o != null && math.floor(o.get('correct', 0) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= prem()[nd().icon]))
+      function premOk(o) { return !('icon' in nd()) || ((!(nd().icon in prem()) || (o != null && math.floor((o.get('correct', 0) + o.get('fm', 0)) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= prem()[nd().icon]))
         && (!(nd().icon in ['XOXO','TESTER']) || (o != null && nd().icon in o.get('grants', [])))); }
       allow read: if signed();
       allow write: if isTeacher();
@@ -35,14 +39,10 @@ service cloud.firestore {
       allow update: if mine(uid) && nd().diff(resource.data).affectedKeys().hasOnly(['avatar','color','icon','nick','status']) && okData() && premOk(resource.data);
     }
     match /daily/{sid} {
-      function today() {
-        let t = request.time + duration.value(5, 'h');
-        return string(t.year()) + '-' + (t.month() < 10 ? '0' : '') + string(t.month()) + '-' + (t.day() < 10 ? '0' : '') + string(t.day());
-      }
       function dch() { return nd().diff(resource.data).affectedKeys(); }
       allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
       allow create: if isStudent() && sid == today() + '__' + request.auth.uid
-        && nd().keys().hasOnly(['uid','t1']) && nd().uid == request.auth.uid && nd().t1 == request.time;
+        && nd().keys().hasOnly(['uid','t1','q']) && nd().uid == request.auth.uid && nd().t1 == request.time;
       allow update: if isTeacher() || (signed() && resource.data.uid == request.auth.uid && (
         (!('a1' in resource.data) && dch().hasOnly(['a1','ok']) && nd().a1 is string && nd().ok is bool
           && (nd().ok == false || request.time <= resource.data.t1 + duration.value(130, 's')))
@@ -51,6 +51,45 @@ service cloud.firestore {
         || ('t2' in resource.data && !('a2' in resource.data) && dch().hasOnly(['a2','ok']) && nd().a2 is string && nd().ok is bool
           && (nd().ok == false || request.time <= resource.data.t2 + duration.value(50, 's')))));
       allow delete: if isTeacher();
+    }
+    // решения задачи дня: только после ответа на сегодняшнюю задачу
+    match /dsol/{q} {
+      function dd() { return get(/databases/$(db)/documents/daily/$(today() + '__' + request.auth.uid)).data; }
+      allow read: if isTeacher() || (signed() && dd().get('q', '') == q && (dd().get('ok', false) == true || ('a2' in dd())));
+      allow write: if isTeacher();
+    }
+    // фарм: состояние ученика
+    match /farm/{uid} {
+      function fok() {
+        return nd().keys().hasOnly(['uid','cur','st','d','sec','blk']) && nd().uid == uid
+          && (!('sec' in nd()) || (nd().sec is int && nd().sec >= 0))
+          && (!('cur' in nd()) || (nd().cur is string && nd().cur.size() < 80));
+      }
+      allow read: if isTeacher() || mine(uid);
+      allow write: if isTeacher();
+      allow create: if mine(uid) && isStudent() && fok()
+        && (!('st' in nd()) || nd().st == request.time)
+        && (!('blk' in nd()) || nd().blk == today());
+      allow update: if mine(uid) && fok()
+        && (!('st' in nd()) || nd().st == request.time || nd().st == resource.data.get('st', null))
+        && (nd().get('blk', '') == resource.data.get('blk', '') || nd().get('blk', '') == today());
+    }
+    // фарм: ответы (один раз на вопрос, изменить нельзя)
+    match /fans/{id} {
+      function fd() { return get(/databases/$(db)/documents/farm/$(request.auth.uid)).data; }
+      allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
+      allow create: if isStudent() && id == request.auth.uid + '__' + nd().q
+        && nd().keys().hasOnly(['uid','q','tid','a','d','t']) && nd().uid == request.auth.uid
+        && nd().a is string && nd().a.size() <= 12 && nd().t == request.time && fd().get('cur', '') == nd().q
+        && (nd().a == '' || (fd().get('blk', '') != today() && request.time <= fd().st + duration.value(210, 's')));
+      allow update: if signed() && resource.data.uid == request.auth.uid && !('ok' in resource.data)
+        && nd().diff(resource.data).affectedKeys().hasOnly(['ok']) && nd().ok is bool;
+      allow delete: if isTeacher();
+    }
+    // фарм: ответ и решение открываются только после того, как ученик ответил
+    match /fkey/{q} {
+      allow read: if isTeacher() || (signed() && exists(/databases/$(db)/documents/fans/$(request.auth.uid + '__' + q)));
+      allow write: if isTeacher();
     }
     match /subs/{sid} {
       function tid() { return sid.split('__')[0]; }

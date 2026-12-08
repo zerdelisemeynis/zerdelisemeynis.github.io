@@ -7,7 +7,7 @@
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic-ext" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1796698426">
+<link rel="stylesheet" href="css/site.css?v=1796760000">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -49,11 +49,13 @@
     <button role="tab" data-tab="quant" aria-selected="false" data-t="tabQ">Сандық сипаттама</button>
     <button role="tab" data-tab="extra" aria-selected="false" data-t="tabX">Қосымша</button>
     <button role="tab" data-tab="topic" aria-selected="false" data-t="tabT">Тақырыптар</button>
+    <button role="tab" data-tab="farm" aria-selected="false" data-t="tabF">Фарм</button>
     <button role="tab" data-tab="rank" aria-selected="false" data-t="tabR">Рейтинг</button>
   </div>
   <p class="err" id="homeErr" role="alert"></p>
   <div class="tests" id="tests" aria-live="polite"></div>
   <div id="sHw" class="grid1" hidden></div>
+  <div id="sFarm" class="grid1" hidden></div>
   <section id="sRank" class="sheet" hidden>
     <div class="seg2" role="group"><button id="rkMine" aria-pressed="true" data-t="myGroup">Менің тобым</button><button id="rkAll" aria-pressed="false" data-t="allGroups">Барлық топ</button></div>
     <ol class="lb" id="lbList"></ol>
@@ -65,7 +67,7 @@
   <div class="bar"><div class="wrap"><b id="tTitle"></b><span class="clock" id="clock">00:00</span></div><div class="prog"><i id="prog"></i></div></div>
   <div class="wrap"><p id="warn" class="warn" hidden role="alert"></p></div>
   <main class="wrap test">
-    <section class="qcard" aria-live="polite">
+    <section class="qcard nosel" aria-live="polite">
       <div class="wm" id="wm" aria-hidden="true"></div>
       <p class="stat" id="tTask" hidden></p>
       <div class="qn" id="qn"></div>
@@ -89,19 +91,20 @@
 
 <main id="vRes" class="wrap page" hidden>
   <section class="score"><svg class="ring" id="ring" viewBox="0 0 120 120" aria-hidden="true"></svg><div><h1 id="rTitle"></h1><p id="rSub"></p><button class="resTop" id="resHome2" type="button">← <span data-t="home">Басты бетке</span></button></div></section>
-  <section class="sheet"><h2 data-t="marks">Жауаптар бланкі</h2><div class="marks" id="marks"></div></section>
+  <section class="sheet"><h2 data-t="marks">Жауаптар бланкі</h2><p class="hint" data-t="mkHint"></p><div class="marks" id="marks"></div></section>
   <section class="sheet"><h2 data-t="errH">Қатемен жұмыс</h2><p class="hint" id="uncHint" data-t="uncHint"></p><div id="errs" class="grid1"></div></section>
   <button class="ghost" id="resHome" data-t="home">Басты бетке</button>
 </main>
 
 <main id="vTeach" class="wrap page" hidden>
-  <div class="tabs six" role="tablist" id="tTabs">
+  <div class="tabs auto" role="tablist" id="tTabs">
     <button role="tab" data-tt="res" aria-selected="true" data-t="ttRes">Нәтижелер</button>
     <button role="tab" data-tt="hw" aria-selected="false" data-t="tabH">Үй жұмысы</button>
     <button role="tab" data-tt="rank" aria-selected="false" data-t="ttRank">Рейтинг</button>
     <button role="tab" data-tt="stu" aria-selected="false" data-t="ttStu">Оқушылар</button>
     <button role="tab" data-tt="grp" aria-selected="false" data-t="ttGrp">Топтар</button>
     <button role="tab" data-tt="tst" aria-selected="false" data-t="ttTst">Тесттер</button>
+    <button role="tab" data-tt="farm" aria-selected="false" data-t="ttFarm">Фарм</button>
   </div>
   <p class="err" id="tErr" role="alert"></p>
 
@@ -200,6 +203,14 @@
     </form>
   </section>
 
+  <section id="ttFarm" class="grid1" hidden>
+    <div class="sheet">
+      <h2 data-t="fmH">Фарм</h2><p class="stat" data-t="fmP"></p>
+      <label class="f"><span data-t="cGroup">Топ</span><select id="fmGroup"></select></label>
+      <table class="stack"><thead><tr><th data-t="cName">Оқушы</th><th data-t="fmToday">Бүгін</th><th data-t="fmTotal">Барлық дұрыс</th><th data-t="fmSt">Күйі</th></tr></thead><tbody id="fmBody"></tbody></table>
+    </div>
+  </section>
+
   <section id="ttTst" class="grid1" hidden>
     <div class="sheet">
       <h2 data-t="impH">Тесттерді жаңарту</h2>
@@ -219,8 +230,26 @@
     <div class="qt" id="dQt"></div>
     <div class="opts" id="dOpts"></div>
     <p class="dmsg" id="dMsg" role="status"></p>
+    <div class="sol" id="dSolBox" hidden></div>
     <button class="btn" id="dSend" data-t="dSend" hidden>Жауап беру</button>
     <button class="btn" id="dNext" hidden></button>
+  </section>
+</main>
+<main id="vFarm" class="wrap page narrow" hidden>
+  <section class="qcard fq nosel">
+    <div class="wm" id="fwm" aria-hidden="true"></div>
+    <div class="dhead"><button class="ghost" id="fPauseB" data-t="fPause">Тоқтату</button><span class="fday" id="fDay"></span><span class="clock" id="fClock"></span></div>
+    <p class="ftopic" id="fTopic"></p>
+    <p class="stat" id="fTask" hidden></p>
+    <div class="qt" id="fQt"></div>
+    <img class="qimg" id="fImg" alt="" hidden>
+    <div class="ab" id="fAb" hidden></div>
+    <div class="opts" id="fOpts"></div>
+    <div id="fNumRow" hidden><div class="numrow"><input id="fNumIn" inputmode="none" autocomplete="off" maxlength="12" data-tp="numPh"></div><div class="kpad" id="fKpad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="−" class="kneg">−</button><button type="button" data-k="0">0</button><button type="button" data-k="⌫" class="kdel" aria-label="өшіру">⌫</button></div></div>
+    <p class="dmsg" id="fMsg" role="status"></p>
+    <div class="sol" id="fSol" hidden></div>
+    <button class="btn" id="fSend" data-t="fSend" hidden>Жауап беру</button>
+    <button class="btn" id="fNext" data-t="fNext" hidden>Келесі сұрақ</button>
   </section>
 </main>
 <main id="vMis" class="wrap page" hidden>
@@ -278,10 +307,12 @@
   <div class="acts"><button class="btn" data-t="waSave">Сақтау</button><span class="stat" id="edMsg" role="status"></span></div>
 </form></div>
 
+<div class="drawer pfsheet" id="qSheet" hidden><div class="dback" id="qBack"></div><div class="pfbox sheet qbox" role="dialog" aria-modal="true"><button class="dclose" id="qClose" type="button" aria-label="Жабу">✕</button><div id="qBody"></div></div></div>
+
 <div class="lbx" id="lbx" hidden role="dialog" aria-modal="true"><button class="btn" id="lbxClose" data-t="close">Жабу</button><img id="lbxImg" alt=""></div>
 <a class="wa" id="waBtn" hidden target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C9.4 4 4 9.1 4 15.4c0 2.3.7 4.4 1.9 6.2L4.6 27l5.6-1.5c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.1 12-11.5S22.6 4 16 4z" fill="#fff"/><path d="M12.2 10.3c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1.1.5-.4.4-1.4 1.4-1.4 3.4s1.5 3.9 1.7 4.2c.2.3 2.8 4.4 6.9 6 3.4 1.3 4.1 1.1 4.8 1 .7-.1 2.4-1 2.7-1.9.3-.9.3-1.7.2-1.9-.1-.2-.4-.3-.8-.5l-2.7-1.3c-.4-.2-.6-.2-.9.2l-1.2 1.5c-.2.3-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7l-1.8-3.3z" fill="#1fa855"/></svg><span data-t="contact">Мұғалімге WhatsApp-қа жазу</span></a>
 <button class="totop" id="toTop" type="button" aria-label="Жоғары">↑</button>
 <script>(function(){var b=document.getElementById("toTop");function u(){b.classList.toggle("on",window.scrollY>500)}window.addEventListener("scroll",u,{passive:true});u();b.onclick=function(){window.scrollTo({top:0,behavior:"smooth"})}})();</script>
-<script type="module" src="js/app.js?v=1796698426"></script>
+<script type="module" src="js/app.js?v=1796760000"></script>
 </body>
 </html>
