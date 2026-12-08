@@ -45,8 +45,8 @@ service cloud.firestore {
         && (nd().n == 1 || (exists(/databases/$(db)/documents/subs/$(tid() + '__' + request.auth.uid + '__' + string(nd().n - 1)))
             && get(/databases/$(db)/documents/retakes/$(tid() + '__' + request.auth.uid)).data.upTo >= nd().n));
       allow update: if isTeacher() || (signed() && resource.data.uid == request.auth.uid && (
-        (resource.data.done == false && ch().hasOnly(['ans','i','exits','away','done','finishedAt','mode'])
-          && (timeOk() || ch().hasOnly(['exits','away','done','finishedAt','mode'])))
+        (resource.data.done == false && ch().hasOnly(['ans','i','exits','away','blurs','done','finishedAt','mode'])
+          && (timeOk() || ch().hasOnly(['exits','away','blurs','done','finishedAt','mode'])))
         || (resource.data.done == true && ch().hasOnly(['unc']))));
       allow delete: if isTeacher();
     }

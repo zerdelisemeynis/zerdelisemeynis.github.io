@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796696038";
-import {T} from "./i18n.js?v=1796696038";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796696086";
+import {T} from "./i18n.js?v=1796696086";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -251,7 +251,7 @@ function resume(s){
   const t=T_by(s.tid);if(!t)return;
   const local=ls.get("zr2_run_"+s.id,null);
   const filled=a=>arr(a).filter(x=>!blank(x)).length;
-  const run={...s,ans:(local&&local.ans&&local.ans.length===t.q.length&&filled(local.ans)>=filled(s.ans))?local.ans:s.ans,hidAt:local&&local.hidAt||null,exits:Math.max(s.exits||0,local&&local.exits||0),away:Math.max(s.away||0,local&&local.away||0),i:s.i||0};
+  const run={...s,ans:(local&&local.ans&&local.ans.length===t.q.length&&filled(local.ans)>=filled(s.ans))?local.ans:s.ans,hidAt:local&&local.hidAt||null,blurs:Math.max(s.blurs||0,local&&local.blurs||0),exits:Math.max(s.exits||0,local&&local.exits||0),away:Math.max(s.away||0,local&&local.away||0),i:s.i||0};
   cur={t,run,over:false};show("vTest");setWm();$("tTitle").textContent=pick(t.title);$("warn").hidden=true;$("saveSt").textContent="";
   renderQ();clearInterval(tick);tick=setInterval(clock,1000);clock();
   if(run.hidAt)back();
@@ -263,11 +263,13 @@ function clock(){
   const s=r.lim-(Date.now()-startMs())/1000;$("clock").textContent=mmss(s);$("clock").classList.toggle("low",s<300);
   if(s<=0){clearInterval(tick);finish("time")}
 }
-function saveLocal(){const r=cur.run;ls.set("zr2_run_"+r.id,{ans:r.ans,exits:r.exits,away:r.away,hidAt:r.hidAt})}
+function saveLocal(){const r=cur.run;ls.set("zr2_run_"+r.id,{ans:r.ans,exits:r.exits,away:r.away,hidAt:r.hidAt,blurs:r.blurs||0})}
 function queueSave(){saveLocal();clearTimeout(saveT);$("saveSt").textContent=tr("saving");saveT=setTimeout(pushSave,700)}
 async function pushSave(){if(!cur||cur.over)return;const r=cur.run;
   try{await updateDoc(doc(db,"subs",r.id),{ans:r.ans,i:r.i,exits:r.exits,away:Math.round(r.away)});if(cur&&!cur.over)$("saveSt").textContent=tr("saved")}
-  catch(er){if(cur&&!cur.over)$("saveSt").textContent=tr("saveErr")}}
+  catch(er){if(cur&&!cur.over)$("saveSt").textContent=tr("saveErr")}
+  pushBlurs(r)}
+async function pushBlurs(r){if(!r.blurs||r.blurs===r.blursSent)return;try{await updateDoc(doc(db,"subs",r.id),{blurs:r.blurs});r.blursSent=r.blurs}catch(e){}}
 function optText(t,i,l){if(isNum(t))return "";const j=L.indexOf(l);if(j<0)return"";return isQ(t)?tr("cmp")[j]:pick(t.q[i].o[j])}
 function setWm(){const w=$("wm");if(!w)return;const d=new Date(),txt=(profile&&profile.name||"")+" · "+String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0");w.innerHTML=Array(40).fill(`<span>${esc(txt)}</span>`).join("")}
 function renderQ(){
@@ -313,11 +315,21 @@ function back(){if(!cur||cur.over)return;const r=cur.run;if(!r.hidAt)return;
   $("warn").textContent=tr("warn");$("warn").hidden=false;queueSave()}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")away();else back()});
 window.addEventListener("pagehide",away);
+// другое окно / разделённый экран: страница видна, но фокус ушёл или окно сжалось
+let blurOn=false,splitOn=false,maxArea=0;
+function testOn(){return cur&&!cur.over&&!$("vTest").hidden}
+function addBlur(){const r=cur.run;r.blurs=(r.blurs||0)+1;queueSave()}
+window.addEventListener("blur",()=>{if(!testOn()||blurOn)return;setTimeout(()=>{if(!testOn()||document.visibilityState!=="visible"||document.hasFocus())return;blurOn=true;addBlur()},300)});
+window.addEventListener("focus",()=>{blurOn=false});
+function chkSplit(){if(!testOn()){maxArea=0;splitOn=false;return}const a=window.innerWidth*window.innerHeight;if(a>maxArea){maxArea=a;splitOn=false;return}
+  const sm=a<maxArea*.65;if(sm&&!splitOn){splitOn=true;addBlur()}else if(!sm)splitOn=false}
+window.addEventListener("resize",chkSplit);setInterval(chkSplit,1500);
 
 async function finish(mode){
   if(!cur||cur.over)return;cur.over=true;clearInterval(tick);clearTimeout(saveT);
   const r=cur.run,ref=doc(db,"subs",r.id),base={done:true,finishedAt:serverTimestamp(),mode,exits:r.exits||0,away:Math.round(r.away||0)};
   show("vLoad");
+  await pushBlurs(r);
   try{await updateDoc(ref,{...base,ans:r.ans,i:r.i})}
   catch(e){try{await updateDoc(ref,base)}catch(e2){}}
   ls.del("zr2_run_"+r.id);
@@ -572,10 +584,11 @@ function renderResults(){
   $("resBody").innerHTML=rows.map(s=>{const t=T_by(s.tid),n=t?t.q.length:arr(s.ans).length,sc=scoreOf(s),p=sc==null?0:sc/n,col=p>=.8?"var(--ok)":p>=.5?"var(--co)":"var(--coral)";
     const secs=s.done?(ms(s.finishedAt)-ms(s.startedAt))/1000:0,rk=s.tid+"__"+s.uid,up=(T_ret[rk]&&T_ret[rk].upTo)||1;
     const flags=s.mode==="left"?`<span class="pill red">${esc(tr("leftM"))}${s.away?" · "+Math.round(s.away)+tr("secS"):""}</span>`:s.exits?`<span class="pill red">${esc(tr("exM")(s.exits))}${s.away?" · "+Math.round(s.away)+tr("secS"):""}</span>`:"";
+    const blr=s.blurs?` <span class="pill am">${esc(tr("blurM")(s.blurs))}</span>`:"";
     const unc=s.unc&&s.unc.length?` <span class="pill am">? ${s.unc.map(x=>"№"+x).join(", ")}</span>`:"";
     const latest=!T_subs.some(o=>o.tid===s.tid&&o.uid===s.uid&&o.n>s.n);
     const rbtn=s.done&&latest?(up>=s.n+1?`<span class="pill gr">${esc(tr("retakeOn")(s.n+1))}</span>`:`<button class="link" data-rt="${esc(s.id)}">${esc(tr("retakeB"))}</button>`):"";
-    return `<tr><td><b>${esc(nameOf(s))}</b><div class="stat">${esc(T_grp[groupOf(s)]||"")}</div></td><td>${esc(t?pick(t.title):s.tid)}${s.n>1?` <span class="pill gr">${esc(tr("attemptN")(s.n))}</span>`:""}</td><td class="n">${s.done?(sc==null?"—":`<span class="pill" style="color:${col}">${sc}/${n}</span> ${Math.round(p*100)}%`):`<span class="pill am">${esc(tr("inProg"))}</span>`}</td><td class="n">${s.done?mmss(secs):""} ${flags}</td><td class="n">${esc(dstr(s.startedAt))}${unc}</td><td>${rbtn}<button class="danger" data-del="${esc(s.id)}">${esc(tr("delB"))}</button></td></tr>`}).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
+    return `<tr><td><b>${esc(nameOf(s))}</b><div class="stat">${esc(T_grp[groupOf(s)]||"")}</div></td><td>${esc(t?pick(t.title):s.tid)}${s.n>1?` <span class="pill gr">${esc(tr("attemptN")(s.n))}</span>`:""}</td><td class="n">${s.done?(sc==null?"—":`<span class="pill" style="color:${col}">${sc}/${n}</span> ${Math.round(p*100)}%`):`<span class="pill am">${esc(tr("inProg"))}</span>`}</td><td class="n">${s.done?mmss(secs):""} ${flags}${blr}</td><td class="n">${esc(dstr(s.startedAt))}${unc}</td><td>${rbtn}<button class="danger" data-del="${esc(s.id)}">${esc(tr("delB"))}</button></td></tr>`}).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
   // analysis
   const by={};for(const s of rows){if(!s.done)continue;const k=T_keys[s.tid];if(!k)continue;const g=by[s.tid]||(by[s.tid]={n:0,w:{},u:{}});g.n++;
     arr(s.ans).forEach((a,i)=>{if(!eqAns(a,k.k[i])){const qn=(T_by(s.tid)?.q[i]?.n)||i+1;g.w[qn]=(g.w[qn]||0)+1}});(s.unc||[]).forEach(q=>g.u[q]=(g.u[q]||0)+1)}
