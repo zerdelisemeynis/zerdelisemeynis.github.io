@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796800000";
-import {T} from "./i18n.js?v=1796800000";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796810000";
+import {T} from "./i18n.js?v=1796810000";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -1025,7 +1025,7 @@ $("impGo").onclick=async()=>{
       if(v.hwAns){await setDoc(doc(db,"keys",id),{hwAns:v.hwAns});n++;continue}
       const test=T_by(id);if(!test)continue;
       await setDoc(doc(db,"keys",id),{k:v.k,sol:v.sol||[],fixes:v.fixes||[]});if((T_cfg[id]||{}).fk)refk.push(id);
-      const c=T_cfg[id]||{};t[id]={min:test.min||0,active:c.active??false,groups:c.groups||[]};n++}
+      const c=T_cfg[id]||{},fresh=!T_cfg[id]&&test.grade;t[id]={min:test.min||0,active:fresh?true:(c.active??false),groups:fresh?Object.keys(T_grp).filter(g=>gradeRaw(T_grp[g])===test.grade):(c.groups||[])};n++}
     await setDoc(doc(db,"config","tests"),{t},{merge:true});
     $("impMsg").textContent=tr("impOk")(n);$("impKey").value="";await loadTeacherKeys();for(const id of refk)await writeFkeys(id);
   }catch(er){$("impMsg").textContent=errText(er)}
