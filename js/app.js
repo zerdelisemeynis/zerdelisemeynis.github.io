@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796740789";
-import {T} from "./i18n.js?v=1796740789";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796741321";
+import {T} from "./i18n.js?v=1796741321";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -36,6 +36,7 @@ const arr=a=>Array.isArray(a)?a:[...String(a||"")];
 function grade(k,ans){ans=arr(ans);let s=0;for(let i=0;i<k.length;i++)if(eqAns(ans[i],k[i]))s++;return s}
 const isNum=t=>t&&t.type==="num";
 function errText(e){const c=e&&e.code||"";if(/network|unavailable/.test(c))return tr("netErr");return (c||"")+" "+(e&&e.message||"")}
+async function shareText(txt){try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank")}
 async function copyText(txt,btn,label){try{await navigator.clipboard.writeText(txt);btn.textContent=tr("copied");setTimeout(()=>btn.textContent=tr(label),1800)}catch(e){}}
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
 
@@ -902,13 +903,16 @@ function renderStudents(){
   {const all=Object.values(T_stu),by={};all.forEach(x=>by[x.group]=(by[x.group]||0)+1);const fgv=$("sFilter").value;
    $("stuCount").innerHTML=`<b>${esc(tr("stuTotal")(fgv?(by[fgv]||0):all.length))}</b>`+(fgv?"":`<div class="gcount">${Object.entries(by).sort((a,b)=>String(T_grp[a[0]]||"").localeCompare(String(T_grp[b[0]]||""))).map(([g,n])=>`<span>${esc(T_grp[g]||"?")}: <b>${n}</b></span>`).join("")}</div>`)}
   const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
-  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label>${(T_lead[u]||{}).nick||(T_lead[u]||{}).status?`<div class="nick">${T_lead[u].nick?"@"+esc(T_lead[u].nick):""}${T_lead[u].status?` «${esc(T_lead[u].status)}»`:""} <button class="link" data-nkclr="${esc(u)}">${esc(tr("nickClr"))}</button></div>`:""}</td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${lp(T_lead[u])}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button><button class="ghost${((T_lead[u]||{}).grants||[]).length?" on":""}" data-tester="${esc(u)}" title="${esc(tr("testerB"))}">🧪</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="link" data-ed="${esc(u)}">${esc(tr("editB"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
+  $("stuBody").innerHTML=rows.map(([u,s])=>`<tr><td><label class="acts"><input type="checkbox" data-sel="${esc(u)}" style="width:20px;height:20px;accent-color:var(--co)"> <b>${esc(s.name)}</b></label>${(T_lead[u]||{}).nick||(T_lead[u]||{}).status?`<div class="nick">${T_lead[u].nick?"@"+esc(T_lead[u].nick):""}${T_lead[u].status?` «${esc(T_lead[u].status)}»`:""} <button class="link" data-nkclr="${esc(u)}">${esc(tr("nickClr"))}</button></div>`:""}</td><td><select class="ci" data-mv="${esc(u)}">${grpOpts(s.group,false)}</select></td><td>${esc(s.login)}</td><td>${esc(s.pw||"")}</td><td><div class="zpbtns"><b>${lp(T_lead[u])}</b><button class="ghost" data-zp="${esc(u)}" data-n="1">+1</button><button class="ghost" data-zp="${esc(u)}" data-n="3">+3</button><button class="ghost" data-zp="${esc(u)}" data-n="-1">−1</button><button class="ghost${((T_lead[u]||{}).grants||[]).length?" on":""}" data-tester="${esc(u)}" title="${esc(tr("testerB"))}">🧪</button></div></td><td><button class="link" data-cp="${esc(u)}">${esc(tr("copy"))}</button><button class="link" data-sh="${esc(u)}">📤 ${esc(tr("shareB"))}</button><button class="link" data-ed="${esc(u)}">${esc(tr("editB"))}</button><button class="danger" data-rm="${esc(u)}">${esc(tr("delB"))}</button></td></tr>`).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
 }
 $("sFilter").onchange=renderStudents;
 function stuRows(){const fg=$("sFilter").value;return Object.values(T_stu).filter(s=>!fg||s.group===fg).sort((a,b)=>String(T_grp[a.group]||"").localeCompare(String(T_grp[b.group]||""))||(a.name||"").localeCompare(b.name||""))}
 $("stuCopyAll").onclick=()=>{const r=stuRows();if(!r.length)return;const fg=$("sFilter").value;let last=null,out=[];
   for(const s of r){if(!fg&&s.group!==last){out.push("— "+(T_grp[s.group]||"?")+" —");last=s.group}out.push(tr("stuMsg")(s.name,s.login,s.pw||""))}
   copyText(out.join("\n\n"),$("stuCopyAll"),"stuCopyAll")};
+function stuAllText(){const r=stuRows();if(!r.length)return"";const fg=$("sFilter").value;let last=null,out=[];
+  for(const s of r){if(!fg&&s.group!==last){out.push("— "+(T_grp[s.group]||"?")+" —");last=s.group}out.push(tr("stuMsg")(s.name,s.login,s.pw||""))}return out.join("\n\n")}
+$("stuShareAll").onclick=()=>{const t=stuAllText();if(t)shareText(t)};
 $("stuCopyShort").onclick=()=>{const r=stuRows();if(!r.length)return;const fg=$("sFilter").value;let last=null,out=["zerdelisemeynis.github.io"];
   for(const s of r){if(!fg&&s.group!==last){out.push("","— "+(T_grp[s.group]||"?")+" —");last=s.group}out.push(`${s.name} — ${s.login} / ${s.pw||""}`)}
   copyText(out.join("\n"),$("stuCopyShort"),"stuCopyShort")};
@@ -969,6 +973,7 @@ $("stuBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.zp){setDoc(doc(db,"leader",b.dataset.zp),{bonus:increment(+b.dataset.n)},{merge:true}).catch(er=>{$("tErr").textContent=errText(er)});return}
   if(b.dataset.ed){openEd(b.dataset.ed);return}
   if(b.dataset.cp){const s=T_stu[b.dataset.cp];copyText(tr("stuMsg")(s.name,s.login,s.pw||""),b,"copy")}
+  if(b.dataset.sh){const s=T_stu[b.dataset.sh];shareText(tr("stuMsg")(s.name,s.login,s.pw||""))}
   if(b.dataset.rm){const s=T_stu[b.dataset.rm];dialog(tr("delStuSure"),s.name,tr("delB"),async()=>{try{await deleteDoc(doc(db,"students",b.dataset.rm));await deleteDoc(doc(db,"leader",b.dataset.rm)).catch(()=>{})}catch(er){$("tErr").textContent=errText(er)}})}};
 
 /* ---------- homework files: teacher ---------- */
