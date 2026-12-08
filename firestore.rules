@@ -91,6 +91,20 @@ service cloud.firestore {
       allow read: if isTeacher() || (signed() && exists(/databases/$(db)/documents/fans/$(request.auth.uid + '__' + q)));
       allow write: if isTeacher();
     }
+    match /react/{id} {
+      allow read: if signed();
+      allow create: if isStudent() && id == request.auth.uid + '__' + nd().to + '__' + today()
+        && nd().keys().hasOnly(['from','to','e','d','t']) && nd().from == request.auth.uid && nd().to != request.auth.uid
+        && nd().e in ['🌬️','🔥','❤️'] && nd().d == today() && nd().t == request.time
+        && exists(/databases/$(db)/documents/students/$(nd().to));
+      allow delete: if isTeacher();
+    }
+    match /msgs/{id} {
+      allow read, delete: if isTeacher();
+      allow create: if isStudent() && id.matches(request.auth.uid + '__[0-9]+')
+        && nd().keys().hasOnly(['uid','name','group','text','at']) && nd().uid == request.auth.uid
+        && nd().text is string && nd().text.size() <= 600 && nd().at == request.time;
+    }
     match /subs/{sid} {
       function tid() { return sid.split('__')[0]; }
       function ch() { return nd().diff(resource.data).affectedKeys(); }

@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796840000";
-import {T} from "./i18n.js?v=1796840000";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796850000";
+import {T} from "./i18n.js?v=1796850000";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -21,7 +21,7 @@ const fmt=s=>esc(s)
   .replace(/(\d+|\b[a-zA-Z])\/(\d+|[a-zA-Z]\b)/g,(m,a,b)=>FR(a,b))
   .replace(/(\d) (см²|см|дм|м²|м|км|кг|г|ц|т|сағ|мин|ч|°|%)(?![\wа-яәғқңөұүһі])/gi,"$1&nbsp;$2");
 const imgOk=s=>typeof s==="string"&&/^img\/[\w.-]+$/.test(s);
-const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach","vMis","vProf","vDay","vFarm","vGame"];
+const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach","vMis","vProf","vDay","vFarm","vGame","vIdea"];
 const show=v=>{for(const id of VIEWS)$(id).hidden=id!==v;document.body.classList.toggle("testing",v==="vTest");window.scrollTo(0,0)};
 const ms=ts=>ts&&typeof ts.toMillis==="function"?ts.toMillis():(typeof ts==="number"?ts:0);
 const dstr=ts=>{const t=ms(ts);if(!t)return"";const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
@@ -615,7 +615,7 @@ function renderDrawer(){
   $("pAv").outerHTML=avHtml(ml,profile.name,me.uid,"xl").replace('<span class="av xl"','<button class="av xl" id="pAv" aria-label="'+esc(tr("avatarB"))+'"').replace(/<\/span>$/,"</button>");
   $("pName").innerHTML=`<span class="pn">${esc(nickOf(ml)||profile.name)}</span>`+icoHtml(ml);const st=statusOf(ml);$("pStatus").textContent=st;$("pStatus").hidden=!st;
   $("pGrp").textContent=groups[profile.group]?tr("grp")(groups[profile.group]):"";
-  $("pZp").textContent=ptsOf(mc,ml.bonus,myDz(),myFm());$("pBar").style.width=((mf%20)/20*100)+"%";
+  $("pZp").textContent=ptsOf(mc,ml.bonus,myDz(),myFm());loadMyRx();$("pBar").style.width=((mf%20)/20*100)+"%";
   $("pLeft").textContent=tr("nowN")(mf)+" "+tr("zpLeft")(left);
   const rk=myRank(),mt=profile.mt;
   $("pStats").innerHTML=`<div><b>${mc}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div>`+(mtOk(mt)?(()=>{const t=mtTot(mt),pv=mtOk(profile.mtPrev)?mtTot(profile.mtPrev):null,d=pv?Math.round(t.s/t.m*100)-Math.round(pv.s/pv.m*100):0;
@@ -635,6 +635,13 @@ $("icList").onclick=async e=>{const b=e.target.closest("[data-ic]");if(!b)return
   try{await setDoc(doc(db,"leader",me.uid),{icon:b.dataset.ic},{merge:true});$("icMsg").textContent=tr("avSaved")}catch(er){$("icMsg").textContent=errText(er)}};
 $("rList").onclick=e=>{const b=e.target.closest("[data-vsub]");if(!b)return;const s=mySubs.find(x=>x.id===b.dataset.vsub);if(s){closeDrawer();openResult(s)}};
 $("miMis").onclick=async()=>{closeDrawer();show("vMis");$("misList").innerHTML=`<div class="empty">${esc(tr("loading"))}</div>`;await loadMyKeys();renderMis()};
+$("miIdea").onclick=()=>{closeDrawer();$("ideaMsg").textContent="";show("vIdea")};
+$("ideaBack").onclick=()=>{show("vHome");renderHome()};
+$("ideaForm").onsubmit=async e=>{e.preventDefault();const txt=$("ideaIn").value.replace(/\s+\n/g,"\n").trim().slice(0,600);if(txt.length<3){$("ideaMsg").textContent=tr("ideaShort");return}
+  const last=ls.get("zr_idea_t",0);if(Date.now()-last<60000){$("ideaMsg").textContent=tr("ideaWait");return}
+  $("ideaSend").disabled=true;$("ideaMsg").textContent=tr("saving");
+  try{await setDoc(doc(db,"msgs",me.uid+"__"+Date.now()),{uid:me.uid,name:profile.name,group:profile.group,text:txt,at:serverTimestamp()});ls.set("zr_idea_t",Date.now());$("ideaIn").value="";$("ideaMsg").textContent=tr("ideaSent")}
+  catch(er){$("ideaMsg").textContent=errText(er)}finally{$("ideaSend").disabled=false}};
 $("misBack").onclick=()=>{show("vHome");renderHome()};
 function renderMis(){
   const best={};for(const x of mySubs){if(!x.done||!T_by(x.tid)||!keys[x.tid])continue;if(!best[x.tid]||x.n>best[x.tid].n)best[x.tid]=x}
@@ -665,8 +672,22 @@ function openProfile(uid){if(uid==="__creator"){$("pfCard").innerHTML=CREATOR_CA
   if(uid===me.uid){openDrawer(null);return}const l=leaders[uid];if(!l)return;
   const nk=nickOf(l),st=statusOf(l),rk=rankOf(uid),pts=lp(l),grp=groups[l.group]||"";
   $("pfCard").innerHTML=`<div class="pcTop">${avHtml(l,l.name,uid,"xl")}<div class="pcId"><div class="pname">${esc(nk||l.name)}${icoHtml(l)}</div>${nk?`<div class="pgrp">${esc(l.name)}</div>`:""}<div class="pgrp">${esc(grp?tr("grp")(grp):"")}</div></div></div>${st?`<p class="pstatus">${esc(st)}</p>`:""}
-    <div class="pzp"><b>${pts}</b><span>ZetPoint</span></div><div class="pstats"><div><b>${l.correct||0}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div></div>`;
-  $("pfSheet").hidden=false;document.body.classList.add("dopen");$("pfClose").focus()}
+    <div class="pzp"><b>${pts}</b><span>ZetPoint</span></div><div class="pstats"><div><b>${l.correct||0}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div></div><div class="rx" id="rxBox" data-to="${esc(uid)}"></div><p class="rxmsg" id="rxMsg"></p>`;
+  $("pfSheet").hidden=false;document.body.classList.add("dopen");$("pfClose").focus();loadRx(uid)}
+/* reactions */
+const RX=["🌬️","🔥","❤️"];
+const rxCount=docs=>{const c={};RX.forEach(e=>c[e]=0);docs.forEach(x=>{if(x.e in c)c[x.e]++});return c};
+async function rxFor(uid){const s=await getDocs(query(collection(db,"react"),where("to","==",uid)));return s.docs.map(d=>({id:d.id,...d.data()}))}
+async function loadRx(uid){const box=$("rxBox");if(!box)return;box.innerHTML=RX.map(e=>`<button class="rxb" disabled><span>${e}</span><b>·</b></button>`).join("");
+  let docs=[];try{docs=await rxFor(uid)}catch(e){}if($("rxBox")!==box||box.dataset.to!==uid)return;
+  const c=rxCount(docs),mine=docs.find(x=>x.from===me.uid&&x.d===almDate());
+  box.innerHTML=RX.map(e=>`<button class="rxb${mine&&mine.e===e?" on":""}" data-rx="${e}"${mine?" disabled":""}><span>${e}</span><b>${c[e]}</b></button>`).join("");
+  $("rxMsg").textContent=mine?tr("rxDone"):tr("rxHint")}
+$("pfCard").addEventListener("click",async e=>{const b=e.target.closest("[data-rx]");if(!b||b.disabled)return;const box=$("rxBox"),to=box.dataset.to;
+  box.querySelectorAll("button").forEach(x=>x.disabled=true);
+  try{await setDoc(doc(db,"react",me.uid+"__"+to+"__"+almDate()),{from:me.uid,to,e:b.dataset.rx,d:almDate(),t:serverTimestamp()});b.classList.add("on","pop")}catch(er){$("rxMsg").textContent=errText(er)}
+  loadRx(to)});
+async function loadMyRx(){const el=$("pRx");if(!el||!me)return;try{const c=rxCount(await rxFor(me.uid));el.innerHTML=RX.map(e=>`<span>${e} <b>${c[e]}</b></span>`).join("");el.hidden=false}catch(e){el.hidden=true}}
 const closePf=()=>{$("pfSheet").hidden=true;if($("drawer").hidden)document.body.classList.remove("dopen")};
 $("pfClose").onclick=closePf;$("pfBack").onclick=closePf;
 $("lbList").addEventListener("click",e=>{const li=e.target.closest("[data-pf]");if(li)openProfile(li.dataset.pf)});
@@ -760,12 +781,16 @@ function startTeacher(){
   on(collection(db,"leader"),s=>{T_lead={};s.docs.forEach(d=>T_lead[d.id]=d.data());T_ready.lead=true;renderTeach();queueSync()});
   on(collection(db,"subs"),()=>{T_ready.subs=true;queueSync()});
   on(collection(db,"students"),()=>{T_ready.stu=true;queueSync()});
+  unsub.push(onSnapshot(collection(db,"msgs"),s=>{T_msgs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.at)-ms(a.at));const n=T_msgs.filter(m=>ms(m.at)>ls.get("zr_msg_seen",0)).length;$("msgBadge").textContent=n?" ("+n+")":"";if(ttab==="msg")renderTeach()},()=>{}));
   unsub.push(onSnapshot(collection(db,"fans"),s=>{T_fans=s.docs.map(d=>d.data());T_ready.fans=true;queueSync();if(ttab==="farm")renderTeach()},()=>{T_ready.fans=true;queueSync()}));
   unsub.push(onSnapshot(collection(db,"farm"),s=>{T_farm={};s.docs.forEach(d=>T_farm[d.id]=d.data());if(ttab==="farm")renderTeach()},()=>{}));
   unsub.push(onSnapshot(collection(db,"daily"),s=>{T_daily=s.docs.map(d=>({id:d.id,date:d.id.split("__")[0],...d.data()}));T_ready.daily=true;queueSync()},()=>{T_ready.daily=true;queueSync()}));
   loadTeacherKeys();
 }
-const T_ready={};let syncT=null,T_daily=[],T_fans=[],T_farm={};
+const T_ready={};let syncT=null,T_daily=[],T_fans=[],T_farm={},T_msgs=[];
+function renderMsgs(){ls.set("zr_msg_seen",Date.now());$("msgBadge").textContent="";
+  $("msgList").innerHTML=T_msgs.map(m=>`<li class="msg"><div class="mh"><b>${esc(m.name||"?")}</b> <span class="stat">${esc(T_grp[m.group]||"")} · ${esc(dstr(m.at))}</span><button class="danger" data-mdel="${esc(m.id)}">${esc(tr("delB"))}</button></div><p>${esc(m.text||"")}</p></li>`).join("")||`<li class="stat">${esc(tr("noData"))}</li>`}
+$("msgList").onclick=e=>{const b=e.target.closest("[data-mdel]");if(!b)return;dialog(tr("delB")+"?","",tr("delB"),async()=>{try{await deleteDoc(doc(db,"msgs",b.dataset.mdel))}catch(er){$("tErr").textContent=errText(er)}})};
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncLeaders,1500)}
 async function syncLeaders(){
   if(!(T_ready.lead&&T_ready.subs&&T_ready.stu&&T_ready.keys&&T_ready.daily&&T_ready.fans))return;
@@ -788,8 +813,8 @@ function keepSel(id,html){const v=$(id).value;$(id).innerHTML=html;if([...$(id).
 function renderTeach(){
   if($("vTeach").hidden)return;
   document.querySelectorAll("#tTabs [data-tt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tt===ttab));
-  for(const k of ["res","hw","rank","stu","grp","tst","farm"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;
-  if(ttab==="res")renderResults();if(ttab==="hw")renderHwTeach();if(ttab==="rank")renderRank();if(ttab==="stu")renderStudents();if(ttab==="grp")renderGroups();if(ttab==="tst")renderTests();if(ttab==="farm")renderFarmTeach();
+  for(const k of ["res","hw","rank","stu","grp","tst","farm","msg"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;
+  if(ttab==="res")renderResults();if(ttab==="hw")renderHwTeach();if(ttab==="rank")renderRank();if(ttab==="stu")renderStudents();if(ttab==="grp")renderGroups();if(ttab==="tst")renderTests();if(ttab==="farm")renderFarmTeach();if(ttab==="msg")renderMsgs();
 }
 const nameOf=s=>(T_stu[s.uid]&&T_stu[s.uid].name)||s.nm||"?";
 const groupOf=s=>(T_stu[s.uid]&&T_stu[s.uid].group)||s.group||"";

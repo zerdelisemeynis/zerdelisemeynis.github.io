@@ -7,7 +7,7 @@
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic-ext" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1796840000">
+<link rel="stylesheet" href="css/site.css?v=1796850000">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -103,6 +103,7 @@
     <button role="tab" data-tt="stu" aria-selected="false" data-t="ttStu">Оқушылар</button>
     <button role="tab" data-tt="grp" aria-selected="false" data-t="ttGrp">Топтар</button>
     <button role="tab" data-tt="tst" aria-selected="false" data-t="ttTst">Тесттер</button>
+    <button role="tab" data-tt="msg" aria-selected="false"><span data-t="ttMsg">Хаттар</span><span id="msgBadge"></span></button>
   </div>
   <p class="err" id="tErr" role="alert"></p>
 
@@ -211,6 +212,8 @@
     </div>
   </section>
 
+  <section id="ttMsg" class="grid1" hidden><div class="sheet"><h2 data-t="ttMsgH">Оқушылардың ұсыныстары</h2><ul class="plain" id="msgList"></ul></div></section>
+
   <section id="ttTst" class="grid1" hidden>
     <div class="sheet">
       <h2 data-t="impH">Тесттерді жаңарту</h2>
@@ -274,6 +277,10 @@
     <button class="btn" id="fNext" data-t="fNext" hidden>Келесі сұрақ</button>
   </section>
 </main>
+<main id="vIdea" class="wrap page narrow" hidden>
+  <section class="sheet"><button class="link" id="ideaBack" data-t="back">← Артқа</button><h1 data-t="mIdea">💡 Мұғалімге ұсыныс</h1><p class="stat" data-t="ideaP"></p></section>
+  <form class="sheet grid1" id="ideaForm"><textarea id="ideaIn" rows="6" maxlength="600" data-tp="ideaPh"></textarea><p class="stat" data-t="ideaWho"></p><button class="btn" id="ideaSend" data-t="ideaSendB">Жіберу</button><p class="stat" id="ideaMsg" role="status"></p></form>
+</main>
 <main id="vMis" class="wrap page" hidden>
   <section class="sheet"><button class="link" id="misBack" data-t="back">← Артқа</button><h1 data-t="mMis">Менің қателерім</h1><p class="stat" data-t="misP"></p></section>
   <div id="misList" class="grid1"></div>
@@ -299,6 +306,7 @@
         <div class="pbar"><i id="pBar"></i></div>
         <p class="pleft" id="pLeft"></p>
         <div class="pstats" id="pStats"></div>
+        <div class="prx" id="pRx" hidden></div>
         <button class="pshare" id="pShare" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="shareB">Карточкамен бөлісу</span></button>
       </div>
       <p class="stat" id="shMsg" role="status"></p>
@@ -307,6 +315,7 @@
         <button class="mi" data-m="mResP"><b data-t="mRes">Менің нәтижелерім</b></button>
         <div class="mp" id="mResP" hidden><ul class="rlist" id="rList"></ul></div>
         <button class="mi" id="miMis"><b data-t="mMis">Менің қателерім</b><em>›</em></button>
+        <button class="mi" id="miIdea"><b data-t="mIdea">💡 Мұғалімге ұсыныс</b><em>›</em></button>
       </nav>
     </div>
     <div class="mfoot">
@@ -335,6 +344,6 @@
 <a class="wa" id="waBtn" hidden target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C9.4 4 4 9.1 4 15.4c0 2.3.7 4.4 1.9 6.2L4.6 27l5.6-1.5c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.1 12-11.5S22.6 4 16 4z" fill="#fff"/><path d="M12.2 10.3c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1.1.5-.4.4-1.4 1.4-1.4 3.4s1.5 3.9 1.7 4.2c.2.3 2.8 4.4 6.9 6 3.4 1.3 4.1 1.1 4.8 1 .7-.1 2.4-1 2.7-1.9.3-.9.3-1.7.2-1.9-.1-.2-.4-.3-.8-.5l-2.7-1.3c-.4-.2-.6-.2-.9.2l-1.2 1.5c-.2.3-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7l-1.8-3.3z" fill="#1fa855"/></svg><span data-t="contact">Мұғалімге WhatsApp-қа жазу</span></a>
 <button class="totop" id="toTop" type="button" aria-label="Жоғары">↑</button>
 <script>(function(){var b=document.getElementById("toTop");function u(){b.classList.toggle("on",window.scrollY>500)}window.addEventListener("scroll",u,{passive:true});u();b.onclick=function(){window.scrollTo({top:0,behavior:"smooth"})}})();</script>
-<script type="module" src="js/app.js?v=1796840000"></script>
+<script type="module" src="js/app.js?v=1796850000"></script>
 </body>
 </html>
