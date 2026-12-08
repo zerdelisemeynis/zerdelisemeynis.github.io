@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796696518";
-import {T} from "./i18n.js?v=1796696518";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,firebaseConfig} from "./fb.js?v=1796696603";
+import {T} from "./i18n.js?v=1796696603";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -215,7 +215,7 @@ function renderHome(){
       if(!canRe)st+=`<p class="rehint">${esc(tr("reHint"))}${wa?` <a href="${esc(wa)}" target="_blank" rel="noopener">${esc(tr("reWrite"))}</a>`:""}</p>`}
     else acts=`<button class="btn" data-go="${id}">${tr("start")}</button>`;
     const ic=t.sec==="quant"?`<div class="ic q">A?B</div>`:t.sec==="extra"?`<div class="ic t">+</div>`:t.sec==="topic"?`<div class="ic t">§</div>`:`<div class="ic">∑</div>`;
-    return `<article class="tc">${ic}<div><h3>${esc(pick(t.title))}</h3><p>${esc(info)}</p>${st}</div><div class="acts">${acts}</div></article>`}).join("");
+    return `<article class="tc">${ic}<div><h3>${esc(tName(t))}</h3><p>${esc(info)}</p>${st}</div><div class="acts">${acts}</div></article>`}).join("");
 }
 document.querySelector("#sTabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;ls.set("zr_tab",tab);renderHome()}};
 $("tests").onclick=e=>{const b=e.target.closest("button");if(!b)return;
@@ -252,7 +252,7 @@ function resume(s){
   const local=ls.get("zr2_run_"+s.id,null);
   const filled=a=>arr(a).filter(x=>!blank(x)).length;
   const run={...s,ans:(local&&local.ans&&local.ans.length===t.q.length&&filled(local.ans)>=filled(s.ans))?local.ans:s.ans,hidAt:local&&local.hidAt||null,blurs:Math.max(s.blurs||0,local&&local.blurs||0),exits:Math.max(s.exits||0,local&&local.exits||0),away:Math.max(s.away||0,local&&local.away||0),i:s.i||0};
-  cur={t,run,over:false};show("vTest");setWm();$("tTitle").textContent=pick(t.title);$("warn").hidden=true;$("saveSt").textContent="";
+  cur={t,run,over:false};show("vTest");setWm();$("tTitle").textContent=tName(t);$("warn").hidden=true;$("saveSt").textContent="";
   renderQ();clearInterval(tick);tick=setInterval(clock,1000);clock();
   if(run.hidAt)back();
 }
@@ -347,10 +347,10 @@ function showRes(s){
   const t=T_by(s.tid),k=keys[s.tid],n=t.q.length,ans=arr(s.ans);
   const secs=Math.max(0,(ms(s.finishedAt)-ms(s.startedAt))/1000);
   const head=s.mode==="time"?tr("timeUp")+" ":s.mode==="left"?tr("leftT")+" ":"";
-  if(!k){$("rTitle").textContent=head||tr("resultSent");$("rSub").textContent=`${pick(t.title)} · ${tr("took")}: ${mmss(secs)}`;$("ring").innerHTML="";$("marks").innerHTML="";$("errs").innerHTML=`<p class="stat">${esc(tr("keyWait"))}</p>`;$("uncHint").hidden=true;return}
+  if(!k){$("rTitle").textContent=head||tr("resultSent");$("rSub").textContent=`${tName(t)} · ${tr("took")}: ${mmss(secs)}`;$("ring").innerHTML="";$("marks").innerHTML="";$("errs").innerHTML=`<p class="stat">${esc(tr("keyWait"))}</p>`;$("uncHint").hidden=true;return}
   const sc=grade(k.k,ans),p=n?sc/n:0,C=2*Math.PI*50;
   $("rTitle").textContent=head+tr("res")(sc,n);
-  $("rSub").textContent=`${pick(t.title)}${s.n>1?" · "+tr("attemptN")(s.n):""} · ${tr("took")}: ${mmss(secs)} · ${tr("resultSent")}`;
+  $("rSub").textContent=`${tName(t)}${s.n>1?" · "+tr("attemptN")(s.n):""} · ${tr("took")}: ${mmss(secs)} · ${tr("resultSent")}`;
   $("ring").innerHTML=`<circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="24" font-weight="700" fill="#fff">${Math.round(p*100)}%</text>`;
   $("marks").innerHTML=ans.map((a,i)=>{const ok=eqAns(a,k.k[i]);return `<div class="mk ${ok?"y":"n"}"><b>${isNum(t)?(t.q[i].n||i+1):i+1}</b>${esc(blank(a)?"—":showNum(a))} ${ok?"✓":"✗"}${ok?"":`<small>→ ${esc(showNum(k.k[i]))}</small>`}</div>`}).join("");
   const unc=new Set(s.unc||[]),wrong=ans.map((a,i)=>[a,i]).filter(([a,i])=>!eqAns(a,k.k[i]));
@@ -419,7 +419,7 @@ function renderDrawer(){
   if(document.activeElement!==$("nickIn"))$("nickIn").value=nickOf(ml);if(document.activeElement!==$("statusIn"))$("statusIn").value=statusOf(ml);$("mNkCur").textContent=nickOf(ml)?"@"+nickOf(ml):"";
   const done=mySubs.filter(x=>x.done&&T_by(x.tid)).sort((a,b)=>ms(b.finishedAt)-ms(a.finishedAt));
   $("rList").innerHTML=done.length?done.map(x=>{const t=T_by(x.tid),k=keys[x.tid],sc=k?grade(k.k,x.ans):null,n=t.q.length;
-    return `<li><button data-vsub="${esc(x.id)}"><span class="rt">${esc(pick(t.title))}${x.n>1?" · "+esc(tr("attemptN")(x.n)):""}<br><span class="stat">${esc(dmy(x.finishedAt))}</span></span><b class="${sc!=null&&sc/n>=.7?"good":""}">${sc!=null?sc+"/"+n:"—"}</b></button></li>`}).join(""):`<li class="stat">${esc(tr("noRes"))}</li>`;
+    return `<li><button data-vsub="${esc(x.id)}"><span class="rt">${esc(tName(t))}${x.n>1?" · "+esc(tr("attemptN")(x.n)):""}<br><span class="stat">${esc(dmy(x.finishedAt))}</span></span><b class="${sc!=null&&sc/n>=.7?"good":""}">${sc!=null?sc+"/"+n:"—"}</b></button></li>`}).join(""):`<li class="stat">${esc(tr("noRes"))}</li>`;
 }
 $("premList").onclick=e=>$("icList").onclick(e);$("specList").onclick=e=>$("icList").onclick(e);
 $("icList").onclick=async e=>{const b=e.target.closest("[data-ic]");if(!b)return;$("icMsg").textContent=tr("saving");
@@ -431,7 +431,7 @@ function renderMis(){
   const best={};for(const x of mySubs){if(!x.done||!T_by(x.tid)||!keys[x.tid])continue;if(!best[x.tid]||x.n>best[x.tid].n)best[x.tid]=x}
   const parts=Object.values(best).sort((a,b)=>ms(b.finishedAt)-ms(a.finishedAt)).map(x=>{const t=T_by(x.tid),k=keys[x.tid],ans=arr(x.ans);
     const w=t.q.map((q,i)=>i).filter(i=>!eqAns(ans[i],k.k[i]));if(!w.length)return "";
-    return `<section class="sheet"><h2>${esc(pick(t.title))}</h2><p class="stat">${esc(tr("misN")(w.length,t.q.length))}</p><div class="grid1">${w.map(i=>errCard(t,k,ans[i],i,new Set(),false)).join("")}</div></section>`}).filter(Boolean);
+    return `<section class="sheet"><h2>${esc(tName(t))}</h2><p class="stat">${esc(tr("misN")(w.length,t.q.length))}</p><div class="grid1">${w.map(i=>errCard(t,k,ans[i],i,new Set(),false)).join("")}</div></section>`}).filter(Boolean);
   $("misList").innerHTML=parts.length?parts.join(""):`<div class="empty">${esc(tr(Object.keys(best).length?"noMis":"noRes"))}</div>`;
 }
 /* nickname */
@@ -538,6 +538,7 @@ $("pShare").onclick=async()=>{$("pShare").disabled=true;$("shMsg").textContent=t
 
 /* ---------- teacher ---------- */
 let T_subs=[],T_stu={},T_grp={},T_cfg={},T_ret={},T_keys={},ttab="res";
+function tName(t){if(!t)return "";const c=(isTeacher?T_cfg:cfg)[t.id];return (c&&typeof c.name==="string"&&c.name.trim())||pick(t.title)}
 function startTeacher(){
   show("vTeach");renderTeach();
   const on=(q,f)=>unsub.push(onSnapshot(q,f,er=>{$("tErr").textContent=errText(er)}));
@@ -565,7 +566,7 @@ async function syncLeaders(){
 async function loadTeacherKeys(){try{const s=await getDocs(collection(db,"keys"));T_keys={};s.docs.forEach(d=>T_keys[d.id]=d.data());T_ready.keys=true;queueSync();renderTeach()}catch(er){$("tErr").textContent=errText(er)}}
 document.querySelector("#tTabs").onclick=e=>{const b=e.target.closest("[data-tt]");if(!b)return;ttab=b.dataset.tt;renderTeach()};
 const grpOpts=(sel,withAll)=>(withAll?`<option value="">${esc(tr("all"))}</option>`:"")+Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<option value="${esc(id)}"${id===sel?" selected":""}>${esc(n)}</option>`).join("");
-const tstOpts=(sel,extra)=>(extra||"")+TESTS.map(t=>`<option value="${esc(t.id)}"${t.id===sel?" selected":""}>${esc(pick(t.title))}</option>`).join("");
+const tstOpts=(sel,extra)=>(extra||"")+TESTS.map(t=>`<option value="${esc(t.id)}"${t.id===sel?" selected":""}>${esc(tName(t))}</option>`).join("");
 function keepSel(id,html){const v=$(id).value;$(id).innerHTML=html;if([...$(id).options].some(o=>o.value===v))$(id).value=v}
 function renderTeach(){
   if($("vTeach").hidden)return;
@@ -588,20 +589,20 @@ function renderResults(){
     const unc=s.unc&&s.unc.length?` <span class="pill am">? ${s.unc.map(x=>"№"+x).join(", ")}</span>`:"";
     const latest=!T_subs.some(o=>o.tid===s.tid&&o.uid===s.uid&&o.n>s.n);
     const rbtn=s.done&&latest?(up>=s.n+1?`<span class="pill gr">${esc(tr("retakeOn")(s.n+1))}</span>`:`<button class="link" data-rt="${esc(s.id)}">${esc(tr("retakeB"))}</button>`):"";
-    return `<tr><td><b>${esc(nameOf(s))}</b><div class="stat">${esc(T_grp[groupOf(s)]||"")}</div></td><td>${esc(t?pick(t.title):s.tid)}${s.n>1?` <span class="pill gr">${esc(tr("attemptN")(s.n))}</span>`:""}</td><td class="n">${s.done?(sc==null?"—":`<span class="pill" style="color:${col}">${sc}/${n}</span> ${Math.round(p*100)}%`):`<span class="pill am">${esc(tr("inProg"))}</span>`}</td><td class="n">${s.done?mmss(secs):""} ${flags}${blr}</td><td class="n">${esc(dstr(s.startedAt))}${unc}</td><td>${rbtn}<button class="danger" data-del="${esc(s.id)}">${esc(tr("delB"))}</button></td></tr>`}).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
+    return `<tr><td><b>${esc(nameOf(s))}</b><div class="stat">${esc(T_grp[groupOf(s)]||"")}</div></td><td>${esc(t?tName(t):s.tid)}${s.n>1?` <span class="pill gr">${esc(tr("attemptN")(s.n))}</span>`:""}</td><td class="n">${s.done?(sc==null?"—":`<span class="pill" style="color:${col}">${sc}/${n}</span> ${Math.round(p*100)}%`):`<span class="pill am">${esc(tr("inProg"))}</span>`}</td><td class="n">${s.done?mmss(secs):""} ${flags}${blr}</td><td class="n">${esc(dstr(s.startedAt))}${unc}</td><td>${rbtn}<button class="danger" data-del="${esc(s.id)}">${esc(tr("delB"))}</button></td></tr>`}).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
   // analysis
   const by={};for(const s of rows){if(!s.done)continue;const k=T_keys[s.tid];if(!k)continue;const g=by[s.tid]||(by[s.tid]={n:0,w:{},u:{}});g.n++;
     arr(s.ans).forEach((a,i)=>{if(!eqAns(a,k.k[i])){const qn=(T_by(s.tid)?.q[i]?.n)||i+1;g.w[qn]=(g.w[qn]||0)+1}});(s.unc||[]).forEach(q=>g.u[q]=(g.u[q]||0)+1)}
   const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,10);
   const gs=Object.entries(by);
   $("analysis").innerHTML=!gs.length?`<p class="stat">${esc(tr("anNone"))}</p>`:gs.map(([tid,g])=>{const t=T_by(tid),w=top(g.w),u=top(g.u);
-    return `<div><b>${esc(t?pick(t.title):tid)}</b> <span class="stat">· ${esc(tr("total")(g.n))}</span>${u.length?`<p class="stat">${esc(tr("anUnc"))}</p><div class="acts">${u.map(([q,c])=>`<span class="pill am">№${esc(q)} · ${esc(tr("stu")(c))}</span>`).join("")}</div>`:""}${w.length?`<p class="stat">${esc(tr("anWrong"))}</p><div class="acts">${w.map(([q,c])=>`<span class="pill gr">№${esc(q)} · ${esc(tr("stu")(c))}</span>`).join("")}</div>`:""}</div>`}).join("");
+    return `<div><b>${esc(t?tName(t):tid)}</b> <span class="stat">· ${esc(tr("total")(g.n))}</span>${u.length?`<p class="stat">${esc(tr("anUnc"))}</p><div class="acts">${u.map(([q,c])=>`<span class="pill am">№${esc(q)} · ${esc(tr("stu")(c))}</span>`).join("")}</div>`:""}${w.length?`<p class="stat">${esc(tr("anWrong"))}</p><div class="acts">${w.map(([q,c])=>`<span class="pill gr">№${esc(q)} · ${esc(tr("stu")(c))}</span>`).join("")}</div>`:""}</div>`}).join("");
 }
 $("fTest").onchange=renderResults;$("fGroup").onchange=renderResults;
 $("resBody").onclick=async e=>{const b=e.target.closest("button");if(!b)return;$("tErr").textContent="";
   try{
     if(b.dataset.rt){const s=T_subs.find(x=>x.id===b.dataset.rt);if(!s)return;b.disabled=true;await setDoc(doc(db,"retakes",s.tid+"__"+s.uid),{uid:s.uid,tid:s.tid,upTo:s.n+1})}
-    if(b.dataset.del){const s=T_subs.find(x=>x.id===b.dataset.del);if(!s)return;dialog(tr("delB")+"?",`${nameOf(s)} · ${pick(T_by(s.tid)?.title)}`,tr("delB"),async()=>{try{await deleteDoc(doc(db,"subs",s.id))}catch(er){$("tErr").textContent=errText(er)}})}
+    if(b.dataset.del){const s=T_subs.find(x=>x.id===b.dataset.del);if(!s)return;dialog(tr("delB")+"?",`${nameOf(s)} · ${tName(T_by(s.tid))}`,tr("delB"),async()=>{try{await deleteDoc(doc(db,"subs",s.id))}catch(er){$("tErr").textContent=errText(er)}})}
   }catch(er){$("tErr").textContent=errText(er)}};
 function zpData(fg){return Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).map(([u,s])=>({nm:s.name,g:T_grp[s.group]||"",p:ptsOf((T_lead[u]||{}).correct,(T_lead[u]||{}).bonus)})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm))}
 function rankData(){
@@ -758,10 +759,11 @@ $("grpList").onclick=e=>{const b=e.target.closest("[data-gd]");if(!b)return;dial
 
 function renderTests(){
   $("tstList").innerHTML=TESTS.map(t=>{const c=T_cfg[t.id],k=T_keys[t.id];
-    if(!c||!k)return `<div class="sheet"><b>${esc(pick(t.title))}</b><p class="stat">${esc(tr("noKey"))}</p></div>`;
+    if(!c||!k)return `<div class="sheet"><b>${esc(tName(t))}</b><p class="stat">${esc(tr("noKey"))}</p></div>`;
     const gs=c.groups||[];
-    return `<div class="sheet"><div class="acts" style="justify-content:space-between"><b>${esc(pick(t.title))}</b><span class="stat">${t.q.length} ${esc(tr("qs"))} · ${c.min?c.min+" "+esc(tr("min")):esc(tr("noLimit"))}</span></div>
+    return `<div class="sheet"><div class="acts" style="justify-content:space-between"><b>${esc(tName(t))}</b><span class="stat">${t.q.length} ${esc(tr("qs"))} · ${c.min?c.min+" "+esc(tr("min")):esc(tr("noLimit"))}</span></div>
       ${t.src?`<p class="stat">${esc(tr("src"))}: ${esc(t.src)}</p>`:""}
+      <label class="tnm"><span class="stat">${esc(tr("tNameL"))}</span><input data-tn="${esc(t.id)}" maxlength="80" value="${esc(c.name||"")}" placeholder="${esc(pick(t.title))}"></label>
       <div class="chk"><label><input type="checkbox" data-act="${esc(t.id)}"${c.active?" checked":""}> ${esc(tr("active"))}</label></div>
       <p class="stat">${esc(tr("groupsFor"))}</p>
       <div class="chk">${Object.keys(T_grp).length?`<label class="all"><input type="checkbox" data-tga="${esc(t.id)}"${Object.keys(T_grp).every(g=>gs.includes(g))?" checked":""}> <b>${esc(tr("allGroups"))}</b></label>`:""}${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<label><input type="checkbox" data-tg="${esc(t.id)}" value="${esc(id)}"${gs.includes(id)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>
@@ -769,6 +771,7 @@ function renderTests(){
 }
 $("tstList").onchange=async e=>{const i=e.target;$("tErr").textContent="";
   try{
+    if(i.dataset.tn){const v=i.value.trim().slice(0,80);await setDoc(doc(db,"config","tests"),{t:{[i.dataset.tn]:{name:v}}},{merge:true});i.blur();return}
     if(i.dataset.act)await setDoc(doc(db,"config","tests"),{t:{[i.dataset.act]:{active:i.checked}}},{merge:true});
     if(i.dataset.tga){const tid=i.dataset.tga;document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]`).forEach(x=>x.checked=i.checked);await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:i.checked?Object.keys(T_grp):[]}}},{merge:true});return}
     if(i.dataset.tg){const tid=i.dataset.tg,gs=[...document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]:checked`)].map(x=>x.value);const all=document.querySelector(`[data-tga="${CSS.escape(tid)}"]`);if(all)all.checked=gs.length===Object.keys(T_grp).length;await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:gs}}},{merge:true})}
