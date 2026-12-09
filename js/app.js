@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796765238";
-import {T} from "./i18n.js?v=1796765238";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796775238";
+import {T} from "./i18n.js?v=1796775238";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -295,15 +295,15 @@ function streakInfo(dates){const ds=[...new Set(dates)].sort(),runs=[];let len=0
   if(len)runs.push({len,end:prev});
   const last=runs[runs.length-1],today=almDate(),yest=almDate(Date.now()-864e5);
   return {streak:last&&(last.end===today||last.end===yest)?last.len:0,bonus:runs.reduce((a,r)=>a+Math.floor(r.len/7)*5,0),len:last?last.len:0,end:last?last.end:""}}
-// 🔥 = solved days in a row; one bad day (wrong or missed) is forgiven, two bad days in a row break it.
-// st = solved days in the last run, sd = last solved day, sb = last failed day
-function fireCalc(entries){const good=[...new Set(entries.filter(x=>x.ok===true).map(x=>x.date))].sort(),bad=entries.filter(x=>x.ok!==true&&x.a1!==undefined).map(x=>x.date).sort();
-  let len=0,prev=null;for(const d of good){len=prev&&(Date.parse(d)-Date.parse(prev))<=2*864e5?len+1:1;prev=d}
-  return {st:len,sd:prev||"",sb:bad.length?bad[bad.length-1]:""}}
-function fireAlive(st,sd,sb){if(!st||!sd)return 0;const today=almDate(),end=(sd===today||sb===today)?today:almDate(Date.now()-864e5);
-  return (Date.parse(end)-Date.parse(sd))/864e5<=1?st:0}
-function fireOf(uid,l){if(me&&uid===me.uid&&Object.keys(myDaily).length){const f=fireCalc(Object.values(myDaily));return fireAlive(f.st,f.sd,f.sb)}
-  if(!l)return 0;return fireAlive(l.st||0,l.sd||"",l.sb||"")}
+// 🔥: +1 for every solved day, −2 for every day without a solution (wrong or missed), never below 0.
+// st = value after day sd (last day with an answer); days after sd up to yesterday count as missed.
+function fireCalc(entries){const m={};for(const x of entries){if(x.ok===true)m[x.date]=true;else if(x.a1!==undefined&&!(x.date in m))m[x.date]=false}
+  const ds=Object.keys(m).sort();if(!ds.length)return {st:0,sd:"",sb:""};
+  let v=0;for(let t=Date.parse(ds[0]),e=Date.parse(ds[ds.length-1]);t<=e;t+=864e5){const d=new Date(t).toISOString().slice(0,10);v=m[d]===true?v+1:Math.max(0,v-2)}
+  return {st:v,sd:ds[ds.length-1],sb:""}}
+function fireAlive(st,sd){if(!st||!sd)return 0;const y=Date.parse(almDate(Date.now()-864e5)),missed=Math.max(0,Math.round((y-Date.parse(sd))/864e5));return Math.max(0,st-2*missed)}
+function fireOf(uid,l){if(me&&uid===me.uid&&Object.keys(myDaily).length){const f=fireCalc(Object.values(myDaily));return fireAlive(f.st,f.sd)}
+  if(!l)return 0;return fireAlive(l.st||0,l.sd||"")}
 const fireHtml=n=>n?`<span class="lbf" title="🔥">🔥${n}</span>`:"";
 function dzOf(docs){return docs.filter(x=>x.ok===true).length+streakInfo(docs.map(x=>x.date)).bonus}
 function myDz(){return dzOf(Object.values(myDaily))}
