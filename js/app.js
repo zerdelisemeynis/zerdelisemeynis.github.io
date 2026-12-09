@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796755238";
-import {T} from "./i18n.js?v=1796755238";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796765238";
+import {T} from "./i18n.js?v=1796765238";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -295,15 +295,22 @@ function streakInfo(dates){const ds=[...new Set(dates)].sort(),runs=[];let len=0
   if(len)runs.push({len,end:prev});
   const last=runs[runs.length-1],today=almDate(),yest=almDate(Date.now()-864e5);
   return {streak:last&&(last.end===today||last.end===yest)?last.len:0,bonus:runs.reduce((a,r)=>a+Math.floor(r.len/7)*5,0),len:last?last.len:0,end:last?last.end:""}}
-// live 🔥 of any student: own from daily docs, others from leader (st = last run length, sd = its last day)
-function fireOf(uid,l){if(me&&uid===me.uid)return streakInfo(Object.keys(myDaily)).streak;if(!l||!l.st||!l.sd)return 0;return l.sd===almDate()||l.sd===almDate(Date.now()-864e5)?l.st:0}
+// 🔥 = solved days in a row; one bad day (wrong or missed) is forgiven, two bad days in a row break it.
+// st = solved days in the last run, sd = last solved day, sb = last failed day
+function fireCalc(entries){const good=[...new Set(entries.filter(x=>x.ok===true).map(x=>x.date))].sort(),bad=entries.filter(x=>x.ok!==true&&x.a1!==undefined).map(x=>x.date).sort();
+  let len=0,prev=null;for(const d of good){len=prev&&(Date.parse(d)-Date.parse(prev))<=2*864e5?len+1:1;prev=d}
+  return {st:len,sd:prev||"",sb:bad.length?bad[bad.length-1]:""}}
+function fireAlive(st,sd,sb){if(!st||!sd)return 0;const today=almDate(),end=(sd===today||sb===today)?today:almDate(Date.now()-864e5);
+  return (Date.parse(end)-Date.parse(sd))/864e5<=1?st:0}
+function fireOf(uid,l){if(me&&uid===me.uid&&Object.keys(myDaily).length){const f=fireCalc(Object.values(myDaily));return fireAlive(f.st,f.sd,f.sb)}
+  if(!l)return 0;return fireAlive(l.st||0,l.sd||"",l.sb||"")}
 const fireHtml=n=>n?`<span class="lbf" title="🔥">🔥${n}</span>`:"";
 function dzOf(docs){return docs.filter(x=>x.ok===true).length+streakInfo(docs.map(x=>x.date)).bonus}
 function myDz(){return dzOf(Object.values(myDaily))}
 async function loadMyDaily(){await dailyReady;myDaily={};try{const s=await getDocs(query(collection(db,"daily"),where("uid","==",me.uid)));s.docs.forEach(d=>{const date=d.id.split("__")[0];myDaily[date]={id:d.id,date,...d.data()}})}catch(e){}}
 function dStage(d){if(!d)return "new";if(d.ok===true)return "ok";if(!("a1" in d))return "run1";if(!d.t2)return "offer2";if(!("a2" in d))return "run2";return "fail"}
 function renderDaily(){const c=$("dCard");if(!c)return;const ds=almDate(),q=dailyQ(ds);if(!q){c.hidden=true;return}c.hidden=false;
-  const st=dStage(myDaily[ds]),{streak}=streakInfo(Object.keys(myDaily));
+  const st=dStage(myDaily[ds]),streak=fireOf(me.uid,null);
   const msg={new:"dNew",ok:"dOk",run1:"dInProg",run2:"dInProg",offer2:"dSecond",fail:"dFail"}[st],btn={new:"dGo",run1:"dCont",run2:"dCont",offer2:"dTry2",fail:"dSee"}[st];
   c.className="sheet daily"+(st==="ok"?" done":"");
   c.innerHTML=`<div class="dfire${streak?"":" off"}"><span>🔥</span><b>${streak}</b><small>${esc(tr("dDays"))}</small></div><div class="dtx"><h2>${esc(tr("dTitle"))}</h2><p>${esc(tr(msg))}</p><p class="stat">${esc(tr("dRule"))}</p></div>${btn?`<button class="btn" id="dGo">${esc(tr(btn))}</button>`:""}`;
@@ -805,8 +812,8 @@ async function syncLeaders(){
   for(const [uid,s] of Object.entries(T_stu)){
     const best={};for(const x of T_subs){if(x.uid!==uid||!x.done)continue;const k=T_keys[x.tid];if(!k)continue;best[x.tid]=Math.max(best[x.tid]||0,grade(k.k,x.ans))}
     const correct=Object.values(best).reduce((a,b)=>a+b,0),l=T_lead[uid]||{};
-    const dd=T_daily.filter(x=>x.uid===uid),dz=dzOf(dd),fm=fmOf(uid),si=streakInfo(dd.map(x=>x.date)),st=si.len||0,sd=si.end||"";
-    if(l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz||(l.fm||0)!==fm||(l.st||0)!==st||(l.sd||"")!==sd){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz,fm,st,sd},{merge:true})}catch(er){}}
+    const dd=T_daily.filter(x=>x.uid===uid),dz=dzOf(dd),fm=fmOf(uid),{st,sd,sb}=fireCalc(dd);
+    if(l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz||(l.fm||0)!==fm||(l.st||0)!==st||(l.sd||"")!==sd||(l.sb||"")!==sb){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz,fm,st,sd,sb},{merge:true})}catch(er){}}
   }
 }
 function fmOf(uid){let n=0;for(const x of T_fans){if(x.uid!==uid||!x.q)continue;const k=T_keys[x.tid],i=+x.q.split("__")[1];if(k&&k.k&&eqAns(x.a,arr(k.k)[i]))n++}return n}
