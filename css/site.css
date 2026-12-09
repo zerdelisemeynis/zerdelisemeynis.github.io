@@ -468,3 +468,7 @@ button.mk:active{filter:brightness(.94)}
 .prx{position:relative;z-index:1;display:flex;gap:8px;margin-top:10px}.prx span{flex:1;text-align:center;background:rgba(255,255,255,.16);border-radius:14px;padding:8px;font-size:18px}.prx b{font:800 16px Montserrat,sans-serif;color:#fff}
 #ideaIn{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;font:16px/1.5 Inter,sans-serif;resize:vertical}
 .msg{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}.msg .mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.msg .mh .danger{margin-left:auto}.msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* 🔥 streak in ranking */
+.lbf{flex:none;font:800 14px Montserrat,sans-serif;color:#c2410c;background:#fff1e6;border:1px solid #fed7aa;border-radius:999px;padding:2px 8px;margin-right:6px;white-space:nowrap}
+#rankList li{gap:8px}
+.lb li{grid-template-columns:2em auto minmax(0,1fr) auto auto}.lb li .lbf{margin-right:0}
