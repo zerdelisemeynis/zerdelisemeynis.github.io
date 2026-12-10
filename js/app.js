@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796785238";
-import {T} from "./i18n.js?v=1796785238";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796906717";
+import {T} from "./i18n.js?v=1796906717";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -283,7 +283,7 @@ async function pushSave(){if(!cur||cur.over)return;const r=cur.run;
 async function pushBlurs(r){if(!r.blurs||r.blurs===r.blursSent)return;try{await updateDoc(doc(db,"subs",r.id),{blurs:r.blurs});r.blursSent=r.blurs}catch(e){}}
 function optText(t,i,l){if(isNum(t))return "";const j=L.indexOf(l);if(j<0)return"";return isQ(t)?tr("cmp")[j]:pick(t.q[i].o[j])}
 // ===== Күн есебі / Задача дня =====
-const DSTART=Date.UTC(2026,11,8),D_LIM=[0,300,40];
+const DSTART=Date.UTC(2026,11,8),D_LIM=[0,600,40];
 let DAILY6=[],DAILY5=[],myDaily={},dRun=null,dTick=null;
 const getJ=(u,f)=>fetch(u,{cache:"no-cache"}).then(r=>r.json()).then(d=>f(Array.isArray(d)?d:[])).catch(()=>{});
 const dailyReady=Promise.all([getJ("data/daily.json",d=>DAILY6=d),getJ("data/daily5.json",d=>DAILY5=d)]);
