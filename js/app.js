@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796906717";
-import {T} from "./i18n.js?v=1796906717";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796984878";
+import {T} from "./i18n.js?v=1796984878";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -912,7 +912,7 @@ $("edForm").onsubmit=async e=>{e.preventDefault();const u=edU;if(!u)return;const
 function renderStudents(){
   renderMt();
   keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));keepSel("mvTo",grpOpts("",false));
-  $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=T_loadErr||(T_grpOk?tr("noGroups"):"…");
+  $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=T_loadErr||(T_grpOk?tr("noGroups"):"…");else if([tr("noGroups"),"…"].includes($("tErr").textContent))$("tErr").textContent="";
   {const all=Object.values(T_stu),by={};all.forEach(x=>by[x.group]=(by[x.group]||0)+1);const fgv=$("sFilter").value;
    $("stuCount").innerHTML=`<b>${esc(tr("stuTotal")(fgv?(by[fgv]||0):all.length))}</b>`+(fgv?"":`<div class="gcount">${Object.entries(by).sort((a,b)=>String(T_grp[a[0]]||"").localeCompare(String(T_grp[b[0]]||""))).map(([g,n])=>`<span>${esc(T_grp[g]||"?")}: <b>${n}</b></span>`).join("")}</div>`)}
   const fg=$("sFilter").value,rows=Object.entries(T_stu).filter(([u,s])=>!fg||s.group===fg).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
@@ -1116,3 +1116,8 @@ $("impGo").onclick=async()=>{
 
 applyLang();
 getDoc(doc(db,"config","site")).then(d=>{const w=d.exists()&&String(d.data().wa||"").replace(/\D/g,"");if(w){$("waBtn").href="https://wa.me/"+w;$("waBtn").hidden=false;$("mWa").href="https://wa.me/"+w;$("mWa").hidden=false;if(profile&&!$("vHome").hidden)renderHome();$("waNum").value=w}}).catch(()=>{});
+
+// night mode
+(()=>{const b=document.getElementById("thmBtn");if(!b)return;const set=d=>{document.documentElement.dataset.theme=d?"dark":"";b.textContent=d?"☀️":"🌙"};
+set(document.documentElement.dataset.theme==="dark");
+b.onclick=()=>{const d=document.documentElement.dataset.theme!=="dark";set(d);try{localStorage.setItem("theme",d?"dark":"light")}catch(e){}}})();

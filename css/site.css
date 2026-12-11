@@ -472,3 +472,28 @@ button.mk:active{filter:brightness(.94)}
 .lbf{flex:none;font:800 14px Montserrat,sans-serif;color:#c2410c;background:#fff1e6;border:1px solid #fed7aa;border-radius:999px;padding:2px 8px;margin-right:6px;white-space:nowrap}
 #rankList li{gap:8px}
 .lb li{grid-template-columns:2em auto minmax(0,1fr) auto auto}.lb li .lbf{margin-right:0}
+
+/* ---------- night mode ---------- */
+.thm{min-height:44px;width:44px;padding:0;border-radius:999px;background:var(--co2);font-size:20px;line-height:1;flex:none}
+.top .wrap{gap:8px}
+html[data-theme=dark]{color-scheme:dark;--bg:#0e1611;--sheet:#17231a;--ink:#e4eedb;--mute:#9cb092;--line:#2c3e2e;--co:#5f9e1a;--co2:#223322;--coral:#ff7a6b;--ok:#43d184;--amber:#ffb557;--amberbg:#3a2a12}
+html[data-theme=dark] .link{color:#9bd34a}
+html[data-theme=dark] :is(.top,.mi,.mp,.mlang,.mout,.dclose,.pstats .wide,.pshare,.hwdate,.kpad button,.resTop,#edForm,.qbox,.fstats div,.gcard,.tsq,.sw i::after){background:var(--sheet)}
+html[data-theme=dark] :is(.seg,.tbtn,.mbtn,.rank li:nth-child(-n+3),.zpbox,.lb li:nth-child(-n+3),.lb li.creator~li:nth-child(-n+4),.upl,.st-none,.kpad .kdel,.icons button.locked){background:var(--co2)}
+html[data-theme=dark] :is(.seg button,.tbtn,.mbtn,.pstats .wide b,.pshare,.mtp b,.rxb.on){color:#a9dc5c}
+html[data-theme=dark] :is(.zpbox,.upl){border-color:var(--line)}
+html[data-theme=dark] :is(.st-checked,.gcard.good,#dOpts .opt.right,#fOpts .opt.right){background:#163824}
+html[data-theme=dark] :is(.st-redo,.gcard.bad,#fOpts .opt.bad){background:#3d1c1a}
+html[data-theme=dark] .zpbtns .on{background:#12304a}
+html[data-theme=dark] .daily{background:linear-gradient(135deg,#2d2312,var(--sheet));border-color:#5a4520}
+html[data-theme=dark] .fcard{background:linear-gradient(135deg,#1e3318,var(--sheet));border-color:#35502a}
+html[data-theme=dark] .lbf{background:#3a2012;border-color:#6b3a1c;color:#ffb07a}
+html[data-theme=dark] :is(.prh,.icons button small.lk){color:#e8c25a}
+html[data-theme=dark] .tc .ic.t{color:var(--ink)}
+html[data-theme=dark] .mout{border-color:#6b2f2a}
+html[data-theme=dark] .rxb.on{border-color:var(--line)}
+html[data-theme=dark] .sw i{background:#3a4a3a}
+html[data-theme=dark] :is(.qimg,.lbx img,.thumbs .th){background:#fff}
+html[data-theme=dark] .av.big{box-shadow:0 0 0 3px var(--sheet),0 0 0 5px #a2d20d}
+html[data-theme=dark] img.mark{filter:brightness(1.15)}
+html[data-theme=dark] .opt.right{background:#163824}
