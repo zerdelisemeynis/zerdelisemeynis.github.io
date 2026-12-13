@@ -294,12 +294,12 @@ body.authed .wa{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .bfire{animation:flick .9s ease-in-out infinite alternate}
 @keyframes flick{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.12) rotate(3deg)}}
-.bfire::before,.bfire::after{content:"";position:absolute;left:45%;bottom:70%;width:4px;height:4px;border-radius:50%;background:#ffd54a;box-shadow:0 0 4px 1px #ff9a1f;animation:spark 1.2s ease-out infinite}
+.bfire::before,.bfire::after{display:none;content:"";position:absolute;left:45%;bottom:70%;width:4px;height:4px;border-radius:50%;background:#ffd54a;box-shadow:0 0 4px 1px #ff9a1f;animation:spark 1.2s ease-out infinite}
 .bfire::after{left:62%;width:3px;height:3px;animation-delay:.6s}
 @keyframes spark{0%{transform:translate(0,0);opacity:1}100%{transform:translate(6px,-16px);opacity:0}}
 .bwind{animation:blow 1.6s ease-in-out infinite}
 @keyframes blow{0%,100%{transform:translateX(0) scaleX(1)}50%{transform:translateX(3px) scaleX(1.08)}}
-.bwind::after{content:"";position:absolute;left:100%;top:35%;width:12px;height:2px;border-radius:2px;background:currentColor;opacity:.5;box-shadow:2px 6px 0 -0px rgba(120,160,200,.6);color:#7aa7d6;animation:gust 1.6s ease-in-out infinite}
+.bwind::after{display:none;content:"";position:absolute;left:100%;top:35%;width:12px;height:2px;border-radius:2px;background:currentColor;opacity:.5;box-shadow:2px 6px 0 -0px rgba(120,160,200,.6);color:#7aa7d6;animation:gust 1.6s ease-in-out infinite}
 @keyframes gust{0%{transform:translateX(-4px);opacity:0}40%{opacity:.8}100%{transform:translateX(8px);opacity:0}}
 .btx{position:relative;overflow:hidden;display:inline-block;font:900 italic .78em/1 Montserrat,sans-serif;letter-spacing:.3px;padding:.2em .42em .22em;border-radius:.45em;color:#fff;transform:rotate(-5deg);vertical-align:.1em;
   box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.25);text-shadow:0 1px 0 rgba(0,0,0,.45);background-size:220% 220%;animation:g67 3s ease-in-out infinite}
@@ -563,3 +563,55 @@ html[data-theme=dark] .wallprev.hasw{background-image:linear-gradient(90deg,rgba
 .icons button.prem.pbsnow:not(.locked){background:linear-gradient(160deg,#ffffff,#cfe8ff);border-color:#8cc3f2;box-shadow:0 0 12px rgba(120,180,255,.45)}
 .icons button.prem.pbsnow small{color:#1d5f94}
 @media (prefers-reduced-motion:reduce){.bsnow,.ico.pbsnow .bem::before,.ico.pbsnow .bem::after{animation:none}}
+
+/* 🔥 sparks that fly out of the badge */
+.bem .bg{display:inline-block}
+.bfire .bg{animation:flick .9s ease-in-out infinite alternate;transform-origin:50% 90%}
+.bfire{animation:none}
+.bfire .sp{position:absolute;left:42%;top:5%;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0,#ffd84a 45%,#ff8a1f 100%);box-shadow:0 0 8px 3px rgba(255,140,30,.85);pointer-events:none;opacity:0;z-index:5;animation:spk 2s cubic-bezier(.15,.7,.35,1) infinite}
+.bfire .s1{--dx:-40px;--dy:-50px;animation-delay:0.14s;width:5px;height:5px}
+.bfire .s2{--dx:30px;--dy:-62px;animation-delay:0.28s;width:8px;height:8px}
+.bfire .s3{--dx:70px;--dy:-30px;animation-delay:0.42s;width:8px;height:8px}
+.bfire .s4{--dx:-70px;--dy:-20px;animation-delay:0.56s;width:5px;height:5px}
+.bfire .s5{--dx:10px;--dy:-90px;animation-delay:0.7s;width:6px;height:6px}
+.bfire .s6{--dx:110px;--dy:-60px;animation-delay:0.84s;width:8px;height:8px}
+.bfire .s7{--dx:-100px;--dy:-70px;animation-delay:0.98s;width:7px;height:7px}
+.bfire .s8{--dx:50px;--dy:30px;animation-delay:1.12s;width:8px;height:8px}
+.bfire .s9{--dx:-30px;--dy:40px;animation-delay:1.26s;width:4px;height:4px}
+.bfire .s10{--dx:140px;--dy:-10px;animation-delay:1.4s;width:8px;height:8px}
+.bfire .s11{--dx:-130px;--dy:10px;animation-delay:1.54s;width:4px;height:4px}
+.bfire .s12{--dx:80px;--dy:-100px;animation-delay:1.68s;width:7px;height:7px}
+.bfire .s13{--dx:-60px;--dy:-110px;animation-delay:1.82s;width:6px;height:6px}
+.bfire .s14{--dx:20px;--dy:60px;animation-delay:1.96s;width:8px;height:8px}
+@keyframes spk{0%{transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}60%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+/* 🌬️ blows into the ear (to the left, toward the avatar) */
+.bwind{animation:none}
+.bwind .bg{transform:scaleX(-1);animation:blowL 1.4s ease-in-out infinite}
+@keyframes blowL{0%,100%{transform:scaleX(-1) translateX(0) scale(1)}45%{transform:scaleX(-1) translateX(-2px) scale(1.15,1)}55%{transform:scaleX(-1) translateX(-3px) scale(1.2,.95)}}
+.bwind .gu{position:absolute;right:70%;height:2.5px;border-radius:3px;background:linear-gradient(90deg,rgba(140,195,245,0),#8cc3f5 60%,#cfe8ff);pointer-events:none;opacity:0;z-index:5;animation:gustL 1.4s ease-out infinite}
+.bwind .g1{top:20%;width:18px;animation-delay:.5s}
+.bwind .g2{top:45%;width:26px;animation-delay:.6s}
+.bwind .g3{top:70%;width:14px;animation-delay:.72s}
+.bwind .g4{top:35%;width:10px;animation-delay:.85s}
+@keyframes gustL{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(-58px,-16px) scaleX(1.6);opacity:0}}
+.lb li.windy .av{animation:earblow 1.4s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes earblow{0%,40%,100%{transform:none}55%{transform:translateX(-2px) rotate(-6deg)}65%{transform:translateX(-1px) rotate(-3deg)}75%{transform:translateX(-2px) rotate(-7deg)}}
+.icons button .bfire .sp,.icons button .bwind .gu{display:none}
+@media (prefers-reduced-motion:reduce){.bfire .sp,.bwind .gu,.bfire .bg,.bwind .bg,.lb li.windy .av{animation:none}}
+.lb li.fiery,.lb li.windy{position:relative;z-index:3}
+.lb li.fiery .ico.pbfire{animation:pshine 3.2s ease-in-out infinite,pglow-f .7s ease-in-out infinite alternate}
+.bwind .gu{height:3px}
+.bwind .g2{width:32px}
+@keyframes earblow{0%,40%,100%{transform:none}52%{transform:translateX(-3px) rotate(-9deg)}60%{transform:translateX(-1px) rotate(-4deg)}68%{transform:translateX(-3px) rotate(-10deg)}80%{transform:translateX(-1px) rotate(-3deg)}}
+/* wallpaper v2: brighter, text stays readable */
+.lb li.hasw{background-image:linear-gradient(90deg,rgba(246,250,238,.82) 0%,rgba(246,250,238,.55) 38%,rgba(246,250,238,.08) 75%,rgba(246,250,238,0) 100%),var(--wall)}
+.lb li.hasw .fn{text-shadow:0 0 6px #fff,0 0 2px #fff}
+.lb li.hasw .stat,.lb li.hasw .nick{text-shadow:0 0 5px #fff,0 0 2px #fff}
+.lb li.hasw::before{text-shadow:0 0 5px #fff}
+html[data-theme=dark] .lb li.hasw{background-image:linear-gradient(90deg,rgba(23,35,26,.85) 0%,rgba(23,35,26,.55) 38%,rgba(23,35,26,.08) 75%,rgba(23,35,26,0) 100%),var(--wall)}
+html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,0 0 2px #000}
+/* profile card: wallpaper as a banner on top, fading into the green card */
+.pcard.hasw{background:linear-gradient(180deg,rgba(59,102,9,0) 0,rgba(59,102,9,0) 70px,rgba(70,120,12,.92) 150px,#4a7d0e 190px) top/100% 100% no-repeat,var(--wall) top/100% 190px no-repeat,linear-gradient(150deg,#5d9a14,#3b6609)}
+.pcard.hasw .pcTop{padding-top:64px}
+.pcard.hasw .pname,.pcard.hasw .pgrp{text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.pcard.hasw .av{box-shadow:0 0 0 4px #a2d20d,0 6px 18px rgba(0,0,0,.35)}
