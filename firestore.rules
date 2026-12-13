@@ -61,7 +61,8 @@ service cloud.firestore {
     // фарм: состояние ученика
     match /farm/{uid} {
       function fok() {
-        return nd().keys().hasOnly(['uid','cur','st','d','sec','blk']) && nd().uid == uid
+        return nd().keys().hasOnly(['uid','cur','st','d','sec','blk','fq','cd']) && nd().uid == uid
+          && (!('fq' in nd()) || nd().fq is int)
           && (!('sec' in nd()) || (nd().sec is int && nd().sec >= 0))
           && (!('cur' in nd()) || (nd().cur is string && nd().cur.size() < 80));
       }
@@ -69,10 +70,12 @@ service cloud.firestore {
       allow write: if isTeacher();
       allow create: if mine(uid) && isStudent() && fok()
         && (!('st' in nd()) || nd().st == request.time)
-        && (!('blk' in nd()) || nd().blk == today());
+        && (!('blk' in nd()) || nd().blk == today())
+        && (!('cd' in nd()) || nd().cd > request.time);
       allow update: if mine(uid) && fok()
         && (!('st' in nd()) || nd().st == request.time || nd().st == resource.data.get('st', null))
-        && (nd().get('blk', '') == resource.data.get('blk', '') || nd().get('blk', '') == today());
+        && (nd().get('blk', '') == resource.data.get('blk', '') || nd().get('blk', '') == today())
+        && (nd().get('cd', null) == resource.data.get('cd', null) || nd().cd > request.time);
     }
     // фарм: ответы (один раз на вопрос, изменить нельзя)
     match /fans/{id} {
@@ -81,6 +84,7 @@ service cloud.firestore {
       allow create: if isStudent() && id == request.auth.uid + '__' + nd().q
         && nd().keys().hasOnly(['uid','q','tid','a','d','t']) && nd().uid == request.auth.uid
         && nd().a is string && nd().a.size() <= 12 && nd().t == request.time && fd().get('cur', '') == nd().q
+        && (!('cd' in fd()) || request.time >= fd().cd)
         && (nd().a == '' || (fd().get('blk', '') != today() && request.time <= fd().st + duration.value(210, 's')));
       allow update: if signed() && resource.data.uid == request.auth.uid && !('ok' in resource.data)
         && nd().diff(resource.data).affectedKeys().hasOnly(['ok']) && nd().ok is bool;

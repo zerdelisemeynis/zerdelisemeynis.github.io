@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797169693";
-import {T} from "./i18n.js?v=1797169693";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797170332";
+import {T} from "./i18n.js?v=1797170332";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -496,7 +496,10 @@ $("gAgain").onclick=()=>{if(G)openGame(G.t.id)};
 $("gBack").onclick=()=>$("gQuit").click();
 
 /* ---------- farm (student) ---------- */
-const FARM_ON=true,FARM_DAY=7200,FARM_Q=180,FGRACE=3;
+const FARM_ON=true,FARM_DAY=7200,FARM_Q=180,FGRACE=3,FFAST=5,FSTREAK=3,FCOOL=600;
+const tsMs=v=>v?(typeof v.toMillis==="function"?v.toMillis():+new Date(v)):0;
+const fCoolLeft=()=>Math.max(0,(tsMs(farmSt.cd)-Date.now())/1000);
+let fCardTick=null;
 let farmSt={},fAns={},fRun=null,fTick=null,fFlash="";
 const fDocId=q=>me.uid+"__"+q;
 const shh=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0};
@@ -512,7 +515,7 @@ async function loadMyFarm(){farmSt={};fAns={};
   if(c&&!fAns[c]){try{await fCommit(c,"")}catch(e){}
     if(farmSt.d===almDate()&&!fBlocked()){try{await fSetSt({blk:almDate()})}catch(e){}fFlash="fBlkNow"}}}
 function farmPool(){const g=myGrade(),out=[];
-  for(const t of TESTS){const c=cfg[t.id];if(!c||!c.fk||!Array.isArray(c.fg)||!c.fg.includes(g))continue;
+  for(const t of TESTS){const c=cfg[t.id];if(t.sec!=="farm"||!c||!c.fk||!Array.isArray(c.fg)||!c.fg.includes(g))continue;
     if(mySubs.some(x=>x.tid===t.id))continue;
     t.q.forEach((q,i)=>{const id=t.id+"__"+i;if(!fAns[id])out.push(id)})}
   return out.sort((a,b)=>shh(me.uid+a)-shh(me.uid+b))}
@@ -520,12 +523,13 @@ async function fSetSt(o){await setDoc(doc(db,"farm",me.uid),{uid:me.uid,...o},{m
 async function fCommit(id,a){await setDoc(doc(db,"fans",fDocId(id)),{uid:me.uid,q:id,tid:id.split("__")[0],a,d:almDate(),t:serverTimestamp()});fAns[id]={uid:me.uid,q:id,a,d:almDate()}}
 function renderFarmCard(){const box=$("sFarm");const st=fTodayStat(),used=Math.round(fUsed()/60);
   let msg="",btn="";
-  if(fBlocked())msg=tr(fFlash==="fBlkNow"?"fBlkNow":"fBlk");else if(fUsed()>=FARM_DAY)msg=tr("fTime");else if(!farmPool().length)msg=tr("fNone");else btn=st.a?"fCont":"fGo";
+  clearInterval(fCardTick);const cl=fCoolLeft();
+  if(fBlocked())msg=tr(fFlash==="fBlkNow"?"fBlkNow":"fBlk");else if(fUsed()>=FARM_DAY)msg=tr("fTime");else if(cl>0){msg=tr("fCool")(mmss(cl));fCardTick=setInterval(()=>{if($("sFarm").hidden||$("vHome").hidden){clearInterval(fCardTick);return}if(fCoolLeft()<=0){renderFarmCard();return}const m=document.querySelector("#sFarm .fmsg");if(m)m.textContent=tr("fCool")(mmss(fCoolLeft()))},1000)}else if(fUsed()>=FARM_DAY)msg=tr("fTime");else if(!farmPool().length)msg=tr("fNone");else btn=st.a?"fCont":"fGo";
   box.innerHTML=`<section class="sheet fcard"><h2>⚡ ${esc(tr("fH"))}</h2><p class="stat">${esc(tr("fP"))}</p>
     <div class="fstats"><div><b>${myFm()}</b><span>${esc(tr("fmTotal"))}</span></div><div><b>${st.c}<small>/${st.a}</small></b><span>${esc(tr("fmToday"))}</span></div><div><b>${used}<small>/120</small></b><span>мин</span></div></div>
     ${msg?`<p class="fmsg${fBlocked()?" bad":""}">${esc(msg)}</p>`:""}${btn?`<button class="btn" id="fGo">${esc(tr(btn))}</button>`:""}</section>`;
   const b=$("fGo");if(b)b.onclick=openFarm}
-function openFarm(){if(fBlocked()||fUsed()>=FARM_DAY)return;fFlash="";
+function openFarm(){if(fBlocked()||fUsed()>=FARM_DAY||fCoolLeft()>0)return;fFlash="";
   fRun={base:fUsed(),acc:0,last:Date.now(),q:null,maxA:0,flushAt:Date.now()};
   show("vFarm");const w=$("fwm");{const d=new Date(),txt=(profile&&profile.name||"")+" · "+String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0");w.innerHTML=Array(40).fill(`<span>${esc(txt)}</span>`).join("")}
   clearInterval(fTick);fTick=setInterval(fTickF,250);fNextQ()}
@@ -539,7 +543,7 @@ function fTickF(){if(!fRun)return;const now=Date.now();
   if(now-fRun.flushAt>30000)fFlush()}
 async function fFlush(){if(!fRun)return;fRun.flushAt=Date.now();const sec=Math.round(fUsedNow());try{await fSetSt({d:almDate(),sec})}catch(e){}}
 async function fNextQ(){if(!fRun)return;const r=fRun;
-  if(fBlocked())return fExit();if(fUsedNow()>=FARM_DAY)return fExit();
+  if(fBlocked()||fCoolLeft()>0)return fExit();if(fUsedNow()>=FARM_DAY)return fExit();
   const pool=farmPool();if(!pool.length)return fExit();
   const id=pool[0],[tid,si]=id.split("__"),t=T_by(tid),i=+si;if(!t)return fExit();
   $("fMsg").textContent=tr("loading");$("fMsg").className="dmsg";$("fSol").hidden=true;$("fNext").hidden=true;$("fSend").hidden=true;$("fOpts").innerHTML="";$("fQt").innerHTML="";$("fNumRow").hidden=true;$("fAb").hidden=true;$("fImg").hidden=true;$("fTask").hidden=true;
@@ -563,8 +567,12 @@ $("fKpad").addEventListener("click",e=>{const b=e.target.closest("button[data-k]
 async function fSubmit(timeUp){const r=fRun&&fRun.q;if(!r||r.done||r.busy)return;const num=isNum(r.t);
   const a=timeUp?"":(num?normNum($("fNumIn").value).slice(0,12):(r.sel||""));
   if(!timeUp&&(blank(a)||a==="-")){$("fMsg").textContent=tr("fPick");return}
+  const think=(Date.now()-r.at)/1000;
   r.busy=true;$("fSend").hidden=true;$("fMsg").textContent=tr("loading");
   try{await fCommit(r.id,a)}catch(er){r.busy=false;$("fSend").hidden=false;$("fMsg").textContent=errText(er);return}
+  if(!timeUp){let fq=think<FFAST?(farmSt.fq||0)+1:0;
+    if(fq>=FSTREAK){fq=0;r.cool=true;fRun.base+=FCOOL;try{await fSetSt({fq,cd:new Date(Date.now()+FCOOL*1000),d:almDate(),sec:Math.round(fUsedNow())})}catch(e){farmSt.cd=new Date(Date.now()+FCOOL*1000)}}
+    else if(fq!==(farmSt.fq||0)){try{await fSetSt({fq})}catch(e){farmSt.fq=fq}}}
   r.done=true;r.busy=false;if(num)$("fNumIn").disabled=true;$("fClock").textContent="";$("fClock").classList.remove("low");
   let kd=null;try{const d=await getDoc(doc(db,"fkey",r.id));if(d.exists())kd=d.data()}catch(e){}
   if(!kd){$("fMsg").textContent="";fShowNext();return}
@@ -574,9 +582,9 @@ async function fSubmit(timeUp){const r=fRun&&fRun.q;if(!r||r.done||r.busy)return
   $("fMsg").className="dmsg "+(ok?"ok":"bad");$("fMsg").innerHTML=ok?esc(tr("fRight")):(timeUp?esc(tr("fTimeUp"))+" ":"")+esc(tr("fWrong")("")).replace(/\s*$/,"")+" "+fmt(lab);
   if(!ok&&kd.sol){$("fSol").innerHTML=`<b>${esc(tr("solH"))}</b>${fmt(pick(kd.sol))}`;$("fSol").hidden=false}
   fShowNext()}
-function fShowNext(){$("fNext").hidden=false;fFlush()}
+function fShowNext(){const r=fRun&&fRun.q;if(r&&r.cool){$("fNext").hidden=false;$("fNext").textContent=tr("fCoolBtn");const m=document.createElement("p");m.className="dmsg bad";m.textContent=tr("fCoolNow");$("fSol").after(m);r.coolMsg=m}else{$("fNext").hidden=false;$("fNext").textContent=tr("fNext")}fFlush()}
 $("fSend").onclick=()=>fSubmit(false);
-$("fNext").onclick=()=>fNextQ();
+$("fNext").onclick=()=>{const r=fRun&&fRun.q;if(r&&r.coolMsg)r.coolMsg.remove();fNextQ()};
 $("fPauseB").onclick=()=>{const r=fRun&&fRun.q;if(r&&!r.done){dialog(tr("fPauseQ"),tr("fPauseP"),tr("fPause"),async()=>{try{await fCommit(r.id,"")}catch(e){}r.done=true;fExit()});return}fExit()};
 async function fExit(){if(!fRun)return;clearInterval(fTick);await fFlush();fRun=null;show("vHome");tab="farm";renderHome()}
 async function fBlockNow(){const r=fRun&&fRun.q;if(!r||r.done||r.blocking)return;r.blocking=true;r.done=true;
@@ -1064,7 +1072,6 @@ function renderTests(){tsFill();const list=tsList(),grp=$("tsGroup").value;
       ${open?`<div class="tbody">
       <div class="filters"><label class="f"><span>${esc(tr("tNameL"))}</span><input data-tn="${id}" maxlength="80" value="${esc(c.name||"")}" placeholder="${esc(pick(t.title))}"></label>
       <label class="f"><span>${esc(tr("tsMin"))}</span><input data-tmin="${id}" type="number" inputmode="numeric" min="0" max="300" value="${c.min||0}"></label></div>
-      <div class="chk fgrow"><span class="stat">${esc(tr("fgL"))}</span>${[4,5,6].map(g=>`<label><input type="checkbox" data-fg="${esc(id)}" value="${g}"${(c.fg||[]).includes(g)?" checked":""}> ${esc(tr("gradeS")(g))}</label>`).join("")}</div>
       <p class="stat">${esc(tr("groupsFor"))}</p>
       <div class="chk">${Object.keys(T_grp).length?`<label class="all"><input type="checkbox" data-tga="${id}"${Object.keys(T_grp).every(g=>gs.includes(g))?" checked":""}> <b>${esc(tr("allGroups"))}</b></label>`:""}${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([g,n])=>`<label><input type="checkbox" data-tg="${id}" value="${esc(g)}"${gs.includes(g)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>
       ${t.src?`<p class="stat">${esc(tr("src"))}: ${esc(t.src)}</p>`:""}
@@ -1108,6 +1115,7 @@ $("impGo").onclick=async()=>{
       if(v.hwAns){await setDoc(doc(db,"keys",id),{hwAns:v.hwAns});n++;continue}
       const test=T_by(id);if(!test)continue;
       await setDoc(doc(db,"keys",id),{k:v.k,sol:v.sol||[],fixes:v.fixes||[]});if((T_cfg[id]||{}).fk)refk.push(id);
+      if(test.sec==="farm"){t[id]={fg:[test.grade||5],fk:true,min:0};refk.push(id);n++;continue}
       const c=T_cfg[id]||{},fresh=!T_cfg[id]&&test.grade;t[id]={min:c.minEd?c.min:(test.min||0),active:fresh?true:(c.active??false),groups:fresh?Object.keys(T_grp).filter(g=>gradeRaw(T_grp[g])===test.grade):(c.groups||[])};n++}
     await setDoc(doc(db,"config","tests"),{t},{merge:true});
     $("impMsg").textContent=tr("impOk")(n);$("impKey").value="";await loadTeacherKeys();for(const id of refk)await writeFkeys(id);
