@@ -539,3 +539,27 @@ html[data-theme=dark] .wallprev.hasw{background-image:linear-gradient(90deg,rgba
 .lb .sub{padding:3px 0 3px 3px}
 .ico.prem{padding:2px 8px;line-height:1}
 .ico.prem .bem{font-size:.86em}
+/* ☃️ snowman: waddles, waddles… and falls */
+.bsnow{display:inline-block;transform-origin:50% 92%;animation:snowwalk 4.2s ease-in-out infinite;filter:drop-shadow(0 0 2px rgba(150,200,255,.9))}
+@keyframes snowwalk{
+0%{transform:translateX(-3px) rotate(0)}
+8%{transform:translateX(-2px) rotate(-10deg)}
+16%{transform:translateX(-1px) rotate(10deg)}
+24%{transform:translateX(0) rotate(-10deg)}
+32%{transform:translateX(1px) rotate(10deg)}
+40%{transform:translateX(2px) rotate(-10deg)}
+48%{transform:translateX(3px) rotate(8deg)}
+54%{transform:translateX(4px) rotate(-14deg)}
+60%{transform:translateX(5px) rotate(70deg) translateY(-1px)}
+64%{transform:translateX(5px) rotate(90deg) translateY(1px)}
+67%{transform:translateX(5px) rotate(84deg)}
+70%,84%{transform:translateX(5px) rotate(90deg)}
+92%{transform:translateX(1px) rotate(-6deg)}
+100%{transform:translateX(-3px) rotate(0)}}
+.ico.pbsnow{--pbg:linear-gradient(160deg,#ffffff,#dff0ff 55%,#a9d4ff);box-shadow:0 0 0 1.5px #8cc3f2,0 0 8px rgba(120,180,255,.55);animation:pshine 3.2s ease-in-out infinite,pglow-w 2.2s ease-in-out infinite;overflow:visible}
+.ico.pbsnow .bem::before{content:"❄";position:absolute;left:-6px;top:-4px;font-size:7px;color:#7fb8ec;animation:flake 2.8s linear infinite;opacity:0}
+.ico.pbsnow .bem::after{content:"❄";position:absolute;right:-6px;top:-4px;font-size:6px;color:#9cc9f2;animation:flake 2.8s linear 1.4s infinite;opacity:0}
+@keyframes flake{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(20px) rotate(180deg);opacity:0}}
+.icons button.prem.pbsnow:not(.locked){background:linear-gradient(160deg,#ffffff,#cfe8ff);border-color:#8cc3f2;box-shadow:0 0 12px rgba(120,180,255,.45)}
+.icons button.prem.pbsnow small{color:#1d5f94}
+@media (prefers-reduced-motion:reduce){.bsnow,.ico.pbsnow .bem::before,.ico.pbsnow .bem::after{animation:none}}
