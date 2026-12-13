@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1796984878";
-import {T} from "./i18n.js?v=1796984878";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797169693";
+import {T} from "./i18n.js?v=1797169693";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -205,7 +205,7 @@ function renderHome(){
   const vis=t=>cfg[t.id]&&cfg[t.id].active&&(cfg[t.id].groups||[]).includes(profile.group);
   const g6=myGrade()>=6,has={hw:HWF.length>0,topic:TESTS.some(t=>t.sec==="topic"&&vis(t)),extra:TESTS.some(t=>t.sec==="extra"&&vis(t)),math:g6||TESTS.some(t=>t.sec==="math"&&vis(t)),quant:g6||TESTS.some(t=>t.sec==="quant"&&vis(t))};
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>{const k=b.dataset.tab;b.hidden=k in has&&!has[k]});
-  has.farm=FARM_ON;
+  has.farm=FARM_ON&&TESTS.some(t=>{const c=cfg[t.id];return c&&c.fk&&Array.isArray(c.fg)&&c.fg.includes(myGrade())});
   if(tab in has&&!has[tab])tab=g6?"math":has.extra?"extra":has.topic?"topic":"rank";
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
   $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("sFarm").hidden=tab!=="farm";$("tests").hidden=tab==="rank"||tab==="hw"||tab==="farm";
@@ -496,7 +496,7 @@ $("gAgain").onclick=()=>{if(G)openGame(G.t.id)};
 $("gBack").onclick=()=>$("gQuit").click();
 
 /* ---------- farm (student) ---------- */
-const FARM_ON=false,FARM_DAY=7200,FARM_Q=180,FGRACE=3;
+const FARM_ON=true,FARM_DAY=7200,FARM_Q=180,FGRACE=3;
 let farmSt={},fAns={},fRun=null,fTick=null,fFlash="";
 const fDocId=q=>me.uid+"__"+q;
 const shh=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0};
@@ -1064,6 +1064,7 @@ function renderTests(){tsFill();const list=tsList(),grp=$("tsGroup").value;
       ${open?`<div class="tbody">
       <div class="filters"><label class="f"><span>${esc(tr("tNameL"))}</span><input data-tn="${id}" maxlength="80" value="${esc(c.name||"")}" placeholder="${esc(pick(t.title))}"></label>
       <label class="f"><span>${esc(tr("tsMin"))}</span><input data-tmin="${id}" type="number" inputmode="numeric" min="0" max="300" value="${c.min||0}"></label></div>
+      <div class="chk fgrow"><span class="stat">${esc(tr("fgL"))}</span>${[4,5,6].map(g=>`<label><input type="checkbox" data-fg="${esc(id)}" value="${g}"${(c.fg||[]).includes(g)?" checked":""}> ${esc(tr("gradeS")(g))}</label>`).join("")}</div>
       <p class="stat">${esc(tr("groupsFor"))}</p>
       <div class="chk">${Object.keys(T_grp).length?`<label class="all"><input type="checkbox" data-tga="${id}"${Object.keys(T_grp).every(g=>gs.includes(g))?" checked":""}> <b>${esc(tr("allGroups"))}</b></label>`:""}${Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([g,n])=>`<label><input type="checkbox" data-tg="${id}" value="${esc(g)}"${gs.includes(g)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`}</div>
       ${t.src?`<p class="stat">${esc(tr("src"))}: ${esc(t.src)}</p>`:""}
