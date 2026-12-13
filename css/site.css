@@ -289,7 +289,8 @@ body.authed .wa{display:none}
 .pfbox .dclose{justify-self:end}
 /* premium animated badges */
 .bem{display:inline-block;position:relative;line-height:1}
-.bspin{animation:spin 4s linear infinite}
+.bspin{display:inline-block;filter:saturate(1.25) brightness(1.08);animation:bloom 2.6s ease-in-out infinite}
+@keyframes bloom{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .bfire{animation:flick .9s ease-in-out infinite alternate}
 @keyframes flick{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.12) rotate(3deg)}}
