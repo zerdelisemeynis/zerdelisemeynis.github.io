@@ -809,21 +809,70 @@ html,body{overflow-x:clip}
 .dfly .dtail{position:relative;flex:none;width:14px;height:12px;margin-left:-3px;font-style:normal;background:linear-gradient(90deg,#e2412a,#ff8a3d);clip-path:polygon(100% 35%,0 0,22% 50%,0 100%,100% 65%);animation:dsegw .6s ease-in-out infinite alternate;animation-delay:calc(var(--k) * -.09s)}
 @keyframes dsegw{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
 @keyframes dlegk{to{transform:rotate(-22deg)}}
-/* AURA / SIGMA / LEGEND: the whole row shimmers to match */
-.lb li.auray,.lb li.sigmy,.lb li.legy{background-size:300% 300%;animation:rowflow 6s ease-in-out infinite}
-@keyframes rowflow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.lb li.auray:not(.hasw){background-image:linear-gradient(120deg,#f3e8ff,#d4f6fb 30%,#fbe2fd 55%,#e6dcff 80%,#d4f6fb)}
-.lb li.auray{box-shadow:0 0 0 2px #b98cf7,0 0 16px rgba(167,139,250,.55);animation:rowflow 6s ease-in-out infinite,auraglow 3s ease-in-out infinite}
-@keyframes auraglow{50%{box-shadow:0 0 0 2px #67e0f0,0 0 26px rgba(103,224,240,.65)}}
-.lb li.sigmy:not(.hasw){background-image:linear-gradient(120deg,#eef1f5,#cfd6df 25%,#f8fafc 45%,#b8c2cf 65%,#eef1f5)}
-.lb li.sigmy{box-shadow:0 0 0 2px #475569,0 3px 12px rgba(15,23,42,.35);animation:rowflow 5s ease-in-out infinite}
-.lb li.sigmy::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.75) 50%,transparent 58%) 0 0/250% 100% no-repeat;animation:rshine 3.4s ease-in-out infinite}
-.lb li.legy:not(.hasw){background-image:linear-gradient(110deg,#ffe1e1,#fff1d6 17%,#dcfce7 34%,#dbeafe 51%,#f3e8ff 68%,#ffe1e1 85%,#fff1d6)}
-.lb li.legy{background-size:400% 100%;animation:legflow 8s linear infinite;isolation:isolate}
-@keyframes legflow{to{background-position:400% 0}}
-.lb li.legy::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2.5px;pointer-events:none;z-index:-1;
- background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7,#ef4444) 0 0/300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rainbow 3s linear infinite}
-.lb li.legy{box-shadow:0 0 16px rgba(168,85,247,.45)}
-html[data-theme=dark] .lb li.auray:not(.hasw){background-image:linear-gradient(120deg,#2a1747,#123a44 30%,#3a1645 55%,#231a4d 80%,#123a44)}
-html[data-theme=dark] .lb li.sigmy:not(.hasw){background-image:linear-gradient(120deg,#1e2530,#344050 25%,#141a22 45%,#3d4a5c 65%,#1e2530)}
-html[data-theme=dark] .lb li.legy:not(.hasw){background-image:linear-gradient(110deg,#3d1a1a,#3d2e12 17%,#14351f 34%,#15284a 51%,#2e1a45 68%,#3d1a1a 85%,#3d2e12)}
+/* AURA / SIGMA / LEGEND: static frame + glow + avatar ring, no moving background */
+.lb li.auray,.lb li.sigmy,.lb li.legy{isolation:isolate}
+.lb li.auray::after,.lb li.sigmy::after,.lb li.legy::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:-1;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.lb li.auray::after{background:linear-gradient(120deg,#8b5cf6,#22d3ee 50%,#e879f9)}
+.lb li.auray{box-shadow:0 0 14px rgba(139,92,246,.35)}
+.lb li.auray .av{box-shadow:0 0 0 2px #fff,0 0 0 4px #8b5cf6,0 0 0 5.5px #22d3ee,0 0 12px rgba(139,92,246,.6)}
+.lb li.sigmy::after{background:linear-gradient(120deg,#0f172a,#94a3b8 45%,#e2e8f0 55%,#334155)}
+.lb li.sigmy{box-shadow:0 3px 12px rgba(15,23,42,.28)}
+.lb li.sigmy .av{box-shadow:0 0 0 2px #e2e8f0,0 0 0 4px #1e293b,0 3px 8px rgba(0,0,0,.35)}
+.lb li.legy::after{background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)}
+.lb li.legy{box-shadow:0 0 16px rgba(168,85,247,.3)}
+.lb li.legy .av{box-shadow:0 0 0 2px #fff,0 0 0 3.2px #ef4444,0 0 0 4.4px #f59e0b,0 0 0 5.6px #22c55e,0 0 0 6.8px #3b82f6,0 0 0 8px #a855f7}
+html[data-theme=dark] .lb li.auray .av,html[data-theme=dark] .lb li.legy .av{--w:var(--sheet)}
+/* ---------- v3: every premium badge is a detailed shaded SVG with living parts ---------- */
+.bem .bg.hsv{line-height:0}
+.ico.prem .bem .sv{width:1.5em;height:1.5em}
+.ico.prem .bem .svcrown{width:1.55em;height:1.3em}
+.icons button .sv{width:30px;height:30px}.icons button .svcrown{width:32px;height:27px}
+/* snowman: waves, blinks, hat hops */
+.svsnow .sal{transform-origin:100% 100%;animation:swave 1.4s ease-in-out infinite alternate}
+@keyframes swave{from{transform:rotate(0)}to{transform:rotate(28deg)}}
+.svsnow .sar{transform-origin:0 100%;animation:swave2 2.8s ease-in-out infinite}
+@keyframes swave2{0%,100%{transform:none}50%{transform:rotate(-12deg)}}
+.svsnow .seyes{transform-origin:50% 50%;animation:cblink 3.6s infinite}
+.svsnow .shat{transform-origin:50% 100%;animation:shat 3.6s ease-in-out infinite}
+@keyframes shat{0%,70%,100%{transform:none}76%{transform:translateY(-2px) rotate(-8deg)}82%{transform:translateY(0) rotate(4deg)}88%{transform:none}}
+/* cat ears twitch, body breathes */
+.svcat .cearr{transform-origin:20% 100%;animation:cear 3.2s ease-in-out infinite}
+@keyframes cear{0%,80%,100%{transform:none}84%{transform:rotate(14deg)}88%{transform:rotate(-4deg)}92%{transform:rotate(10deg)}}
+.svcat .cbody{transform-origin:50% 100%;animation:cbreath 2.6s ease-in-out infinite}
+@keyframes cbreath{50%{transform:scale(1.03,.98)}}
+.svcat .cwh{transform-origin:50% 50%;animation:cwh 2.2s ease-in-out infinite}
+@keyframes cwh{50%{transform:scaleY(1.25)}}
+/* moai pupils appear when it side-eyes */
+.svmoai .mpup{animation:mpup 5s ease-in-out infinite}
+@keyframes mpup{0%,28%,92%,100%{opacity:0}36%,86%{opacity:1}}
+/* fire: three tongues flicker separately */
+.svfire .fo{transform-origin:50% 100%;animation:fo .5s ease-in-out infinite alternate}
+.svfire .fm{transform-origin:50% 100%;animation:fo .37s ease-in-out infinite alternate-reverse}
+.svfire .fc{transform-origin:50% 100%;animation:fc .26s ease-in-out infinite alternate}
+@keyframes fo{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(1.05,1.1) skewX(3deg)}}
+@keyframes fc{from{transform:scale(.9,.85)}to{transform:scale(1.05,1.12)}}
+/* ghost: skirt ripples, arms wave, mouth oohs */
+.svghost .gskirt{transform-origin:50% 0;animation:gsk .8s ease-in-out infinite alternate}
+@keyframes gsk{from{transform:skewX(-4deg)}to{transform:skewX(4deg)}}
+.svghost .garm{transform-origin:100% 0;animation:garm .9s ease-in-out infinite alternate}
+.svghost .garm2{transform-origin:0 0;animation:garm .9s ease-in-out infinite alternate-reverse}
+@keyframes garm{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+.svghost .gmouth{transform-origin:50% 30%;animation:gmo 2s ease-in-out infinite}
+@keyframes gmo{0%,100%{transform:scale(1)}50%{transform:scale(.7,1.2)}}
+.svghost .geyes{transform-origin:50% 50%;animation:cblink 4.2s infinite}
+/* heart on fire: flames dance on top */
+.svheart .hfl{transform-origin:50% 100%;animation:fo .32s ease-in-out infinite alternate}
+.svheart .hheart{transform-origin:50% 60%}
+/* wind: cheeks puff, streams fly */
+.svwind .wcheek{transform-origin:50% 50%;animation:wpuff 1.4s ease-in-out infinite}
+@keyframes wpuff{0%,100%{transform:scale(1)}45%{transform:scale(1.3)}}
+.svwind .wlips{transform-origin:30% 50%;animation:wlip 1.4s ease-in-out infinite}
+@keyframes wlip{0%,100%{transform:scale(1)}50%{transform:scale(.7,1.15)}}
+.svwind .wstr{animation:wstr 1.4s ease-out infinite}
+@keyframes wstr{0%,35%{opacity:0;transform:translateX(-3px)}50%{opacity:1}100%{opacity:0;transform:translateX(5px)}}
+/* lightning: glow pulses, arcs crackle */
+.svzap .zgl{animation:zgl 1.2s ease-in-out infinite}
+@keyframes zgl{0%,100%{opacity:.15}50%{opacity:.6}}
+.svzap .zarc{animation:zsp 1.2s steps(1) infinite}
+.svcrown .g3{animation-delay:.6s}
+@media (prefers-reduced-motion:reduce){.sv *{animation:none!important}}
