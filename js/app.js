@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797193156";
-import {T} from "./i18n.js?v=1797193156";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797193293";
+import {T} from "./i18n.js?v=1797193293";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -598,13 +598,13 @@ document.addEventListener("visibilitychange",()=>{const r=fRun&&fRun.q;if(!r||r.
 
 /* ---------- menu, icons, emoji ---------- */
 const ICONS=["👴🏿","🥷🏼","🧚🏻","🧝🏻‍♀️","🦁","🐼","🦊","🐨","🐝","🐳","🦦","🦥","🐉","🐦‍🔥","🦄","🌸"];
-const PREM=[["☃️",100],["🐈‍⬛",120],["🗿",150],["🔥",200],["❤️‍🔥",250],["🌬️",300],["🚀",350],["AURA",400],["SIGMA",500],["⚡",600],["👑",650],["67",800],["🐲",900],["LEGEND",1000]];
+const PREM=[["☃️",100],["🐈‍⬛",120],["🗿",150],["🔥",200],["👻",220],["❤️‍🔥",250],["🌬️",300],["🚀",350],["AURA",400],["SIGMA",500],["⚡",600],["👑",650],["67",800],["🐲",900],["LEGEND",1000]];
 const ALIAS={"🏵️":"☃️",MVP:"⚡",VIP:"🐲"},al=i=>ALIAS[i]||i;
 const TXB={XOXO:["#ec4899","#a855f7","#fbcfe8","#500724"],TESTER:["#0ea5e9","#22d3ee","#e0f2fe","#082f49"],AURA:["#7c3aed","#22d3ee","#f0abfc","#3b0764"],SIGMA:["#1f2937","#64748b","#e5e7eb","#000"],MVP:["#f59e0b","#fde047","#b45309","#78350f"],"67":["#ffd84d","#ff7a3d","#e0287a","#7a1240"],VIP:["#111","#3a2f0b","#facc15","#000"],LEGEND:["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7"]};
 const SPEC=["XOXO","TESTER"];
-const EMB={"☃️":"bsnow","🐈‍⬛":"bcat","🗿":"bmoai","🚀":"brocket","⚡":"bzap","👑":"bcrown","🐲":"bdrag","🏵️":"bspin","🔥":"bfire","❤️‍🔥":"bheart","🌬️":"bwind"};
+const EMB={"👻":"bghost","☃️":"bsnow","🐈‍⬛":"bcat","🗿":"bmoai","🚀":"brocket","⚡":"bzap","👑":"bcrown","🐲":"bdrag","🏵️":"bspin","🔥":"bfire","❤️‍🔥":"bheart","🌬️":"bwind"};
 const WALL_PRICE=50;
-const ROWC={"🌬️":"windy","🔥":"fiery","🐈‍⬛":"catty","⚡":"zappy","👑":"royal","🐲":"draggy"};
+const ROWC={"👻":"ghosty","🌬️":"windy","🔥":"fiery","🐈‍⬛":"catty","⚡":"zappy","👑":"royal","🐲":"draggy"};
 const rowCls=l=>{const c=l&&iconOk(l.icon)&&ROWC[al(l.icon)];return c?" fx "+c:""};
 const rowHtml=l=>{const i=l&&iconOk(l.icon)?al(l.icon):"";return i==="🐈‍⬛"?'<i class="walker">🐈‍⬛</i>':i==="🐲"?'<i class="dflame"></i>':i==="⚡"?'<i class="zflash"></i>':""};
 const wallOf=l=>l&&typeof l.wall==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(l.wall)&&l.wall.length<60000?l.wall:"";

@@ -692,3 +692,20 @@ html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,
 .pvlb li.draggy .dflame{left:120px}
 .icons button .walker,.icons button .zflash,.icons button .dflame{display:none}
 @media (prefers-reduced-motion:reduce){.lb li.fx,.lb li.fx *,.bcat .bg,.bmoai .bg,.brocket .bg,.bzap .bg,.bcrown .bg,.bdrag .bg{animation:none!important}}
+/* 👻 ghost: turns see-through and floats through the avatar */
+.ico.pbghost{--pbg:linear-gradient(160deg,#f7f5ff,#d9d4f0);box-shadow:0 0 0 1.5px #a9a0d6,0 0 10px rgba(170,160,230,.55);animation:pshine 3.2s ease-in-out infinite;overflow:visible}
+.bghost .bg{animation:ghost 5s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(200,190,255,.9))}
+@keyframes ghost{0%,14%{transform:none;opacity:1}
+ 22%{transform:translateY(-4px);opacity:.45}
+ 40%{transform:translate(-70px,-8px) scale(1.15);opacity:.35}
+ 52%{transform:translate(-120px,-2px) scale(1.2);opacity:.3}
+ 60%{transform:translate(-120px,-2px) scale(1.2);opacity:0}
+ 61%{transform:translate(30px,0);opacity:0}
+ 76%{transform:translate(0,-3px);opacity:.6}
+ 86%,100%{transform:none;opacity:1}}
+.lb li.ghosty .av{animation:spooked 5s ease-in-out infinite}
+@keyframes spooked{0%,36%,62%,100%{transform:none;filter:none}
+ 42%{transform:translateX(-2px) rotate(-4deg);filter:grayscale(.6) brightness(1.15)}
+ 46%{transform:translateX(2px) rotate(4deg);filter:grayscale(.6) brightness(1.15)}
+ 50%{transform:translateX(-1px) rotate(-2deg);filter:grayscale(.3)}}
+@media (prefers-reduced-motion:reduce){.bghost .bg,.lb li.ghosty .av{animation:none}}
