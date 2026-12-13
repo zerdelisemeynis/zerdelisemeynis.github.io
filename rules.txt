@@ -85,7 +85,7 @@ service cloud.firestore {
         && nd().keys().hasOnly(['uid','q','tid','a','d','t']) && nd().uid == request.auth.uid
         && nd().a is string && nd().a.size() <= 12 && nd().t == request.time && fd().get('cur', '') == nd().q
         && (!('cd' in fd()) || request.time >= fd().cd)
-        && (nd().a == '' || (fd().get('blk', '') != today() && request.time <= fd().st + duration.value(210, 's')));
+        && (nd().a == '' || fd().get('blk', '') != today());
       allow update: if signed() && resource.data.uid == request.auth.uid && !('ok' in resource.data)
         && nd().diff(resource.data).affectedKeys().hasOnly(['ok']) && nd().ok is bool;
       allow delete: if isTeacher();

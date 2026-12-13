@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797170840";
-import {T} from "./i18n.js?v=1797170840";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797171157";
+import {T} from "./i18n.js?v=1797171157";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -537,7 +537,7 @@ function fTickF(){if(!fRun)return;const now=Date.now();
   if(document.visibilityState==="visible"&&!$("vFarm").hidden)fRun.acc+=(now-fRun.last)/1000;fRun.last=now;
   $("fDay").textContent=tr("fLeftDay")(mmss(Math.max(0,FARM_DAY-fUsedNow())));
   const q=fRun.q;
-  if(q&&!q.done&&!q.busy){const s=FARM_Q-(now-q.at)/1000;$("fClock").textContent=mmss(Math.max(0,s));$("fClock").classList.toggle("low",s<=30);if(s<=0)fSubmit(true)}
+  if(q&&!q.done&&!q.busy){$("fClock").textContent=mmss((now-q.at)/1000);$("fClock").classList.remove("low")}
   // split screen / small window = another app next to the test
   const a=window.innerWidth*window.innerHeight;if(a>fRun.maxA)fRun.maxA=a;else if(q&&!q.done&&a<fRun.maxA*.65)fBlockNow();
   if(now-fRun.flushAt>30000)fFlush()}
