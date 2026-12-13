@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797195945";
-import {T} from "./i18n.js?v=1797195945";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797196602";
+import {T} from "./i18n.js?v=1797196602";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -616,7 +616,7 @@ const ROWC={"👻":"ghosty","🌬️":"windy","🔥":"fiery","🐈‍⬛":"catty
 const ACROWN='<i class="acrown">'+SV["👑"]+'</i>';
 const avK=(l,html)=>l&&iconOk(l.icon)&&al(l.icon)==="👑"?`<span class="avw">${html}${ACROWN}</span>`:html;
 const rowCls=l=>{const c=l&&iconOk(l.icon)&&ROWC[al(l.icon)];return c?" fx "+c:""};
-const rowHtml=l=>{const i=l&&iconOk(l.icon)?al(l.icon):"";return i==="🐈‍⬛"?'<i class="walker">'+CATWALK+'</i>':i==="⚡"?'<i class="zflash"></i>':""};
+const rowHtml=l=>{const i=l&&iconOk(l.icon)?al(l.icon):"";return i==="🐈‍⬛"?'<i class="walker">'+CATWALK+'</i>':i==="🐲"?'<i class="dburn"></i><i class="drain"></i><i class="dsteam"></i><i class="dfly">'+SV["🐲"]+'<i class="dbr"></i></i>':i==="⚡"?'<i class="zflash"></i>':""};
 const wallOf=l=>l&&typeof l.wall==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(l.wall)&&l.wall.length<60000?l.wall:"";
 const wallAttr=l=>{const w=wallOf(l);return w?` style="--wall:url(&quot;${w}&quot;)"`:""};
 const premOf=i=>{i=al(i);const p=PREM.find(x=>x[0]===i);return p?p[1]:0};
@@ -632,7 +632,7 @@ function rankOf(uid){const l=leaders[uid]||{};const pts=u=>u===me.uid?ptsOf(myCo
 function myRank(){const ml=leaders[me.uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),ml.bonus,myDz(),myFm()):lp(leaders[u]);
   const us=Object.keys(leaders).filter(u=>leaders[u].name&&leaders[u].group===profile.group);if(!us.includes(me.uid))us.push(me.uid);
   const mine=pts(me.uid);return {pos:1+us.filter(u=>u!==me.uid&&pts(u)>mine).length,of:us.length}}
-const FX={bfire:'<i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i><i class="sp s4"></i><i class="sp s5"></i><i class="sp s6"></i><i class="sp s7"></i><i class="sp s8"></i><i class="sp s9"></i><i class="sp s10"></i><i class="sp s11"></i><i class="sp s12"></i><i class="sp s13"></i><i class="sp s14"></i>',bcrown:'<i class="gs a1"></i><i class="gs a2"></i><i class="gs a3"></i><i class="gs a4"></i>',bzap:'<i class="zs z1"></i><i class="zs z2"></i><i class="zs z3"></i>',bmoai:'<i class="mboom"></i>',bdrag:'<i class="djet"></i><i class="fb f1"></i><i class="fb f2"></i><i class="fb f3"></i><i class="fb f4"></i><i class="fb f5"></i>',brocket:'<i class="rl r1"></i><i class="rl r2"></i><i class="rl r3"></i><i class="sm m1"></i><i class="sm m2"></i><i class="sm m3"></i>',bwind:'<i class="gu g1"></i><i class="gu g2"></i><i class="gu g3"></i><i class="gu g4"></i>'};
+const FX={bfire:'<i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i><i class="sp s4"></i><i class="sp s5"></i><i class="sp s6"></i><i class="sp s7"></i><i class="sp s8"></i><i class="sp s9"></i><i class="sp s10"></i><i class="sp s11"></i><i class="sp s12"></i><i class="sp s13"></i><i class="sp s14"></i>',bcrown:'<i class="gs a1"></i><i class="gs a2"></i><i class="gs a3"></i><i class="gs a4"></i>',bzap:'<i class="zs z1"></i><i class="zs z2"></i><i class="zs z3"></i>',bmoai:'<i class="mboom"></i>',brocket:'<i class="rl r1"></i><i class="rl r2"></i><i class="rl r3"></i><i class="sm m1"></i><i class="sm m2"></i><i class="sm m3"></i>',bwind:'<i class="gu g1"></i><i class="gu g2"></i><i class="gu g3"></i><i class="gu g4"></i>'};
 const badge=i=>(i=al(i),TXB[i])?`<span class="btx t${i}">${i}</span>`:EMB[i]?`<span class="bem ${EMB[i]}"><span class="bg${SV[i]?" hsv":""}">${SV[i]||i}</span>${FX[EMB[i]]||""}</span>`:i;
 const icoHtml=l=>l&&iconOk(l.icon)?`<span class="ico${premOf(l.icon)?" prem":""}${EMB[al(l.icon)]?" p"+EMB[al(l.icon)]:""}${TXB[al(l.icon)]?" istx":""}">${badge(l.icon)}</span>`:"";
 const statusOf=l=>l&&typeof l.status==="string"?l.status.slice(0,60):"";

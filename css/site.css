@@ -660,7 +660,7 @@ html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,
 @keyframes rshine{0%{background-position:150% 0}100%{background-position:-60% 0}}
 /* 🐲 golden dragon: a golden ring runs around the row, dragon breathes fire across it */
 .lb li.draggy{isolation:isolate}
-.lb li.draggy::after{content:"";position:absolute;inset:-3px;border-radius:17px;padding:3px;pointer-events:none;z-index:-1;
+.lb li.draggy::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2.5px;pointer-events:none;z-index:-1;
  background:conic-gradient(from var(--da,0deg),#ffe27a,#ff9d00,#ffd84a 30%,transparent 38%,transparent 62%,#ffd84a 70%,#ff9d00,#ffe27a);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:dring 3s linear infinite}
 @property --da{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -743,17 +743,7 @@ html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,
 @keyframes dwhisk{to{transform:rotate(-14deg)}}
 .svdrag .dmane{transform-origin:100% 50%;animation:dmane 1.2s ease-in-out infinite alternate}
 @keyframes dmane{to{transform:scaleX(1.18)}}
-.bdrag .bg{filter:drop-shadow(0 0 2px rgba(255,170,0,.8));animation:dpush 3.4s ease-in-out infinite}
-@keyframes dpush{0%,36%,86%,100%{transform:none}44%,76%{transform:translateX(-1px) scale(1.06)}}
-.bdrag .djet{position:absolute;left:88%;top:56%;height:14px;width:0;margin-top:-7px;pointer-events:none;z-index:7;border-radius:0 60% 60% 0;
- background:linear-gradient(90deg,#fffbe0,#ffd23f 18%,#ff8a00 50%,rgba(235,50,0,.75) 78%,rgba(235,50,0,0));clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);filter:blur(.6px);opacity:0;animation:djet 3.4s ease-out infinite}
-@keyframes djet{0%,42%{width:0;opacity:0}46%{opacity:1}64%{width:170px;opacity:1}74%{width:200px;opacity:.85}82%,100%{width:210px;opacity:0}}
-.bdrag .fb{position:absolute;left:90%;top:56%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;pointer-events:none;z-index:8;opacity:0;
- background:radial-gradient(circle,#fff7c2 0,#ffcf33 35%,#ff7a00 65%,rgba(220,40,0,0) 72%);animation:fball 3.4s ease-out infinite}
-.bdrag .f2{animation-delay:.12s;top:46%}.bdrag .f3{animation-delay:.24s;top:66%}.bdrag .f4{animation-delay:.36s;top:52%}.bdrag .f5{animation-delay:.48s;top:60%}
-@keyframes fball{0%,44%{opacity:0;transform:none}47%{opacity:1;transform:scale(.7)}72%{opacity:0;transform:translate(150px,var(--fy,-6px)) scale(2.6)}100%{opacity:0}}
-.bdrag .f3,.bdrag .f5{--fy:7px}
-.icons button .bdrag .djet,.icons button .bdrag .fb{display:none}
+.bdrag .bg{filter:drop-shadow(0 0 2px rgba(255,170,0,.8))}
 .icons button.locked .svcat *,.icons button.locked .svmoai *,.icons button.locked .svrocket *,.icons button.locked .svdrag *{animation-play-state:running}
 /* crown: twinkles, and sits on the avatar */
 .svcrown .cgl{transform-origin:50% 50%;opacity:0;animation:cgl 2.4s ease-in-out infinite}
@@ -771,3 +761,40 @@ html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,
 .lb li.hasw .nm .stat{color:#3d4a33}
 html[data-theme=dark] .lb li.hasw .nm .fn,html[data-theme=dark] .lb li.hasw .nm .stat,html[data-theme=dark] .lb li.hasw .nm .nick,html[data-theme=dark] .lb li.hasw::before{text-shadow:0 0 2px #000,0 0 4px #000,0 0 8px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8)}
 html[data-theme=dark] .lb li.hasw .nm .stat{color:#d6e4cc}
+
+/* 🐲 v2: dragon flies over the row breathing fire, row burns, rain puts it out — all inside the row */
+html,body{overflow-x:clip}
+.lb li.draggy{overflow:hidden;animation:dglow 9s linear infinite}
+@keyframes dglow{0%,8%,74%,100%{box-shadow:none}20%,55%{box-shadow:inset 0 -14px 22px -6px rgba(255,110,0,.55),0 0 12px rgba(255,140,0,.45)}}
+.lb li.draggy>.dfly{position:absolute;top:2px;left:-44px;width:34px;height:34px;pointer-events:none;z-index:7;font-style:normal;animation:dfly 9s linear infinite}
+.dfly .sv{width:34px;height:34px;animation:dwave .6s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px rgba(255,170,0,.9))}
+@keyframes dwave{from{transform:translateY(-2px) rotate(4deg)}to{transform:translateY(2px) rotate(10deg)}}
+.dfly .djaw{animation:none;transform:rotate(22deg)}
+@keyframes dfly{0%{left:-44px;opacity:1}30%{left:calc(100% + 10px);opacity:1}30.1%,100%{left:calc(100% + 10px);opacity:0}}
+.dfly .dbr{position:absolute;left:24px;top:20px;width:34px;height:16px;transform:rotate(38deg);transform-origin:0 50%;border-radius:0 60% 60% 0;
+ background:linear-gradient(90deg,#fffbe0,#ffd23f 25%,#ff7a00 60%,rgba(230,40,0,0));clip-path:polygon(0 35%,100% 0,100% 100%,0 65%);animation:dbr .12s linear infinite alternate}
+@keyframes dbr{to{width:40px;filter:brightness(1.2)}}
+.lb li.draggy>.dburn{position:absolute;left:0;right:0;bottom:0;height:70%;pointer-events:none;z-index:5;font-style:normal;opacity:0;animation:dburn 9s linear infinite}
+.dburn::before,.dburn::after{content:"";position:absolute;inset:0;transform-origin:50% 100%;
+ background:radial-gradient(ellipse 10px 36px at 50% 100%,#fff4b0 0,#ffcf33 30%,#ff7a00 58%,rgba(240,60,0,0) 72%) 0 100%/20px 100% repeat-x}
+.dburn::before{animation:dflick .35s ease-in-out infinite alternate}
+.dburn::after{background-position:10px 100%;background-size:20px 80%;opacity:.85;animation:dflick .28s ease-in-out infinite alternate-reverse}
+@keyframes dflick{from{transform:scaleY(.8) skewX(-3deg)}to{transform:scaleY(1.08) skewX(3deg)}}
+@keyframes dburn{0%{opacity:1;clip-path:inset(0 100% 0 0);transform:none}30%{opacity:1;clip-path:inset(0 0 0 0);transform:none}56%{opacity:1;transform:none}70%{opacity:0;transform:scaleY(.2);clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 100% 0 0)}}
+.lb li.draggy>.dburn{transform-origin:50% 100%}
+.lb li.draggy>.drain{position:absolute;inset:0;pointer-events:none;z-index:6;font-style:normal;opacity:0;animation:drain 9s linear infinite;
+ background:linear-gradient(rgba(70,110,170,0),rgba(70,110,170,.18))}
+.drain::before,.drain::after{content:"";position:absolute;inset:-30px 0 0;
+ background:linear-gradient(180deg,rgba(150,195,255,0),rgba(120,175,255,.9)) 0 0/2px 11px no-repeat;
+ background-image:repeating-linear-gradient(180deg,transparent 0 14px,rgba(120,175,255,.85) 14px 24px);background-size:2px 30px;background-repeat:repeat;
+ -webkit-mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 17px);mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 17px);
+ transform:skewX(-12deg);animation:dfall .35s linear infinite}
+.drain::after{-webkit-mask:repeating-linear-gradient(90deg,transparent 0 9px,#000 9px 10.5px,transparent 10.5px 17px);mask:repeating-linear-gradient(90deg,transparent 0 9px,#000 9px 10.5px,transparent 10.5px 17px);animation-duration:.28s;opacity:.7}
+@keyframes dfall{from{background-position:0 0}to{background-position:0 30px}}
+@keyframes drain{0%,50%{opacity:0}56%,74%{opacity:1}82%,100%{opacity:0}}
+.lb li.draggy>.dsteam{position:absolute;left:0;right:0;bottom:0;height:60%;pointer-events:none;z-index:6;font-style:normal;opacity:0;animation:dsteam 9s ease-out infinite;
+ background:radial-gradient(circle 14px at 12% 80%,rgba(255,255,255,.75),transparent 70%),radial-gradient(circle 18px at 35% 85%,rgba(255,255,255,.7),transparent 70%),radial-gradient(circle 15px at 60% 80%,rgba(255,255,255,.7),transparent 70%),radial-gradient(circle 17px at 85% 85%,rgba(255,255,255,.7),transparent 70%)}
+@keyframes dsteam{0%,60%{opacity:0;transform:none}68%{opacity:1;transform:translateY(-4px)}84%,100%{opacity:0;transform:translateY(-24px) scale(1.3)}}
+.lb li.draggy .pts,.lb li.draggy .nm{position:relative;z-index:8}
+.icons button .dburn,.icons button .drain,.icons button .dsteam,.icons button .dfly{display:none}
+@media (prefers-reduced-motion:reduce){.lb li.draggy,.lb li.draggy *,.lb li.draggy *::before,.lb li.draggy *::after{animation:none!important}.lb li.draggy>:is(.dfly,.dburn,.drain,.dsteam){display:none}}
