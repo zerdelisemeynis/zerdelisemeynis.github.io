@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797196602";
-import {T} from "./i18n.js?v=1797196602";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797196824";
+import {T} from "./i18n.js?v=1797196824";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -612,11 +612,12 @@ const SV={
 const CATWALK='<svg class="svwalk" viewBox="0 0 44 26" aria-hidden="true"><path class="wtail" d="M9 12C3 11 2 5 5.5 2.5" stroke="#1f1c2b" stroke-width="2.6" fill="none" stroke-linecap="round"/><rect class="lg l1" x="10" y="15" width="3" height="9" rx="1.5" fill="#1f1c2b"/><rect class="lg l2" x="14" y="15" width="3" height="9" rx="1.5" fill="#2b2740"/><rect class="lg l3" x="24" y="15" width="3" height="9" rx="1.5" fill="#1f1c2b"/><rect class="lg l4" x="28" y="15" width="3" height="9" rx="1.5" fill="#2b2740"/><ellipse cx="20" cy="13.5" rx="12" ry="6" fill="#1f1c2b"/><g class="whead"><path d="m29.5 6 1.2-5.4 3.4 3.6zM34.6 4.4l2.8-4 .8 5.4z" fill="#1f1c2b"/><circle cx="34" cy="9.6" r="6" fill="#1f1c2b"/><ellipse cx="36.4" cy="8.8" rx="1.5" ry="1.8" fill="#b8f23c"/><ellipse cx="36.7" cy="8.9" rx=".5" ry="1.4" fill="#0d0b14"/><path d="M39.6 11.2h-1.3l.6.9z" fill="#f49ab8"/><path d="M38 12.4l5 .4M38 13.4l4.6 1.4" stroke="#8d88a6" stroke-width=".5"/></g></svg>';
 const EMB={"👻":"bghost","☃️":"bsnow","🐈‍⬛":"bcat","🗿":"bmoai","🚀":"brocket","⚡":"bzap","👑":"bcrown","🐲":"bdrag","🏵️":"bspin","🔥":"bfire","❤️‍🔥":"bheart","🌬️":"bwind"};
 const WALL_PRICE=50;
-const ROWC={"👻":"ghosty","🌬️":"windy","🔥":"fiery","🐈‍⬛":"catty","⚡":"zappy","👑":"royal","🐲":"draggy"};
+const ROWC={AURA:"auray",SIGMA:"sigmy",LEGEND:"legy","👻":"ghosty","🌬️":"windy","🔥":"fiery","🐈‍⬛":"catty","⚡":"zappy","👑":"royal","🐲":"draggy"};
 const ACROWN='<i class="acrown">'+SV["👑"]+'</i>';
 const avK=(l,html)=>l&&iconOk(l.icon)&&al(l.icon)==="👑"?`<span class="avw">${html}${ACROWN}</span>`:html;
+const DSEG=Array.from({length:11},(_,k)=>`<i class="dseg${k===1||k===6?" leg":""}" style="--k:${k};--z:${(18-k*.8).toFixed(1)}px"></i>`).join("")+'<i class="dtail" style="--k:11"></i>';
 const rowCls=l=>{const c=l&&iconOk(l.icon)&&ROWC[al(l.icon)];return c?" fx "+c:""};
-const rowHtml=l=>{const i=l&&iconOk(l.icon)?al(l.icon):"";return i==="🐈‍⬛"?'<i class="walker">'+CATWALK+'</i>':i==="🐲"?'<i class="dburn"></i><i class="drain"></i><i class="dsteam"></i><i class="dfly">'+SV["🐲"]+'<i class="dbr"></i></i>':i==="⚡"?'<i class="zflash"></i>':""};
+const rowHtml=l=>{const i=l&&iconOk(l.icon)?al(l.icon):"";return i==="🐈‍⬛"?'<i class="walker">'+CATWALK+'</i>':i==="🐲"?'<i class="dburn"></i><i class="drain"></i><i class="dsteam"></i><i class="dfly"><i class="dbody">'+DSEG+'</i>'+SV["🐲"]+'<i class="dbr"></i></i>':i==="⚡"?'<i class="zflash"></i>':""};
 const wallOf=l=>l&&typeof l.wall==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(l.wall)&&l.wall.length<60000?l.wall:"";
 const wallAttr=l=>{const w=wallOf(l);return w?` style="--wall:url(&quot;${w}&quot;)"`:""};
 const premOf=i=>{i=al(i);const p=PREM.find(x=>x[0]===i);return p?p[1]:0};
