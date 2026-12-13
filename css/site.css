@@ -615,3 +615,15 @@ html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,
 .pcard.hasw .pcTop{padding-top:64px}
 .pcard.hasw .pname,.pcard.hasw .pgrp{text-shadow:0 1px 4px rgba(0,0,0,.55)}
 .pcard.hasw .av{box-shadow:0 0 0 4px #a2d20d,0 6px 18px rgba(0,0,0,.35)}
+.pvlb{margin:0 0 4px;padding:0;list-style:none;counter-reset:r}
+.pvlb li{pointer-events:none}
+.pvmsg{color:#a3460a;font-weight:600;min-height:0}
+.pvmsg:empty{display:none}
+.icons button.prem.locked{cursor:pointer}
+/* wallpaper on wide screens (tablet): picture sits on the right, not stretched/cropped */
+@media (min-width:600px){
+ .lb li.hasw{background-size:100% 100%,min(62%,460px) auto;background-position:0 0,right center;background-repeat:no-repeat;
+  background-image:linear-gradient(90deg,var(--bg) 0%,var(--bg) 42%,rgba(246,250,238,.55) 58%,rgba(246,250,238,0) 78%),var(--wall)}
+ html[data-theme=dark] .lb li.hasw{background-image:linear-gradient(90deg,var(--bg) 0%,var(--bg) 42%,rgba(14,22,17,.55) 58%,rgba(14,22,17,0) 78%),var(--wall)}
+}
+.ico.prem.istx{background:none;box-shadow:none;animation:none;padding:0 2px}
