@@ -32,8 +32,8 @@ service cloud.firestore {
           && (!('status' in nd()) || (nd().status is string && nd().status.size() <= 60))
           && (!('wall' in nd()) || (nd().wall is string && nd().wall.size() < 50000));
       }
-      function premOk(o) { return !('icon' in nd()) || ((!(nd().icon in prem()) || (o != null && math.floor((o.get('correct', 0) + o.get('fm', 0)) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= prem()[nd().icon]))
-        && (!(nd().icon in ['XOXO','TESTER']) || (o != null && nd().icon in o.get('grants', [])))); }
+      function premOk(o) { return !('icon' in nd()) || (o != null && (nd().icon == o.get('icon', '') || nd().icon in o.get('grants', []) || nd().icon in o.get('gifts', [])))
+        || ((!(nd().icon in prem()) || (o != null && math.floor((o.get('correct', 0) + o.get('fm', 0)) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= prem()[nd().icon])) && !(nd().icon in ['XOXO','TESTER'])); }
       function wallOk(o) { return !('wall' in nd()) || nd().wall == '' || (o != null && math.floor((o.get('correct', 0) + o.get('fm', 0)) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= 50); }
       allow read: if signed();
       allow write: if isTeacher();

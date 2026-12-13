@@ -604,11 +604,11 @@ html[data-theme=dark] .wallprev.hasw{background-image:linear-gradient(90deg,rgba
 .bwind .g2{width:32px}
 @keyframes earblow{0%,40%,100%{transform:none}52%{transform:translateX(-3px) rotate(-9deg)}60%{transform:translateX(-1px) rotate(-4deg)}68%{transform:translateX(-3px) rotate(-10deg)}80%{transform:translateX(-1px) rotate(-3deg)}}
 /* wallpaper v2: brighter, text stays readable */
-.lb li.hasw{background-image:linear-gradient(90deg,rgba(246,250,238,.82) 0%,rgba(246,250,238,.55) 38%,rgba(246,250,238,.08) 75%,rgba(246,250,238,0) 100%),var(--wall)}
+.lb li.hasw{background-image:linear-gradient(90deg,rgba(246,250,238,.9) 0%,rgba(246,250,238,.68) 42%,rgba(246,250,238,.12) 78%,rgba(246,250,238,0) 100%),var(--wall)}
 .lb li.hasw .fn{text-shadow:0 0 6px #fff,0 0 2px #fff}
 .lb li.hasw .stat,.lb li.hasw .nick{text-shadow:0 0 5px #fff,0 0 2px #fff}
 .lb li.hasw::before{text-shadow:0 0 5px #fff}
-html[data-theme=dark] .lb li.hasw{background-image:linear-gradient(90deg,rgba(23,35,26,.85) 0%,rgba(23,35,26,.55) 38%,rgba(23,35,26,.08) 75%,rgba(23,35,26,0) 100%),var(--wall)}
+html[data-theme=dark] .lb li.hasw{background-image:linear-gradient(90deg,rgba(23,35,26,.9) 0%,rgba(23,35,26,.68) 42%,rgba(23,35,26,.12) 78%,rgba(23,35,26,0) 100%),var(--wall)}
 html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,0 0 2px #000}
 /* profile card: wallpaper as a banner on top, fading into the green card */
 .pcard.hasw{background:linear-gradient(180deg,rgba(59,102,9,0) 0,rgba(59,102,9,0) 70px,rgba(70,120,12,.92) 150px,#4a7d0e 190px) top/100% 100% no-repeat,var(--wall) top/100% 190px no-repeat,linear-gradient(150deg,#5d9a14,#3b6609)}
@@ -638,25 +638,6 @@ html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,
 .ico.pbcrown{--pbg:linear-gradient(160deg,#fff6cf,#ffd45a 60%,#e8a800);box-shadow:0 0 0 1.5px #c99400,0 0 10px rgba(255,190,20,.65)}
 .ico.pbdrag{--pbg:linear-gradient(160deg,#fff3c4,#ffc93c 50%,#e07b00);box-shadow:0 0 0 1.5px #c97700,0 0 12px rgba(255,150,0,.7);animation:pshine 2.4s ease-in-out infinite}
 .ico.pbcat,.ico.pbmoai,.ico.pbrocket,.ico.pbcrown{animation:pshine 3.2s ease-in-out infinite}
-/* 🐈‍⬛ cat walks across the row and knocks the points off */
-.bcat .bg{animation:catpeek 6s ease-in-out infinite}
-@keyframes catpeek{0%,8%,92%,100%{opacity:1;transform:none}12%,88%{opacity:0;transform:translateX(6px)}}
-.lb li.catty{overflow:hidden}
-.lb li.catty .walker{position:absolute;bottom:4px;left:-30px;font-size:22px;font-style:normal;pointer-events:none;z-index:6;transform:scaleX(-1);animation:catwalk 6s linear infinite}
-@keyframes catwalk{0%,8%{left:-30px;transform:scaleX(-1)}80%,100%{left:calc(100% + 10px);transform:scaleX(-1)}}
-.lb li.catty .pts{display:inline-block;transform-origin:20% 100%;animation:ptsfall 6s ease-in infinite}
-@keyframes ptsfall{0%,62%{transform:none;opacity:1}68%{transform:rotate(-25deg) translate(-4px,-2px)}76%{transform:rotate(-80deg) translate(-10px,40px);opacity:0}90%{transform:translateY(-14px);opacity:0}96%,100%{transform:none;opacity:1}}
-/* 🗿 moai turns its head and raises a brow */
-.bmoai .bg{animation:moai 4.5s ease-in-out infinite;transform-origin:50% 90%}
-@keyframes moai{0%,30%{transform:none}42%,78%{transform:rotate(-14deg) translateX(-1px) scale(1.06)}90%,100%{transform:none}}
-.bmoai .brow{position:absolute;left:18%;top:22%;width:42%;height:2.5px;border-radius:2px;background:#3a3a3a;opacity:0;animation:brow 4.5s ease-in-out infinite;transform-origin:0 50%}
-@keyframes brow{0%,44%{opacity:0;transform:none}50%{opacity:1;transform:rotate(-8deg)}56%,72%{opacity:1;transform:translateY(-3px) rotate(-18deg)}78%,100%{opacity:0}}
-/* 🚀 rocket shakes, launches up with smoke, returns from below */
-.brocket .bg{animation:rocket 3.6s ease-in infinite}
-@keyframes rocket{0%,20%{transform:none}22%,26%,30%,34%{transform:translateX(-1px) rotate(-3deg)}24%,28%,32%,36%{transform:translateX(1px) rotate(3deg)}52%{transform:translateY(-90px);opacity:1}52.1%{transform:translateY(-90px);opacity:0}53%{transform:translateY(40px);opacity:0}54%{opacity:1}70%,100%{transform:none;opacity:1}}
-.brocket .sm{position:absolute;left:30%;bottom:-4px;width:8px;height:8px;border-radius:50%;background:rgba(170,175,185,.85);opacity:0;pointer-events:none;animation:smoke 3.6s ease-out infinite}
-.brocket .m2{left:50%;animation-delay:.08s;width:10px;height:10px}.brocket .m3{left:15%;animation-delay:.16s;width:6px;height:6px}
-@keyframes smoke{0%,36%{opacity:0;transform:none}40%{opacity:.9;transform:translateY(2px) scale(1)}60%{opacity:0;transform:translateY(-30px) scale(2.6)}100%{opacity:0}}
 /* ⚡ lightning: shakes, then the whole row flashes and crackles */
 .bzap .bg{animation:zshake 2.4s steps(1) infinite}
 @keyframes zshake{0%,50%,70%,100%{transform:none}52%{transform:translate(-1px,1px) rotate(-6deg)}55%{transform:translate(1px,-1px) rotate(6deg)}58%{transform:translate(-1px,0) rotate(-4deg)}61%{transform:scale(1.3)}}
@@ -668,7 +649,7 @@ html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,
 .bzap .z1{left:-6px;top:-6px;transform:rotate(-30deg)}.bzap .z2{right:-6px;top:-4px;transform:rotate(30deg)}.bzap .z3{left:40%;bottom:-10px;transform:rotate(10deg)}
 @keyframes zsp{0%,62%,70%,100%{opacity:0}63%,68%{opacity:1}}
 /* 👑 crown: sways, glints, golden sparkles, golden shimmering frame around the row */
-.bcrown .bg{animation:csway 2.8s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 0 3px rgba(255,200,40,.9))}
+.bcrown .bg{animation:csway 2.8s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 0 2px rgba(255,200,40,.9))}
 @keyframes csway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-1px)}}
 .bcrown .gs{position:absolute;top:30%;width:4px;height:4px;background:#ffd84a;box-shadow:0 0 5px 1px #ffb300;border-radius:50%;opacity:0;pointer-events:none;animation:gfall 2.4s ease-in infinite}
 .bcrown .a1{left:10%}.bcrown .a2{left:45%;animation-delay:.6s}.bcrown .a3{left:75%;animation-delay:1.2s}.bcrown .a4{left:30%;animation-delay:1.8s;width:3px;height:3px}
@@ -678,18 +659,12 @@ html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,
 .lb li.royal::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,236,150,.55) 50%,transparent 60%) 0 0/250% 100% no-repeat;animation:rshine 3s ease-in-out infinite}
 @keyframes rshine{0%{background-position:150% 0}100%{background-position:-60% 0}}
 /* 🐲 golden dragon: a golden ring runs around the row, dragon breathes fire across it */
-.bdrag .bg{animation:dbreath 3s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(255,170,0,.9))}
-@keyframes dbreath{0%,40%,100%{transform:none}50%{transform:scale(1.2) rotate(-8deg)}58%,72%{transform:scale(1.12) rotate(-4deg) translateX(2px)}}
 .lb li.draggy{isolation:isolate}
 .lb li.draggy::after{content:"";position:absolute;inset:-3px;border-radius:17px;padding:3px;pointer-events:none;z-index:-1;
  background:conic-gradient(from var(--da,0deg),#ffe27a,#ff9d00,#ffd84a 30%,transparent 38%,transparent 62%,#ffd84a 70%,#ff9d00,#ffe27a);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:dring 3s linear infinite}
 @property --da{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes dring{to{--da:360deg}}
-.lb li.draggy .dflame{position:absolute;left:120px;top:38%;height:22px;width:0;border-radius:0 50% 50% 0;pointer-events:none;z-index:6;
- background:linear-gradient(90deg,#fff6c0,#ffd23f 25%,#ff8a00 55%,rgba(230,40,0,.8) 80%,rgba(230,40,0,0));filter:blur(1px);opacity:0;animation:dfire 3s ease-out infinite}
-@keyframes dfire{0%,50%{width:0;opacity:0}54%{opacity:1}68%{width:min(60%,420px);opacity:1}80%{width:min(66%,460px);opacity:0}100%{opacity:0}}
-.pvlb li.draggy .dflame{left:120px}
 .icons button .walker,.icons button .zflash,.icons button .dflame{display:none}
 @media (prefers-reduced-motion:reduce){.lb li.fx,.lb li.fx *,.bcat .bg,.bmoai .bg,.brocket .bg,.bzap .bg,.bcrown .bg,.bdrag .bg{animation:none!important}}
 /* 👻 ghost: turns see-through and floats through the avatar */
@@ -709,3 +684,90 @@ html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,
  46%{transform:translateX(2px) rotate(4deg);filter:grayscale(.6) brightness(1.15)}
  50%{transform:translateX(-1px) rotate(-2deg);filter:grayscale(.3)}}
 @media (prefers-reduced-motion:reduce){.bghost .bg,.lb li.ghosty .av{animation:none}}
+
+/* ---------- custom SVG badges (cat, moai, rocket, dragon, crown) ---------- */
+.bem .bg.hsv{line-height:0;vertical-align:middle}
+.sv{width:1.4em;height:1.4em;display:block;overflow:visible}
+.svcrown{height:1.15em;width:1.42em}
+.sv *{transform-box:fill-box}
+/* cat: blinks, tail swishes, tilts head */
+.svcat .ctail{transform-origin:0% 100%;animation:ctail 2.2s ease-in-out infinite}
+@keyframes ctail{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+.svcat .ceyes{transform-origin:50% 50%;animation:cblink 4s infinite}
+@keyframes cblink{0%,44%,50%,100%{transform:none}47%{transform:scaleY(.1)}}
+.svcat .cpup{transform-origin:50% 50%;animation:cpup 4s ease-in-out infinite}
+@keyframes cpup{0%,60%,100%{transform:none}70%,90%{transform:scaleX(2.2)}}
+.svcat .chead{transform-origin:50% 100%;animation:chead 4s ease-in-out infinite}
+@keyframes chead{0%,58%,100%{transform:none}66%,88%{transform:rotate(-9deg)}}
+/* walking cat in the row (side view, real legs) */
+.lb li.catty{overflow:hidden}
+.lb li.catty .walker{position:absolute;bottom:3px;left:-50px;width:40px;pointer-events:none;z-index:6;font-style:normal;animation:catwalk 9s linear infinite}
+.svwalk{width:40px;height:24px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.svwalk *{transform-box:fill-box}
+.svwalk .lg{transform-origin:50% 0;animation:leg .5s ease-in-out infinite alternate}
+.svwalk .l2,.svwalk .l3{animation-direction:alternate-reverse}
+@keyframes leg{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+.svwalk .wtail{transform-origin:100% 100%;animation:wtail 1s ease-in-out infinite alternate}
+@keyframes wtail{to{transform:rotate(18deg)}}
+.svwalk .whead{animation:wbob .5s ease-in-out infinite alternate}
+@keyframes wbob{to{transform:translateY(1px)}}
+@keyframes catwalk{0%,4%{left:-50px}58%{left:calc(100% - 110px)}66%{left:calc(100% - 110px)}100%{left:calc(100% + 20px)}}
+.lb li.catty .pts{display:inline-block;transform-origin:20% 100%;animation:ptsfall 9s ease-in infinite}
+@keyframes ptsfall{0%,60%{transform:none;opacity:1}63%{transform:rotate(-14deg) translateX(3px)}70%{transform:rotate(70deg) translate(14px,34px);opacity:0}88%{transform:translateY(-14px);opacity:0}95%,100%{transform:none;opacity:1}}
+/* moai: side-eye, raises a brow, "boom" zoom */
+.svmoai .mhead{transform-origin:50% 100%;animation:mhead 5s ease-in-out infinite}
+@keyframes mhead{0%,24%{transform:none}32%,70%{transform:rotate(-8deg)}74%{transform:rotate(-8deg) scale(1.22)}80%,90%{transform:rotate(-8deg) scale(1.12)}100%{transform:none}}
+.svmoai .meyes{animation:meyes 5s ease-in-out infinite}
+@keyframes meyes{0%,26%,94%,100%{transform:none}34%,88%{transform:translateX(-1.3px)}}
+.svmoai .mbrow{transform-origin:0 100%;animation:mbrow 5s ease-in-out infinite}
+@keyframes mbrow{0%,44%,92%,100%{transform:none}52%,86%{transform:translateY(-2.4px) rotate(-12deg)}}
+.bmoai .mboom{position:absolute;inset:-6px;border-radius:50%;pointer-events:none;border:2px solid rgba(90,100,110,.6);opacity:0;animation:mboom 5s ease-out infinite}
+@keyframes mboom{0%,72%{opacity:0;transform:scale(.6)}74%{opacity:1;transform:scale(.8)}84%,100%{opacity:0;transform:scale(1.8)}}
+/* rocket: flies (speed lines), flame flickers, launches and comes back */
+.svrocket .rflame{transform-origin:50% 0;animation:rflame .14s ease-in-out infinite alternate}
+@keyframes rflame{from{transform:scaleY(.75) scaleX(.9)}to{transform:scaleY(1.15)}}
+.brocket .bg{animation:rfly 5s ease-in-out infinite}
+@keyframes rfly{0%,100%{transform:translateY(0)}10%,30%{transform:translateY(-1.5px)}20%,40%{transform:translateY(1px)}48%{transform:translateY(2px)}50%{transform:translateY(3px) scale(.95)}62%{transform:translateY(-70px);opacity:1}62.1%{opacity:0;transform:translateY(-70px)}63%{opacity:0;transform:translateY(40px)}64%{opacity:1}78%{transform:translateY(-2px)}86%{transform:none}}
+.brocket .rl{position:absolute;top:-4px;width:1.5px;height:9px;border-radius:2px;background:linear-gradient(transparent,#7fb4ff);opacity:0;pointer-events:none;animation:rline .7s linear infinite}
+.brocket .r1{left:-4px}.brocket .r2{right:-4px;animation-delay:.25s}.brocket .r3{left:-1px;animation-delay:.48s;height:6px}
+@keyframes rline{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(26px)}}
+.brocket .sm{position:absolute;left:30%;bottom:-4px;width:8px;height:8px;border-radius:50%;background:rgba(170,175,185,.85);opacity:0;pointer-events:none;animation:smoke 5s ease-out infinite}
+.brocket .m2{left:50%;animation-delay:.08s;width:10px;height:10px}.brocket .m3{left:12%;animation-delay:.16s;width:6px;height:6px}
+@keyframes smoke{0%,48%{opacity:0;transform:none}52%{opacity:.9;transform:translateY(2px)}66%{opacity:0;transform:translateY(-6px) scale(2.8)}100%{opacity:0}}
+/* dragon: opens jaw and breathes fire across the row */
+.svdrag .djaw{transform-origin:5% 20%;animation:djaw 3.4s ease-in-out infinite}
+@keyframes djaw{0%,36%,86%,100%{transform:none}44%,76%{transform:rotate(20deg)}}
+.svdrag .deye{transform-origin:50% 50%;animation:deye 3.4s ease-in-out infinite}
+@keyframes deye{0%,34%,86%,100%{transform:none;fill:#d01e0a}42%,78%{transform:scaleX(.5);fill:#ff3a00}}
+.svdrag .dwhisk{transform-origin:0 0;animation:dwhisk 1.7s ease-in-out infinite alternate}
+@keyframes dwhisk{to{transform:rotate(-14deg)}}
+.svdrag .dmane{transform-origin:100% 50%;animation:dmane 1.2s ease-in-out infinite alternate}
+@keyframes dmane{to{transform:scaleX(1.18)}}
+.bdrag .bg{filter:drop-shadow(0 0 2px rgba(255,170,0,.8));animation:dpush 3.4s ease-in-out infinite}
+@keyframes dpush{0%,36%,86%,100%{transform:none}44%,76%{transform:translateX(-1px) scale(1.06)}}
+.bdrag .djet{position:absolute;left:88%;top:56%;height:14px;width:0;margin-top:-7px;pointer-events:none;z-index:7;border-radius:0 60% 60% 0;
+ background:linear-gradient(90deg,#fffbe0,#ffd23f 18%,#ff8a00 50%,rgba(235,50,0,.75) 78%,rgba(235,50,0,0));clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);filter:blur(.6px);opacity:0;animation:djet 3.4s ease-out infinite}
+@keyframes djet{0%,42%{width:0;opacity:0}46%{opacity:1}64%{width:170px;opacity:1}74%{width:200px;opacity:.85}82%,100%{width:210px;opacity:0}}
+.bdrag .fb{position:absolute;left:90%;top:56%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;pointer-events:none;z-index:8;opacity:0;
+ background:radial-gradient(circle,#fff7c2 0,#ffcf33 35%,#ff7a00 65%,rgba(220,40,0,0) 72%);animation:fball 3.4s ease-out infinite}
+.bdrag .f2{animation-delay:.12s;top:46%}.bdrag .f3{animation-delay:.24s;top:66%}.bdrag .f4{animation-delay:.36s;top:52%}.bdrag .f5{animation-delay:.48s;top:60%}
+@keyframes fball{0%,44%{opacity:0;transform:none}47%{opacity:1;transform:scale(.7)}72%{opacity:0;transform:translate(150px,var(--fy,-6px)) scale(2.6)}100%{opacity:0}}
+.bdrag .f3,.bdrag .f5{--fy:7px}
+.icons button .bdrag .djet,.icons button .bdrag .fb{display:none}
+.icons button.locked .svcat *,.icons button.locked .svmoai *,.icons button.locked .svrocket *,.icons button.locked .svdrag *{animation-play-state:running}
+/* crown: twinkles, and sits on the avatar */
+.svcrown .cgl{transform-origin:50% 50%;opacity:0;animation:cgl 2.4s ease-in-out infinite}
+.svcrown .g2{animation-delay:1.2s}
+@keyframes cgl{0%,60%,100%{opacity:0;transform:scale(.3) rotate(0)}75%{opacity:1;transform:scale(1.3) rotate(45deg)}}
+.avw{position:relative;display:inline-grid;flex:none}
+.avw .acrown{position:absolute;left:50%;top:-15px;width:30px;margin-left:-15px;font-style:normal;pointer-events:none;z-index:3;transform-origin:50% 100%;animation:acrown 3s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(120,80,0,.4))}
+.avw .acrown .sv{width:30px;height:24px}
+@keyframes acrown{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-2px)}}
+.pcTop .avw .acrown{top:-26px;width:54px;margin-left:-27px}.pcTop .avw .acrown .sv{width:54px;height:44px}
+.lb li.royal .avw .av{box-shadow:0 0 0 2px #ffcf2e,0 0 10px rgba(255,190,20,.7)}
+@media (prefers-reduced-motion:reduce){.sv *,.svwalk *,.avw .acrown,.bdrag .djet,.bdrag .fb,.brocket .rl{animation:none!important}}
+/* wallpaper rows: text always readable */
+.lb li.hasw .nm .fn,.lb li.hasw .nm .stat,.lb li.hasw .nm .nick,.lb li.hasw::before{text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 8px rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.8)}
+.lb li.hasw .nm .stat{color:#3d4a33}
+html[data-theme=dark] .lb li.hasw .nm .fn,html[data-theme=dark] .lb li.hasw .nm .stat,html[data-theme=dark] .lb li.hasw .nm .nick,html[data-theme=dark] .lb li.hasw::before{text-shadow:0 0 2px #000,0 0 4px #000,0 0 8px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8)}
+html[data-theme=dark] .lb li.hasw .nm .stat{color:#d6e4cc}
