@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797192649";
-import {T} from "./i18n.js?v=1797192649";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797193156";
+import {T} from "./i18n.js?v=1797193156";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -142,7 +142,7 @@ function renderLB(){
   const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(lbMine?l.group===profile.group:(()=>{if(l.group===profile.group)return true;const mg=gradeRaw(groups[profile.group]);if(!mg)return true;if(groups[l.group]==null)return false;const g=gradeRaw(groups[l.group]);return g===mg||g===0})())).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus,myDz(),myFm()):lp(l)}));
   if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz(),myFm())});
   rows.sort((a,b)=>b.p-a.p||String(a.l.name).localeCompare(String(b.l.name)));
-  $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}${wallOf(r.l)?" hasw":""}${r.l.icon==="🌬️"?" windy":r.l.icon==="🔥"?" fiery":""}"${wallAttr(r.l)} data-pf="${esc(r.u)}" tabindex="0" role="button">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b class="fn">${esc(r.l.name)}</b>${icoHtml(r.l)||nickOf(r.l)?`<span class="sub">${icoHtml(r.l)}${nickOf(r.l)?`<span class="nick">@${esc(nickOf(r.l))}</span>`:""}</span>`:""}${lbMine?"":`<span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span>${fireHtml(fireOf(r.u,r.l))}<span class="pts">${r.p}</span></li>`).join("");
+  $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}${wallOf(r.l)?" hasw":""}${rowCls(r.l)}"${wallAttr(r.l)} data-pf="${esc(r.u)}" tabindex="0" role="button">${avHtml(r.l,r.l.name,r.u)}<span class="nm"><b class="fn">${esc(r.l.name)}</b>${icoHtml(r.l)||nickOf(r.l)?`<span class="sub">${icoHtml(r.l)}${nickOf(r.l)?`<span class="nick">@${esc(nickOf(r.l))}</span>`:""}</span>`:""}${lbMine?"":`<span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span>${fireHtml(fireOf(r.u,r.l))}<span class="pts">${r.p}</span>${rowHtml(r.l)}</li>`).join("");
 }
 $("rkMine").onclick=()=>{lbMine=true;renderLB()};$("rkAll").onclick=async()=>{lbMine=false;await loadAllGroups();renderLB()};
 async function loadAllGroups(){try{const s=await getDocs(collection(db,"groups"));s.docs.forEach(d=>groups[d.id]=d.data().name)}catch(e){}}
@@ -598,14 +598,18 @@ document.addEventListener("visibilitychange",()=>{const r=fRun&&fRun.q;if(!r||r.
 
 /* ---------- menu, icons, emoji ---------- */
 const ICONS=["👴🏿","🥷🏼","🧚🏻","🧝🏻‍♀️","🦁","🐼","🦊","🐨","🐝","🐳","🦦","🦥","🐉","🐦‍🔥","🦄","🌸"];
-const PREM=[["☃️",100],["🔥",200],["❤️‍🔥",250],["🌬️",300],["AURA",400],["SIGMA",500],["MVP",600],["67",800],["VIP",900],["LEGEND",1000]];
+const PREM=[["☃️",100],["🐈‍⬛",120],["🗿",150],["🔥",200],["❤️‍🔥",250],["🌬️",300],["🚀",350],["AURA",400],["SIGMA",500],["⚡",600],["👑",650],["67",800],["🐲",900],["LEGEND",1000]];
+const ALIAS={"🏵️":"☃️",MVP:"⚡",VIP:"🐲"},al=i=>ALIAS[i]||i;
 const TXB={XOXO:["#ec4899","#a855f7","#fbcfe8","#500724"],TESTER:["#0ea5e9","#22d3ee","#e0f2fe","#082f49"],AURA:["#7c3aed","#22d3ee","#f0abfc","#3b0764"],SIGMA:["#1f2937","#64748b","#e5e7eb","#000"],MVP:["#f59e0b","#fde047","#b45309","#78350f"],"67":["#ffd84d","#ff7a3d","#e0287a","#7a1240"],VIP:["#111","#3a2f0b","#facc15","#000"],LEGEND:["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7"]};
 const SPEC=["XOXO","TESTER"];
-const EMB={"☃️":"bsnow","🏵️":"bspin","🔥":"bfire","❤️‍🔥":"bheart","🌬️":"bwind"};
+const EMB={"☃️":"bsnow","🐈‍⬛":"bcat","🗿":"bmoai","🚀":"brocket","⚡":"bzap","👑":"bcrown","🐲":"bdrag","🏵️":"bspin","🔥":"bfire","❤️‍🔥":"bheart","🌬️":"bwind"};
 const WALL_PRICE=50;
+const ROWC={"🌬️":"windy","🔥":"fiery","🐈‍⬛":"catty","⚡":"zappy","👑":"royal","🐲":"draggy"};
+const rowCls=l=>{const c=l&&iconOk(l.icon)&&ROWC[al(l.icon)];return c?" fx "+c:""};
+const rowHtml=l=>{const i=l&&iconOk(l.icon)?al(l.icon):"";return i==="🐈‍⬛"?'<i class="walker">🐈‍⬛</i>':i==="🐲"?'<i class="dflame"></i>':i==="⚡"?'<i class="zflash"></i>':""};
 const wallOf=l=>l&&typeof l.wall==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(l.wall)&&l.wall.length<60000?l.wall:"";
 const wallAttr=l=>{const w=wallOf(l);return w?` style="--wall:url(&quot;${w}&quot;)"`:""};
-const premOf=i=>{if(i==="🏵️")i="☃️";const p=PREM.find(x=>x[0]===i);return p?p[1]:0};
+const premOf=i=>{i=al(i);const p=PREM.find(x=>x[0]===i);return p?p[1]:0};
 const iconOk=i=>ICONS.includes(i)||!!premOf(i)||SPEC.includes(i);
 const isN=v=>typeof v==="number"&&isFinite(v);
 const mtParts=m=>m?[isN(m.s)&&m.m>0?{k:"math",s:m.s,m:m.m}:null,isN(m.q)&&m.qm>0?{k:"quant",s:m.q,m:m.qm}:null].filter(Boolean):[];
@@ -618,9 +622,9 @@ function rankOf(uid){const l=leaders[uid]||{};const pts=u=>u===me.uid?ptsOf(myCo
 function myRank(){const ml=leaders[me.uid]||{};const pts=u=>u===me.uid?ptsOf(myCorrect(),ml.bonus,myDz(),myFm()):lp(leaders[u]);
   const us=Object.keys(leaders).filter(u=>leaders[u].name&&leaders[u].group===profile.group);if(!us.includes(me.uid))us.push(me.uid);
   const mine=pts(me.uid);return {pos:1+us.filter(u=>u!==me.uid&&pts(u)>mine).length,of:us.length}}
-const FX={bfire:'<i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i><i class="sp s4"></i><i class="sp s5"></i><i class="sp s6"></i><i class="sp s7"></i><i class="sp s8"></i><i class="sp s9"></i><i class="sp s10"></i><i class="sp s11"></i><i class="sp s12"></i><i class="sp s13"></i><i class="sp s14"></i>',bwind:'<i class="gu g1"></i><i class="gu g2"></i><i class="gu g3"></i><i class="gu g4"></i>'};
-const badge=i=>(i==="🏵️"&&(i="☃️"),TXB[i])?`<span class="btx t${i}">${i}</span>`:EMB[i]?`<span class="bem ${EMB[i]}"><span class="bg">${i}</span>${FX[EMB[i]]||""}</span>`:i;
-const icoHtml=l=>l&&iconOk(l.icon)?`<span class="ico${premOf(l.icon)?" prem":""}${EMB[l.icon==="🏵️"?"☃️":l.icon]?" p"+EMB[l.icon==="🏵️"?"☃️":l.icon]:""}${TXB[l.icon]?" istx":""}">${badge(l.icon)}</span>`:"";
+const FX={bfire:'<i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i><i class="sp s4"></i><i class="sp s5"></i><i class="sp s6"></i><i class="sp s7"></i><i class="sp s8"></i><i class="sp s9"></i><i class="sp s10"></i><i class="sp s11"></i><i class="sp s12"></i><i class="sp s13"></i><i class="sp s14"></i>',bcrown:'<i class="gs a1"></i><i class="gs a2"></i><i class="gs a3"></i><i class="gs a4"></i>',brocket:'<i class="sm m1"></i><i class="sm m2"></i><i class="sm m3"></i>',bzap:'<i class="zs z1"></i><i class="zs z2"></i><i class="zs z3"></i>',bmoai:'<i class="brow"></i>',bwind:'<i class="gu g1"></i><i class="gu g2"></i><i class="gu g3"></i><i class="gu g4"></i>'};
+const badge=i=>(i=al(i),TXB[i])?`<span class="btx t${i}">${i}</span>`:EMB[i]?`<span class="bem ${EMB[i]}"><span class="bg">${i}</span>${FX[EMB[i]]||""}</span>`:i;
+const icoHtml=l=>l&&iconOk(l.icon)?`<span class="ico${premOf(l.icon)?" prem":""}${EMB[al(l.icon)]?" p"+EMB[al(l.icon)]:""}${TXB[al(l.icon)]?" istx":""}">${badge(l.icon)}</span>`:"";
 const statusOf=l=>l&&typeof l.status==="string"?l.status.slice(0,60):"";
 const nickOf=l=>l&&typeof l.nick==="string"&&NICK_RE.test(l.nick)?l.nick:"";
 const dmy=v=>{const d=new Date(ms(v));return isNaN(d)||!ms(v)?"":String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getFullYear()).slice(2)};
@@ -651,7 +655,7 @@ function renderDrawer(){
   {const ok=myPts>=WALL_PRICE,w=wallOf(ml);$("wallLock").hidden=ok;$("wallActs").hidden=!ok;$("wallRemove").hidden=!w;
    $("wallPrev").className="wallprev"+(w?" hasw":"");$("wallPrev").style.cssText=w?`--wall:url("${w}")`:"";$("wallPrev").innerHTML=`<span class="wpn">${esc(profile.name)}</span>${icoHtml(ml)}`}
   $("icList").innerHTML=`<button data-ic="" aria-pressed="${!iconOk(ml.icon)}" class="none">${esc(tr("iconNone"))}</button>`+ICONS.map(i=>`<button data-ic="${i}" aria-pressed="${ml.icon===i}">${i}</button>`).join("");
-  $("premList").innerHTML=PREM.map(([i,n])=>myPts>=n?`<button data-ic="${i}" class="prem${TXB[i]?" lim":""}${EMB[i]?" p"+EMB[i]:""}" aria-pressed="${ml.icon===i||(i==="☃️"&&ml.icon==="🏵️")}">${badge(i)}<small>${n}${n===1000?"+":""}</small></button>`:`<button class="prem locked${TXB[i]?" lim":""}" data-pv="${i}" aria-label="${esc(tr("premLock")(n))}"><span>${badge(i)}</span><small class="lk">🔒 ${n}${n===1000?"+":""} ZP</small></button>`).join("");
+  $("premList").innerHTML=PREM.map(([i,n])=>myPts>=n?`<button data-ic="${i}" class="prem${TXB[i]?" lim":""}${EMB[i]?" p"+EMB[i]:""}" aria-pressed="${al(ml.icon)===i}">${badge(i)}<small>${n}${n===1000?"+":""}</small></button>`:`<button class="prem locked${TXB[i]?" lim":""}" data-pv="${i}" aria-label="${esc(tr("premLock")(n))}"><span>${badge(i)}</span><small class="lk">🔒 ${n}${n===1000?"+":""} ZP</small></button>`).join("");
   pvRender(iconOk(ml.icon)?ml.icon:"");
   const gr=Array.isArray(ml.grants)?ml.grants.filter(g=>SPEC.includes(g)):[];$("specWrap").hidden=!gr.length;
   $("specList").innerHTML=gr.map(i=>`<button data-ic="${i}" class="prem lim" aria-pressed="${ml.icon===i}">${badge(i)}<small>${i==="TESTER"?"🧪":"💋"}</small></button>`).join("");
@@ -662,7 +666,7 @@ function renderDrawer(){
 }
 function pvRender(ic,lock){const ml=leaders[me.uid]||{},l={...ml,icon:ic,name:profile.name,group:profile.group},w=wallOf(ml);
   const pts=ptsOf(myCorrect(),ml.bonus,myDz(),myFm());
-  $("icPrev").innerHTML=`<ol class="lb pvlb"><li class="mine${w?" hasw":""}${ic==="🌬️"?" windy":ic==="🔥"?" fiery":""}"${wallAttr(ml)}>${avHtml(ml,profile.name,me.uid)}<span class="nm"><b class="fn">${esc(profile.name)}</b>${icoHtml(l)||nickOf(ml)?`<span class="sub">${icoHtml(l)}${nickOf(ml)?`<span class="nick">@${esc(nickOf(ml))}</span>`:""}</span>`:""}</span><span class="pts">${pts}</span></li></ol>`;
+  $("icPrev").innerHTML=`<ol class="lb pvlb"><li class="mine${w?" hasw":""}${rowCls(l)}"${wallAttr(ml)}>${avHtml(ml,profile.name,me.uid)}<span class="nm"><b class="fn">${esc(profile.name)}</b>${icoHtml(l)||nickOf(ml)?`<span class="sub">${icoHtml(l)}${nickOf(ml)?`<span class="nick">@${esc(nickOf(ml))}</span>`:""}</span>`:""}</span><span class="pts">${pts}</span>${rowHtml(l)}</li></ol>`;
   $("icPvMsg").textContent=lock?tr("pvLock")(lock):""}
 $("premList").onclick=e=>{const b=e.target.closest("[data-pv]");if(b){pvRender(b.dataset.pv,premOf(b.dataset.pv));$("icPrev").scrollIntoView({behavior:"smooth",block:"center"});return}$("icList").onclick(e)};$("specList").onclick=e=>$("icList").onclick(e);
 $("icList").onclick=async e=>{const b=e.target.closest("[data-ic]");if(!b)return;$("icMsg").textContent=tr("saving");

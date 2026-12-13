@@ -24,7 +24,7 @@ service cloud.firestore {
       allow write: if isTeacher();
     }
     match /leader/{uid} {
-      function prem() { return {'☃️':100,'🏵️':100,'🔥':200,'❤️‍🔥':250,'🌬️':300,'AURA':400,'SIGMA':500,'MVP':600,'67':800,'VIP':900,'LEGEND':1000}; }
+      function prem() { return {'☃️':100,'🏵️':100,'🔥':200,'🐈‍⬛':120,'🗿':150,'🚀':350,'⚡':600,'👑':650,'🐲':900,'❤️‍🔥':250,'🌬️':300,'AURA':400,'SIGMA':500,'MVP':600,'67':800,'VIP':900,'LEGEND':1000}; }
       function okData() {
         return (!('avatar' in nd()) || (nd().avatar is string && nd().avatar.size() < 60000))
           && (!('icon' in nd()) || (nd().icon is string && nd().icon.size() <= 16))

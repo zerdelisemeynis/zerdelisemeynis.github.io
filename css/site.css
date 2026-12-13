@@ -627,3 +627,68 @@ html[data-theme=dark] .lb li.hasw :is(.fn,.stat,.nick){text-shadow:0 0 6px #000,
  html[data-theme=dark] .lb li.hasw{background-image:linear-gradient(90deg,var(--bg) 0%,var(--bg) 42%,rgba(14,22,17,.55) 58%,rgba(14,22,17,0) 78%),var(--wall)}
 }
 .ico.prem.istx{background:none;box-shadow:none;animation:none;padding:0 2px}
+
+/* ===== new premium badges ===== */
+.lb li.fx{position:relative;z-index:3}
+.ico.pbcat{--pbg:linear-gradient(160deg,#f1ecff,#c9b8ff);box-shadow:0 0 0 1.5px #8f7ae8,0 0 8px rgba(130,100,230,.45)}
+.ico.pbmoai{--pbg:linear-gradient(160deg,#eef0f2,#b9c0c7);box-shadow:0 0 0 1.5px #8d969e,0 0 6px rgba(90,100,110,.4)}
+.ico.pbrocket{--pbg:linear-gradient(160deg,#eef6ff,#9fc6ff);box-shadow:0 0 0 1.5px #5f93e0,0 0 8px rgba(80,140,240,.5)}
+.ico.pbzap{--pbg:linear-gradient(160deg,#fffbd1,#ffe14d 60%,#ffc800);box-shadow:0 0 0 1.5px #e6b400,0 0 10px rgba(255,214,0,.7);animation:pshine 3.2s ease-in-out infinite,zglow 2.4s steps(1) infinite}
+@keyframes zglow{0%,62%,72%,100%{box-shadow:0 0 0 1.5px #e6b400,0 0 10px rgba(255,214,0,.7)}64%,68%{box-shadow:0 0 0 2px #fff,0 0 24px 6px rgba(140,200,255,.95)}}
+.ico.pbcrown{--pbg:linear-gradient(160deg,#fff6cf,#ffd45a 60%,#e8a800);box-shadow:0 0 0 1.5px #c99400,0 0 10px rgba(255,190,20,.65)}
+.ico.pbdrag{--pbg:linear-gradient(160deg,#fff3c4,#ffc93c 50%,#e07b00);box-shadow:0 0 0 1.5px #c97700,0 0 12px rgba(255,150,0,.7);animation:pshine 2.4s ease-in-out infinite}
+.ico.pbcat,.ico.pbmoai,.ico.pbrocket,.ico.pbcrown{animation:pshine 3.2s ease-in-out infinite}
+/* 🐈‍⬛ cat walks across the row and knocks the points off */
+.bcat .bg{animation:catpeek 6s ease-in-out infinite}
+@keyframes catpeek{0%,8%,92%,100%{opacity:1;transform:none}12%,88%{opacity:0;transform:translateX(6px)}}
+.lb li.catty{overflow:hidden}
+.lb li.catty .walker{position:absolute;bottom:4px;left:-30px;font-size:22px;font-style:normal;pointer-events:none;z-index:6;transform:scaleX(-1);animation:catwalk 6s linear infinite}
+@keyframes catwalk{0%,8%{left:-30px;transform:scaleX(-1)}80%,100%{left:calc(100% + 10px);transform:scaleX(-1)}}
+.lb li.catty .pts{display:inline-block;transform-origin:20% 100%;animation:ptsfall 6s ease-in infinite}
+@keyframes ptsfall{0%,62%{transform:none;opacity:1}68%{transform:rotate(-25deg) translate(-4px,-2px)}76%{transform:rotate(-80deg) translate(-10px,40px);opacity:0}90%{transform:translateY(-14px);opacity:0}96%,100%{transform:none;opacity:1}}
+/* 🗿 moai turns its head and raises a brow */
+.bmoai .bg{animation:moai 4.5s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes moai{0%,30%{transform:none}42%,78%{transform:rotate(-14deg) translateX(-1px) scale(1.06)}90%,100%{transform:none}}
+.bmoai .brow{position:absolute;left:18%;top:22%;width:42%;height:2.5px;border-radius:2px;background:#3a3a3a;opacity:0;animation:brow 4.5s ease-in-out infinite;transform-origin:0 50%}
+@keyframes brow{0%,44%{opacity:0;transform:none}50%{opacity:1;transform:rotate(-8deg)}56%,72%{opacity:1;transform:translateY(-3px) rotate(-18deg)}78%,100%{opacity:0}}
+/* 🚀 rocket shakes, launches up with smoke, returns from below */
+.brocket .bg{animation:rocket 3.6s ease-in infinite}
+@keyframes rocket{0%,20%{transform:none}22%,26%,30%,34%{transform:translateX(-1px) rotate(-3deg)}24%,28%,32%,36%{transform:translateX(1px) rotate(3deg)}52%{transform:translateY(-90px);opacity:1}52.1%{transform:translateY(-90px);opacity:0}53%{transform:translateY(40px);opacity:0}54%{opacity:1}70%,100%{transform:none;opacity:1}}
+.brocket .sm{position:absolute;left:30%;bottom:-4px;width:8px;height:8px;border-radius:50%;background:rgba(170,175,185,.85);opacity:0;pointer-events:none;animation:smoke 3.6s ease-out infinite}
+.brocket .m2{left:50%;animation-delay:.08s;width:10px;height:10px}.brocket .m3{left:15%;animation-delay:.16s;width:6px;height:6px}
+@keyframes smoke{0%,36%{opacity:0;transform:none}40%{opacity:.9;transform:translateY(2px) scale(1)}60%{opacity:0;transform:translateY(-30px) scale(2.6)}100%{opacity:0}}
+/* ⚡ lightning: shakes, then the whole row flashes and crackles */
+.bzap .bg{animation:zshake 2.4s steps(1) infinite}
+@keyframes zshake{0%,50%,70%,100%{transform:none}52%{transform:translate(-1px,1px) rotate(-6deg)}55%{transform:translate(1px,-1px) rotate(6deg)}58%{transform:translate(-1px,0) rotate(-4deg)}61%{transform:scale(1.3)}}
+.lb li.zappy .zflash{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;background:radial-gradient(circle at 30% 60%,rgba(255,255,255,.95),rgba(190,225,255,.7) 40%,rgba(255,240,120,.3) 70%,transparent);opacity:0;animation:zflash 2.4s linear infinite}
+@keyframes zflash{0%,62%{opacity:0}63%{opacity:1}65%{opacity:.2}66%{opacity:.85}70%,100%{opacity:0}}
+.lb li.zappy{animation:zedge 2.4s steps(1) infinite}
+@keyframes zedge{0%,62%,72%,100%{box-shadow:none}63%,69%{box-shadow:0 0 0 2px #fff6a0,0 0 18px 4px rgba(120,190,255,.9),inset 0 0 12px rgba(255,240,120,.8)}66%{box-shadow:0 0 0 2px #8cc8ff,0 0 26px 6px rgba(255,230,80,.9)}}
+.bzap .zs{position:absolute;width:2px;height:12px;background:linear-gradient(#fff,#7cc4ff);opacity:0;pointer-events:none;animation:zsp 2.4s steps(1) infinite}
+.bzap .z1{left:-6px;top:-6px;transform:rotate(-30deg)}.bzap .z2{right:-6px;top:-4px;transform:rotate(30deg)}.bzap .z3{left:40%;bottom:-10px;transform:rotate(10deg)}
+@keyframes zsp{0%,62%,70%,100%{opacity:0}63%,68%{opacity:1}}
+/* 👑 crown: sways, glints, golden sparkles, golden shimmering frame around the row */
+.bcrown .bg{animation:csway 2.8s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 0 3px rgba(255,200,40,.9))}
+@keyframes csway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-1px)}}
+.bcrown .gs{position:absolute;top:30%;width:4px;height:4px;background:#ffd84a;box-shadow:0 0 5px 1px #ffb300;border-radius:50%;opacity:0;pointer-events:none;animation:gfall 2.4s ease-in infinite}
+.bcrown .a1{left:10%}.bcrown .a2{left:45%;animation-delay:.6s}.bcrown .a3{left:75%;animation-delay:1.2s}.bcrown .a4{left:30%;animation-delay:1.8s;width:3px;height:3px}
+@keyframes gfall{0%{opacity:0;transform:none}10%{opacity:1}100%{opacity:0;transform:translateY(26px) rotate(180deg)}}
+.lb li.royal{box-shadow:0 0 0 2px #e8b400,0 0 14px rgba(255,190,20,.45)!important;animation:royal 2.6s ease-in-out infinite}
+@keyframes royal{50%{box-shadow:0 0 0 2.5px #ffd84a,0 0 24px rgba(255,200,40,.85)!important}}
+.lb li.royal::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,236,150,.55) 50%,transparent 60%) 0 0/250% 100% no-repeat;animation:rshine 3s ease-in-out infinite}
+@keyframes rshine{0%{background-position:150% 0}100%{background-position:-60% 0}}
+/* 🐲 golden dragon: a golden ring runs around the row, dragon breathes fire across it */
+.bdrag .bg{animation:dbreath 3s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(255,170,0,.9))}
+@keyframes dbreath{0%,40%,100%{transform:none}50%{transform:scale(1.2) rotate(-8deg)}58%,72%{transform:scale(1.12) rotate(-4deg) translateX(2px)}}
+.lb li.draggy{isolation:isolate}
+.lb li.draggy::after{content:"";position:absolute;inset:-3px;border-radius:17px;padding:3px;pointer-events:none;z-index:-1;
+ background:conic-gradient(from var(--da,0deg),#ffe27a,#ff9d00,#ffd84a 30%,transparent 38%,transparent 62%,#ffd84a 70%,#ff9d00,#ffe27a);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:dring 3s linear infinite}
+@property --da{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes dring{to{--da:360deg}}
+.lb li.draggy .dflame{position:absolute;left:120px;top:38%;height:22px;width:0;border-radius:0 50% 50% 0;pointer-events:none;z-index:6;
+ background:linear-gradient(90deg,#fff6c0,#ffd23f 25%,#ff8a00 55%,rgba(230,40,0,.8) 80%,rgba(230,40,0,0));filter:blur(1px);opacity:0;animation:dfire 3s ease-out infinite}
+@keyframes dfire{0%,50%{width:0;opacity:0}54%{opacity:1}68%{width:min(60%,420px);opacity:1}80%{width:min(66%,460px);opacity:0}100%{opacity:0}}
+.pvlb li.draggy .dflame{left:120px}
+.icons button .walker,.icons button .zflash,.icons button .dflame{display:none}
+@media (prefers-reduced-motion:reduce){.lb li.fx,.lb li.fx *,.bcat .bg,.bmoai .bg,.brocket .bg,.bzap .bg,.bcrown .bg,.bdrag .bg{animation:none!important}}
