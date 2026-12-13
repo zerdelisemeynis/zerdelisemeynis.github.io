@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797170332";
-import {T} from "./i18n.js?v=1797170332";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797170840";
+import {T} from "./i18n.js?v=1797170840";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -204,8 +204,8 @@ function renderHome(){
   if(!$("drawer").hidden)renderDrawer();
   const vis=t=>cfg[t.id]&&cfg[t.id].active&&(cfg[t.id].groups||[]).includes(profile.group);
   const g6=myGrade()>=6,has={hw:HWF.length>0,topic:TESTS.some(t=>t.sec==="topic"&&vis(t)),extra:TESTS.some(t=>t.sec==="extra"&&vis(t)),math:g6||TESTS.some(t=>t.sec==="math"&&vis(t)),quant:g6||TESTS.some(t=>t.sec==="quant"&&vis(t))};
+  has.farm=FARM_ON&&TESTS.some(t=>{const c=cfg[t.id];return t.sec==="farm"&&c&&c.fk&&Array.isArray(c.fg)&&c.fg.includes(myGrade())});
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>{const k=b.dataset.tab;b.hidden=k in has&&!has[k]});
-  has.farm=FARM_ON&&TESTS.some(t=>{const c=cfg[t.id];return c&&c.fk&&Array.isArray(c.fg)&&c.fg.includes(myGrade())});
   if(tab in has&&!has[tab])tab=g6?"math":has.extra?"extra":has.topic?"topic":"rank";
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
   $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("sFarm").hidden=tab!=="farm";$("tests").hidden=tab==="rank"||tab==="hw"||tab==="farm";
