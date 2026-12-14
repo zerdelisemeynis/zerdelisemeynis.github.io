@@ -990,3 +990,63 @@ html[data-theme=dark] .lb li.auray .av,html[data-theme=dark] .lb li.legy .av{--w
 .dfly .dsp{position:absolute;left:30px;top:26px;width:var(--z);height:var(--z);border-radius:50%;font-style:normal;background:radial-gradient(circle,#fff6c8 0,#ffc93c 50%,#ff6a00 100%);box-shadow:0 0 4px 2px rgba(255,150,30,.85);opacity:0;animation:dspk .9s ease-out var(--o) infinite}
 @keyframes dspk{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 18px)) scale(.3)}}
 @media (prefers-reduced-motion:reduce){.dburn .ff,.dburn .fsp,.dfly .dsp{animation:none!important}}
+
+/* ---------- row stunts in the ranking (v5) ---------- */
+/* where the avatar is, seen from the badge (badge sits under the name) */
+.lb li{--gx:-55px;--gy:-10px}
+.lb li:has(.nm>.stat){--gy:-2px}
+.lb li .av{position:relative;z-index:2}
+.lb li .ico.prem,.lb li .ico.prem .bem{overflow:visible}
+
+/* ❤️‍🔥 the avatar shudders with every heartbeat */
+.lb li.hearty .av{animation:avbeat 1.25s ease-out infinite;transform-origin:50% 55%}
+@keyframes avbeat{0%,100%{transform:none}12%{transform:scale(1.07) translate(-1px,0) rotate(-2deg)}18%{transform:scale(1.02) translate(1px,0) rotate(1.5deg)}36%{transform:scale(1.05) translate(-.5px,0) rotate(-1deg)}44%{transform:scale(1.01) translate(.5px,0)}55%{transform:none}}
+
+/* 👻 flies to the avatar, melts into it and is gone; the avatar breaks into a cold sweat */
+.lb li.ghosty .bghost .bg{animation:ghostgo 8s cubic-bezier(.45,0,.4,1) infinite;position:relative;z-index:4;display:inline-block}
+@keyframes ghostgo{0%,26%{translate:0 0;scale:1;opacity:1;filter:none}
+ 40%{translate:calc(var(--gx) * .55) calc(var(--gy) - 14px);scale:1.35;opacity:.85}
+ 48%{translate:var(--gx) var(--gy);scale:1.55;opacity:.75;filter:drop-shadow(0 0 6px rgba(210,200,255,.95))}
+ 54%{translate:var(--gx) var(--gy);scale:.4;opacity:0}
+ 86%{translate:0 0;scale:.4;opacity:0}
+ 96%,100%{translate:0 0;scale:1;opacity:1;filter:none}}
+.lb li.ghosty .av{animation:avwet 8s ease-in-out infinite}
+@keyframes avwet{0%,46%,92%,100%{transform:none;filter:none;box-shadow:none}
+ 50%{transform:translateX(-2px) rotate(-3deg);filter:saturate(.7) brightness(1.08)}
+ 53%{transform:translateX(2px) rotate(3deg)}
+ 56%{transform:translateX(-1.5px) rotate(-2deg)}
+ 59%{transform:translateX(1px) rotate(1deg)}
+ 52%,80%{filter:saturate(.75) brightness(1.1) hue-rotate(-8deg);box-shadow:inset 0 -6px 10px rgba(120,190,255,.55),inset 0 4px 6px rgba(255,255,255,.75),0 0 0 2px rgba(140,200,255,.7)}
+ 62%{transform:none}}
+.lb li.ghosty>.gsweat{position:absolute;left:52px;top:50%;width:44px;height:44px;margin-top:-22px;pointer-events:none;z-index:4;font-style:normal}
+.gsweat i{position:absolute;font-style:normal;line-height:1;opacity:0;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.gsweat .sw1{right:-10px;top:-8px;font-size:17px;animation:sw1 8s ease-out infinite}
+.gsweat .sw2{left:2px;top:6px;font-size:10px;animation:swd 8s ease-in infinite;animation-delay:.15s}
+.gsweat .sw3{right:6px;top:12px;font-size:9px;animation:swd 8s ease-in infinite;animation-delay:.45s}
+.gsweat .sw4{left:16px;top:2px;font-size:8px;animation:swd 8s ease-in infinite;animation-delay:.8s}
+@keyframes sw1{0%,50%{opacity:0;transform:scale(.3) rotate(-20deg)}55%{opacity:1;transform:scale(1.15) rotate(0)}60%,80%{opacity:1;transform:scale(1)}88%,100%{opacity:0;transform:scale(.8) translateY(4px)}}
+@keyframes swd{0%,52%{opacity:0;transform:translateY(0) scale(.6)}56%{opacity:1;transform:translateY(0) scale(1)}78%{opacity:.9;transform:translateY(26px) scale(1,1.15)}84%,100%{opacity:0;transform:translateY(34px) scale(.8)}}
+
+/* 🚀 leaves the badge, circles the avatar twice (passing behind it) and lands back */
+.lb li.rockety .brocket .bg{animation:rkorb 9s linear infinite;position:relative;display:inline-block}
+@keyframes rkorb{0%,24%{translate:0 0;scale:1;rotate:0deg;z-index:3;opacity:1}33%{translate:var(--gx) calc(var(--gy) + 13px);scale:1.25;rotate:45deg;z-index:3;opacity:1}33.00%{translate:calc(var(--gx) + 0.0px) calc(var(--gy) + 13.0px);scale:1.25;rotate:45deg;z-index:3;opacity:1}34.34%{translate:calc(var(--gx) + 13.0px) calc(var(--gy) + 12.0px);scale:1.23;rotate:36deg;z-index:3;opacity:1}35.69%{translate:calc(var(--gx) + 24.0px) calc(var(--gy) + 9.2px);scale:1.18;rotate:24deg;z-index:3;opacity:1}37.03%{translate:calc(var(--gx) + 31.4px) calc(var(--gy) + 5.0px);scale:1.10;rotate:2deg;z-index:3;opacity:1}38.38%{translate:calc(var(--gx) + 34.0px) calc(var(--gy) + 0.0px);scale:1.00;rotate:-45deg;z-index:3;opacity:1}39.72%{translate:calc(var(--gx) + 31.4px) calc(var(--gy) + -5.0px);scale:0.90;rotate:-92deg;z-index:1;opacity:0.55}41.06%{translate:calc(var(--gx) + 24.0px) calc(var(--gy) + -9.2px);scale:0.82;rotate:-114deg;z-index:1;opacity:0.55}42.41%{translate:calc(var(--gx) + 13.0px) calc(var(--gy) + -12.0px);scale:0.77;rotate:-126deg;z-index:1;opacity:0.55}43.75%{translate:calc(var(--gx) + 0.0px) calc(var(--gy) + -13.0px);scale:0.75;rotate:-135deg;z-index:1;opacity:0.55}45.09%{translate:calc(var(--gx) + -13.0px) calc(var(--gy) + -12.0px);scale:0.77;rotate:216deg;z-index:1;opacity:0.55}46.44%{translate:calc(var(--gx) + -24.0px) calc(var(--gy) + -9.2px);scale:0.82;rotate:204deg;z-index:1;opacity:0.55}47.78%{translate:calc(var(--gx) + -31.4px) calc(var(--gy) + -5.0px);scale:0.90;rotate:182deg;z-index:1;opacity:0.55}49.12%{translate:calc(var(--gx) + -34.0px) calc(var(--gy) + -0.0px);scale:1.00;rotate:135deg;z-index:1;opacity:0.55}50.47%{translate:calc(var(--gx) + -31.4px) calc(var(--gy) + 5.0px);scale:1.10;rotate:88deg;z-index:3;opacity:1}51.81%{translate:calc(var(--gx) + -24.0px) calc(var(--gy) + 9.2px);scale:1.18;rotate:66deg;z-index:3;opacity:1}53.16%{translate:calc(var(--gx) + -13.0px) calc(var(--gy) + 12.0px);scale:1.23;rotate:54deg;z-index:3;opacity:1}54.50%{translate:calc(var(--gx) + 0.0px) calc(var(--gy) + 13.0px);scale:1.25;rotate:45deg;z-index:3;opacity:1}55.84%{translate:calc(var(--gx) + 13.0px) calc(var(--gy) + 12.0px);scale:1.23;rotate:36deg;z-index:3;opacity:1}57.19%{translate:calc(var(--gx) + 24.0px) calc(var(--gy) + 9.2px);scale:1.18;rotate:24deg;z-index:3;opacity:1}58.53%{translate:calc(var(--gx) + 31.4px) calc(var(--gy) + 5.0px);scale:1.10;rotate:2deg;z-index:3;opacity:1}59.88%{translate:calc(var(--gx) + 34.0px) calc(var(--gy) + 0.0px);scale:1.00;rotate:-45deg;z-index:3;opacity:1}61.22%{translate:calc(var(--gx) + 31.4px) calc(var(--gy) + -5.0px);scale:0.90;rotate:-92deg;z-index:1;opacity:0.55}62.56%{translate:calc(var(--gx) + 24.0px) calc(var(--gy) + -9.2px);scale:0.82;rotate:-114deg;z-index:1;opacity:0.55}63.91%{translate:calc(var(--gx) + 13.0px) calc(var(--gy) + -12.0px);scale:0.77;rotate:-126deg;z-index:1;opacity:0.55}65.25%{translate:calc(var(--gx) + 0.0px) calc(var(--gy) + -13.0px);scale:0.75;rotate:-135deg;z-index:1;opacity:0.55}66.59%{translate:calc(var(--gx) + -13.0px) calc(var(--gy) + -12.0px);scale:0.77;rotate:216deg;z-index:1;opacity:0.55}67.94%{translate:calc(var(--gx) + -24.0px) calc(var(--gy) + -9.2px);scale:0.82;rotate:204deg;z-index:1;opacity:0.55}69.28%{translate:calc(var(--gx) + -31.4px) calc(var(--gy) + -5.0px);scale:0.90;rotate:182deg;z-index:1;opacity:0.55}70.62%{translate:calc(var(--gx) + -34.0px) calc(var(--gy) + -0.0px);scale:1.00;rotate:135deg;z-index:1;opacity:0.55}71.97%{translate:calc(var(--gx) + -31.4px) calc(var(--gy) + 5.0px);scale:1.10;rotate:88deg;z-index:3;opacity:1}73.31%{translate:calc(var(--gx) + -24.0px) calc(var(--gy) + 9.2px);scale:1.18;rotate:66deg;z-index:3;opacity:1}74.66%{translate:calc(var(--gx) + -13.0px) calc(var(--gy) + 12.0px);scale:1.23;rotate:54deg;z-index:3;opacity:1}76.00%{translate:calc(var(--gx) + 0.0px) calc(var(--gy) + 13.0px);scale:1.25;rotate:45deg;z-index:3;opacity:1}86%{translate:0 0;scale:1;rotate:0deg;z-index:3;opacity:1}100%{translate:0 0;scale:1;rotate:0deg;z-index:3;opacity:1}}
+
+/* ☃️ falls over, the head rolls away, rolls back and the snowman gets up */
+.snw{position:relative}
+.snw .b3d{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.snw .sbody{clip-path:inset(44% 0 0 0)}
+.snw .shead{clip-path:inset(0 0 56% 0)}
+.lb li.snowy .snw .sbody{animation:snbody 8s cubic-bezier(.45,0,.4,1) infinite;transform-origin:72% 92%}
+.lb li.snowy .snw .shead{animation:snhead 8s cubic-bezier(.45,0,.4,1) infinite;transform-origin:50% 26%}
+.lb li.snowy .snw .esh{animation:none}
+@keyframes snbody{0%,22%{transform:none}26%{transform:rotate(-6deg)}34%{transform:rotate(14deg)}40%,78%{transform:rotate(90deg)}84%{transform:rotate(-6deg)}88%,100%{transform:none}}
+@keyframes snhead{0%,22%{transform:none}26%{transform:rotate(-6deg)}34%{transform:translate(6px,4px) rotate(30deg)}
+ 40%{transform:translate(16px,16px) rotate(120deg)}
+ 52%{transform:translate(52px,16px) rotate(540deg)}
+ 62%{transform:translate(52px,16px) rotate(540deg)}
+ 76%{transform:translate(12px,16px) rotate(120deg)}
+ 82%{transform:translate(4px,-14px) rotate(20deg)}
+ 88%{transform:translate(0,2px) rotate(0)}
+ 92%,100%{transform:none}}
+.lb li.snowy .snw .sbody,.lb li.snowy .snw .shead{filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.28))}
+@media (prefers-reduced-motion:reduce){.lb li.hearty .av,.lb li.ghosty .av,.lb li.ghosty .bghost .bg,.gsweat i,.lb li.rockety .brocket .bg,.lb li.snowy .snw .b3d{animation:none!important}}
