@@ -1050,3 +1050,17 @@ html[data-theme=dark] .lb li.auray .av,html[data-theme=dark] .lb li.legy .av{--w
  92%,100%{transform:none}}
 .lb li.snowy .snw .sbody,.lb li.snowy .snw .shead{filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.28))}
 @media (prefers-reduced-motion:reduce){.lb li.hearty .av,.lb li.ghosty .av,.lb li.ghosty .bghost .bg,.gsweat i,.lb li.rockety .brocket .bg,.lb li.snowy .snw .b3d{animation:none!important}}
+/* 👑 корона на аве время от времени чуть подпрыгивает */
+.avw .acrown{animation:acrhop 5s ease-in-out infinite}
+@keyframes acrhop{
+0%,62%{transform:translateY(0) rotate(0) scale(1)}
+65%{transform:translateY(1px) scale(1.12,.86)}
+70%{transform:translateY(-7px) rotate(-8deg) scale(.94,1.08);animation-timing-function:cubic-bezier(.5,0,.8,1)}
+75%{transform:translateY(1px) rotate(0) scale(1.12,.86)}
+78%{transform:translateY(0) scale(1)}
+81%{transform:translateY(-5px) rotate(6deg) scale(.97,1.04);animation-timing-function:cubic-bezier(.5,0,.8,1)}
+85%{transform:translateY(1px) rotate(0) scale(1.08,.9)}
+89%,100%{transform:translateY(0) rotate(0) scale(1)}}
+.avw:has(.acrown) .av{animation:avcrown 5s ease-in-out infinite}
+@keyframes avcrown{0%,74%,77%,84%,87%,100%{translate:0 0}75%,85%{translate:0 1.5px}}
+@media (prefers-reduced-motion:reduce){.avw .acrown,.avw:has(.acrown) .av{animation:none!important}}
