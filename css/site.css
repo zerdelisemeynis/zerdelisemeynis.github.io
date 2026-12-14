@@ -923,3 +923,58 @@ html[data-theme=dark] .lb li.auray .av,html[data-theme=dark] .lb li.legy .av{--w
 .lb li .bwind .gu{margin-top:-12px}
 .lb li:has(.stat) .bwind .gu{margin-top:-3px}
 @media (prefers-reduced-motion:reduce){.b3d,.b3w::after,.wcat,.dfly .dimg{animation:none!important}}
+
+/* ---------- v5: keyboard emoji, calm lifelike motion (no goofy moves) ---------- */
+.b3w.e5{display:inline-flex;align-items:center;justify-content:center;perspective:120px;overflow:visible}
+.b3w.e5::after{display:none}
+.e5 .b3d{display:inline-block;font-style:normal;font-size:1.12em;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+ transform-origin:50% 88%;filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.28));will-change:transform;position:relative;z-index:1}
+.e5 .esh{position:absolute;left:18%;right:18%;bottom:-4%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.28),rgba(0,0,0,0));pointer-events:none;z-index:0;transform-origin:50% 50%}
+.icons button .e5 .b3d{font-size:26px}
+.avw .acrown .e5 .b3d{font-size:24px}.pcTop .avw .acrown .e5 .b3d{font-size:42px}
+/* the old whole-badge stunts (walking/falling, swinging) are switched off — only the natural motion below stays */
+.bem.bsnow,.bem.bcat,.bem.bmoai,.bem.bghost,.bem.brocket,.bem.bdrag,.bem.bcrown,.bem.bheart,.bem.bfire,.bem.bzap{animation:none}
+.bem.bsnow .bg,.bem.bcat .bg,.bem.bmoai .bg,.bem.bghost .bg,.bem.brocket .bg,.bem.bdrag .bg,.bem.bcrown .bg,.bem.bheart .bg,.bem.bfire .bg,.bem.bzap .bg{animation:none;transform:none}
+/* ☃️ breathes in the cold, sways a little on its base */
+.bsnow .e5 .b3d{animation:e5snow 3.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes e5snow{0%,100%{transform:rotate(-3deg) scale(1,1)}25%{transform:rotate(0) scale(1.02,.98)}50%{transform:rotate(3deg) scale(1,1.02)}75%{transform:rotate(0) scale(1.02,.98)}}
+/* 🐈‍⬛ breathing, curious head tilt, a small hop with squash */
+.bcat .e5 .b3d{animation:e5cat 5s cubic-bezier(.45,0,.55,1) infinite}
+.bcat .e5 .esh{animation:e5catsh 5s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes e5cat{0%,100%{transform:none}10%{transform:scale(1.02,.98)}20%{transform:none}32%,46%{transform:rotate(-9deg)}56%{transform:none}70%{transform:scale(1.08,.9)}76%{transform:translateY(-22%) scale(.95,1.06)}82%{transform:translateY(0) scale(1.07,.92)}88%{transform:none}}
+@keyframes e5catsh{0%,70%,88%,100%{transform:scale(1);opacity:1}76%{transform:scale(.65);opacity:.5}}
+/* 🗿 slowly turns its stone head and looks back */
+.bmoai .e5 .b3d{animation:e5moai 7s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes e5moai{0%,18%,100%{transform:none}38%,62%{transform:rotateY(-35deg) rotateZ(-2deg)}70%{transform:rotateY(-35deg) rotateZ(-2deg) scale(1.08)}82%{transform:none}}
+/* 🔥 real flicker: uneven, from the base, with a breathing glow */
+.bfire .e5 .b3d{transform-origin:50% 95%;animation:e5fire 1.6s linear infinite}
+@keyframes e5fire{0%{transform:scale(1,1) skewX(0);filter:drop-shadow(0 0 3px rgba(255,120,20,.65))}17%{transform:scale(.97,1.05) skewX(-3deg)}31%{transform:scale(1.02,.96) skewX(2deg);filter:drop-shadow(0 0 6px rgba(255,140,30,.9))}52%{transform:scale(.96,1.07) skewX(3deg)}68%{transform:scale(1.03,.97) skewX(-2deg);filter:drop-shadow(0 0 4px rgba(255,120,20,.7))}84%{transform:scale(.98,1.04) skewX(1deg)}100%{transform:scale(1,1) skewX(0);filter:drop-shadow(0 0 3px rgba(255,120,20,.65))}}
+/* 👻 hovers in the air: rises, drifts, fades a little; its shadow breathes with it */
+.bghost .e5 .b3d{animation:e5ghost 3.4s cubic-bezier(.45,0,.55,1) infinite}
+.bghost .e5 .esh{animation:e5float 3.4s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes e5ghost{0%,100%{transform:translateY(0) rotate(-4deg);opacity:1}50%{transform:translateY(-16%) rotate(4deg);opacity:.82}}
+@keyframes e5float{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.45}}
+/* ❤️‍🔥 heartbeat: lub-dub, then rest; glow follows the beat */
+.bheart .e5 .b3d{transform-origin:50% 55%;animation:e5beat 1.25s ease-out infinite}
+@keyframes e5beat{0%,100%{transform:scale(1);filter:drop-shadow(0 0 3px rgba(255,60,100,.55))}12%{transform:scale(1.14);filter:drop-shadow(0 0 7px rgba(255,60,100,.9))}24%{transform:scale(1.02)}36%{transform:scale(1.1);filter:drop-shadow(0 0 6px rgba(255,60,100,.8))}55%{transform:scale(1)}}
+/* 🚀 engine vibration while hovering, gentle climb and settle */
+.brocket .e5 .b3d{animation:e5rk 2.8s cubic-bezier(.45,0,.55,1) infinite,e5vib .09s linear infinite alternate}
+.brocket .e5{animation:none}
+@keyframes e5rk{0%,100%{translate:0 0}50%{translate:0 -12%}}
+@keyframes e5vib{from{rotate:-1deg}to{rotate:1deg}}
+.brocket .e5 .esh{animation:e5float 2.8s cubic-bezier(.45,0,.55,1) infinite}
+/* ⚡ charged: idle hum, then a sharp bright discharge */
+.bzap .e5 .b3d{animation:e5zap 2.6s linear infinite}
+@keyframes e5zap{0%,60%,100%{transform:none;filter:drop-shadow(0 0 2px rgba(255,200,0,.5)) brightness(1)}62%{transform:scale(1.12) rotate(-3deg);filter:drop-shadow(0 0 9px rgba(255,230,80,1)) brightness(1.5)}66%{transform:scale(.98) rotate(2deg);filter:drop-shadow(0 0 4px rgba(255,210,40,.8)) brightness(1.1)}70%{transform:scale(1.08);filter:drop-shadow(0 0 8px rgba(255,230,80,.95)) brightness(1.4)}76%{transform:none;filter:drop-shadow(0 0 2px rgba(255,200,0,.5)) brightness(1)}}
+/* 👑 rests, then turns once like a coin and catches the light */
+.bcrown .e5 .b3d{animation:e5crown 5s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes e5crown{0%,55%{transform:rotateY(0);filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.28)) brightness(1)}78%{filter:drop-shadow(0 0 6px rgba(255,200,40,.9)) brightness(1.25)}90%,100%{transform:rotateY(360deg);filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.28)) brightness(1)}}
+/* 🐲 breathes, lifts its head, a warm golden glow */
+.bdrag .e5 .b3d{animation:e5drag 3.2s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes e5drag{0%,100%{transform:rotate(0) scale(1);filter:drop-shadow(0 0 3px rgba(255,170,0,.6))}40%{transform:rotate(-6deg) scale(1.04,1.03);filter:drop-shadow(0 0 7px rgba(255,170,0,.95))}60%{transform:rotate(-6deg) scale(1.04,1.03)}}
+/* walking cat and flying dragon in the row use the same keyboard emoji */
+.wcat{font-size:28px;line-height:1;width:auto;height:auto;font-style:normal;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.dfly .dimg{font-size:40px;line-height:1;width:auto;height:auto;font-style:normal;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+@media (prefers-reduced-motion:reduce){.e5 .b3d,.e5 .esh{animation:none!important}}
+.ico.prem .e5 .b3d{font-size:1.32em}
+.e5 .esh{left:24%;right:24%;bottom:2%;height:11%;background:radial-gradient(closest-side,rgba(0,0,0,.22),rgba(0,0,0,0))}

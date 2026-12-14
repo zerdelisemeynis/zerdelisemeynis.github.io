@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797197353";
-import {T} from "./i18n.js?v=1797197353";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797215453";
+import {T} from "./i18n.js?v=1797215453";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -603,15 +603,16 @@ const ALIAS={"🏵️":"☃️",MVP:"⚡",VIP:"🐲"},al=i=>ALIAS[i]||i;
 const TXB={XOXO:["#ec4899","#a855f7","#fbcfe8","#500724"],TESTER:["#0ea5e9","#22d3ee","#e0f2fe","#082f49"],AURA:["#7c3aed","#22d3ee","#f0abfc","#3b0764"],SIGMA:["#1f2937","#64748b","#e5e7eb","#000"],MVP:["#f59e0b","#fde047","#b45309","#78350f"],"67":["#ffd84d","#ff7a3d","#e0287a","#7a1240"],VIP:["#111","#3a2f0b","#facc15","#000"],LEGEND:["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7"]};
 const SPEC=["XOXO","TESTER"];
 const F3={"☃️":"snow","🐈‍⬛":"cat","🗿":"moai","🔥":"fire","👻":"ghost","❤️‍🔥":"heart","🚀":"rocket","⚡":"zap","👑":"crown","🐲":"dragon"};
-const img3=i=>`<span class="b3w" style="--u:url(img/fx/${F3[i]}.webp)"><img class="b3d" src="img/fx/${F3[i]}.webp" alt="" draggable="false" decoding="async"></span>`;
-const CATWALK='<img class="wcat" src="img/fx/cat.webp" alt="" draggable="false">';
+// keyboard emoji (Apple on iPhone, Noto on Android), brought to life with CSS
+const img3=i=>`<span class="b3w e5"><i class="esh"></i><span class="b3d">${i}</span></span>`;
+const CATWALK='<span class="wcat">🐈‍⬛</span>';
 const EMB={"👻":"bghost","☃️":"bsnow","🐈‍⬛":"bcat","🗿":"bmoai","🚀":"brocket","⚡":"bzap","👑":"bcrown","🐲":"bdrag","🏵️":"bspin","🔥":"bfire","❤️‍🔥":"bheart","🌬️":"bwind"};
 const WALL_PRICE=50;
 const ROWC={AURA:"auray",SIGMA:"sigmy",LEGEND:"legy","👻":"ghosty","🌬️":"windy","🔥":"fiery","🐈‍⬛":"catty","⚡":"zappy","👑":"royal","🐲":"draggy"};
 const ACROWN='<i class="acrown">'+img3("👑")+'</i>';
 const avK=(l,html)=>l&&iconOk(l.icon)&&al(l.icon)==="👑"?`<span class="avw">${html}${ACROWN}</span>`:html;
 const rowCls=l=>{const c=l&&iconOk(l.icon)&&ROWC[al(l.icon)];return c?" fx "+c:""};
-const rowHtml=l=>{const i=l&&iconOk(l.icon)?al(l.icon):"";return i==="🐈‍⬛"?'<i class="walker">'+CATWALK+'</i>':i==="🐲"?'<i class="dburn"></i><i class="drain"></i><i class="dsteam"></i><i class="dfly"><img class="dimg" src="img/fx/dragonfly.webp" alt="" draggable="false"><i class="dbr"></i></i>':i==="⚡"?'<i class="zflash"></i>':""};
+const rowHtml=l=>{const i=l&&iconOk(l.icon)?al(l.icon):"";return i==="🐈‍⬛"?'<i class="walker">'+CATWALK+'</i>':i==="🐲"?'<i class="dburn"></i><i class="drain"></i><i class="dsteam"></i><i class="dfly"><span class="dimg">🐉</span><i class="dbr"></i></i>':i==="⚡"?'<i class="zflash"></i>':""};
 const wallOf=l=>l&&typeof l.wall==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(l.wall)&&l.wall.length<60000?l.wall:"";
 const wallAttr=l=>{const w=wallOf(l);return w?` style="--wall:url(&quot;${w}&quot;)"`:""};
 const premOf=i=>{i=al(i);const p=PREM.find(x=>x[0]===i);return p?p[1]:0};
