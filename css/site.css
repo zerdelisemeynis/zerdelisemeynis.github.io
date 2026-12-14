@@ -978,3 +978,15 @@ html[data-theme=dark] .lb li.auray .av,html[data-theme=dark] .lb li.legy .av{--w
 @media (prefers-reduced-motion:reduce){.e5 .b3d,.e5 .esh{animation:none!important}}
 .ico.prem .e5 .b3d{font-size:1.32em}
 .e5 .esh{left:24%;right:24%;bottom:2%;height:11%;background:radial-gradient(closest-side,rgba(0,0,0,.22),rgba(0,0,0,0))}
+/* 🐲 burning row: real 🔥 emoji flames of different sizes + rising sparks */
+.dburn.e5f::before,.dburn.e5f::after{display:none}
+.dburn.e5f{height:100%}
+.dburn .ff{position:absolute;bottom:-6px;font-style:normal;line-height:1;width:var(--s);height:var(--s);transform-origin:50% 100%;animation:ffl var(--d) ease-in-out var(--o) infinite alternate}
+.dburn .ff::before{content:"🔥";font-size:var(--s);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;display:block;filter:drop-shadow(0 0 4px rgba(255,120,20,.75))}
+@keyframes ffl{0%{transform:scale(.88,.94) skewX(-4deg)}50%{transform:scale(1.04,1.1) skewX(2deg)}100%{transform:scale(.95,1.18) skewX(5deg)}}
+.dburn .fsp{position:absolute;bottom:4px;width:var(--z);height:var(--z);border-radius:50%;font-style:normal;background:radial-gradient(circle,#fffbe0 0,#ffd84a 45%,#ff7a1a 100%);box-shadow:0 0 5px 2px rgba(255,140,30,.85);opacity:0;animation:fspk var(--d) ease-out var(--o) infinite}
+@keyframes fspk{0%{opacity:0;transform:translate(0,0) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),-46px) scale(.4)}}
+/* sparks falling off the flying dragon and its breath */
+.dfly .dsp{position:absolute;left:30px;top:26px;width:var(--z);height:var(--z);border-radius:50%;font-style:normal;background:radial-gradient(circle,#fff6c8 0,#ffc93c 50%,#ff6a00 100%);box-shadow:0 0 4px 2px rgba(255,150,30,.85);opacity:0;animation:dspk .9s ease-out var(--o) infinite}
+@keyframes dspk{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 18px)) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.dburn .ff,.dburn .fsp,.dfly .dsp{animation:none!important}}
