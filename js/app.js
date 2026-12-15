@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797339183";
-import {T} from "./i18n.js?v=1797339183";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797340030";
+import {T} from "./i18n.js?v=1797340030";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -116,7 +116,7 @@ async function loadStudent(){
   await loadMyDaily();
   await loadMyFarm();
   unsub.push(onSnapshot(collection(db,"leader"),s=>{leaders={};s.docs.forEach(d=>leaders[d.id]=d.data());if(!$("vHome").hidden&&!gPlay)renderHome();if(!$("vProf").hidden)renderDrawer()},()=>{}));
-  myDuels={};myErr={};startGames();
+  myDuels={};startGames();
   const open=mySubs.find(x=>!x.done);
   if(open&&T_by(open.tid)){resume(open);return}
   show("vHome");renderHome();
@@ -313,7 +313,7 @@ function fireOf(uid,l){if(me&&uid===me.uid&&Object.keys(myDaily).length){const f
   if(!l)return 0;return fireAlive(l.st||0,l.sd||"",l.su||0)}
 const fireHtml=n=>n?`<span class="lbf" title="🔥">🔥${n}</span>`:"";
 function dzOf(docs){return docs.filter(x=>x.ok===true).length+streakInfo(docs.map(x=>x.date)).bonus}
-function myDz(){return dzOf(Object.values(myDaily))+myGamePts()}
+function myDz(){return dzOf(Object.values(myDaily))+myDuelPts()}
 async function loadMyDaily(){await dailyReady;myDaily={};try{const s=await getDocs(query(collection(db,"daily"),where("uid","==",me.uid)));s.docs.forEach(d=>{const date=d.id.split("__")[0];myDaily[date]={id:d.id,date,...d.data()}})}catch(e){}}
 function dStage(d){if(!d)return "new";if(d.ok===true)return "ok";if(!("a1" in d))return "run1";if(!d.t2)return "offer2";if(!("a2" in d))return "run2";return "fail"}
 function renderDaily(){const c=$("dCard");if(!c)return;const ds=almDate(),q=dailyQ(ds);if(!q){c.hidden=true;return}c.hidden=false;
@@ -865,7 +865,6 @@ function startTeacher(){
   unsub.push(onSnapshot(collection(db,"fans"),s=>{T_fans=s.docs.map(d=>d.data());T_ready.fans=true;queueSync();if(ttab==="farm")renderTeach()},()=>{T_ready.fans=true;queueSync()}));
   unsub.push(onSnapshot(collection(db,"farm"),s=>{T_farm={};s.docs.forEach(d=>T_farm[d.id]=d.data());if(ttab==="farm")renderTeach()},()=>{}));
   unsub.push(onSnapshot(collection(db,"duels"),s=>{T_duels=s.docs.map(d=>({id:d.id,...d.data()}));T_ready.duels=true;queueSync()},()=>{T_ready.duels=true;queueSync()}));
-  unsub.push(onSnapshot(collection(db,"errg"),s=>{T_errg=s.docs.map(d=>({id:d.id,...d.data()}));T_ready.errg=true;queueSync()},()=>{T_ready.errg=true;queueSync()}));
   unsub.push(onSnapshot(collection(db,"daily"),s=>{T_daily=s.docs.map(d=>({id:d.id,date:d.id.split("__")[0],...d.data()}));T_ready.daily=true;queueSync()},()=>{T_ready.daily=true;queueSync()}));
   loadTeacherKeys();
 }
@@ -879,12 +878,12 @@ function renderMsgs(){ls.set("zr_msg_seen",Date.now());$("msgBadge").textContent
 $("msgList").onclick=e=>{const b=e.target.closest("[data-mdel]");if(!b)return;dialog(tr("delB")+"?","",tr("delB"),async()=>{try{await deleteDoc(doc(db,"msgs",b.dataset.mdel))}catch(er){$("tErr").textContent=errText(er)}})};
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncLeaders,1500)}
 async function syncLeaders(){
-  if(!(T_ready.lead&&T_ready.subs&&T_ready.stu&&T_ready.keys&&T_ready.daily&&T_ready.fans&&T_ready.duels&&T_ready.errg))return;const wk=weekId();
+  if(!(T_ready.lead&&T_ready.subs&&T_ready.stu&&T_ready.keys&&T_ready.daily&&T_ready.fans&&T_ready.duels))return;await gradeDuels();
   for(const [uid,s] of Object.entries(T_stuA)){
     const best={};for(const x of T_subs){if(x.uid!==uid||!x.done)continue;const k=T_keys[x.tid];if(!k)continue;best[x.tid]=Math.max(best[x.tid]||0,grade(k.k,x.ans))}
     const correct=Object.values(best).reduce((a,b)=>a+b,0),l=T_lead[uid]||{};
-    const dd=T_daily.filter(x=>x.uid===uid),dz=dzOf(dd)+gamePts(uid,T_duels,T_errg),fm=fmOf(uid),{st,sd,su}=fireCalc(dd);const newW=l.wid!==wk,w0=newW?ptsOf(correct,l.bonus,dz,fm):l.w0;
-    if(l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz||(l.fm||0)!==fm||(l.st||0)!==st||(l.sd||"")!==sd||(l.su||0)!==su||newW){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz,fm,st,sd,su,wid:wk,w0},{merge:true})}catch(er){}}
+    const dd=T_daily.filter(x=>x.uid===uid),dz=dzOf(dd)+duelPts(T_duels,uid),fm=fmOf(uid),{st,sd,su}=fireCalc(dd);
+    if(l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz||(l.fm||0)!==fm||(l.st||0)!==st||(l.sd||"")!==sd||(l.su||0)!==su){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz,fm,st,sd,su},{merge:true})}catch(er){}}
   }
 }
 function fmOf(uid){let n=0;for(const x of T_fans){if(x.uid!==uid||!x.q)continue;const k=T_keys[x.tid],i=+x.q.split("__")[1];if(k&&k.k&&eqAns(x.a,arr(k.k)[i]))n++}return n}
@@ -939,7 +938,7 @@ function rankData(){
     const r=res[s.uid]||(res[s.uid]={nm:nameOf(s),g:T_grp[groupOf(s)]||"",sum:0,cnt:0,sc:0,n:0});const sc=grade(k.k,s.ans);r.sum+=sc/k.k.length;r.cnt++;r.sc=sc;r.n=k.k.length}
   return Object.values(res).map(r=>({...r,p:r.cnt?r.sum/r.cnt:0})).sort((a,b)=>b.p-a.p||a.nm.localeCompare(b.nm));
 }
-function renderRank(){$("tBattle").innerHTML=`<h3>🏆 ${esc(tr("u_gBt"))}</h3>`+battleHtml(battleData(T_lead,T_grp,gOf,TG),"");$("tBank").innerHTML=`<b>${fmtN(bankLeft(T_lead))}</b> <span>${esc(tr("bankLeftL"))}</span><p class="stat">${esc(tr("bankT"))}</p>`;
+function renderRank(){$("tBank").innerHTML=`<b>${fmtN(bankLeft(T_lead))}</b> <span>${esc(tr("bankLeftL"))}</span><p class="stat">${esc(tr("bankT"))}</p>`;
   keepSel("rTest",tstOpts("",`<option value="__zp">${esc(tr("zpRank"))}</option><option value="">${esc(tr("allTests"))}</option>`));keepSel("rGroup",grpOpts("",true)+gradeOpts());
   if($("rTest").value==="__zp"){const fg=$("rGroup").value,d=zpData(fg);$("rankList").innerHTML=d.length?d.map(r=>`<li><span><b>${esc(r.nm)}</b> <span class="stat">${esc(r.g)}</span></span>${fireHtml(r.f)}<span class="n"><b>${r.p} ZP</b></span></li>`).join(""):`<li class="stat">${esc(tr("noData"))}</li>`;return}
   const ft=$("rTest").value,d=rankData();
@@ -1206,146 +1205,82 @@ $("wallFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f
   e.target.value=""};
 $("wallRemove").onclick=()=>saveWall("");
 
-/* ===================== 🎮 GAMES: duel · find the mistake · group battle ===================== */
-const gRng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
-const gRi=(r,a,b)=>a+Math.floor(r()*(b-a+1)),gPick=(r,a)=>a[Math.floor(r()*a.length)];
-const gGcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1},gLcm=(a,b)=>a/gGcd(a,b)*b;
-const gF=(n,d)=>{if(d<0){n=-n;d=-d}const g=gGcd(n,d);return[n/g,d/g]};
-const gAdd=(x,y)=>gF(x[0]*y[1]+y[0]*x[1],x[1]*y[1]),gSub=(x,y)=>gF(x[0]*y[1]-y[0]*x[1],x[1]*y[1]),gMul=(x,y)=>gF(x[0]*y[0],x[1]*y[1]),gDiv=(x,y)=>gF(x[0]*y[1],x[1]*y[0]);
-const gKey=x=>{const f=gF(x[0],x[1]);return f[0]+"/"+f[1]};
-const gS=(n,d,mixed=true)=>{if(d===1)return n<0?"−"+(-n):String(n);const s=n<0?"−":"",N=Math.abs(n);if(mixed&&N>d)return s+Math.floor(N/d)+"[[f:"+(N%d)+"|"+d+"]]";return s+"[[f:"+N+"|"+d+"]]"};
-const gSx=(x,m=true)=>gS(x[0],x[1],m);
-const gFr=(r,maxD=12)=>{const d=gRi(r,2,maxD);let n=gRi(r,1,d-1);return gF(n,d)};
-const gDiffD=(r,maxD=12)=>{let x,y;do{x=gFr(r,maxD);y=gFr(r,maxD)}while(x[1]===y[1]||x[1]===1||y[1]===1);return[x,y]};
-/* ---- duel problems: 4 options, one correct ---- */
-function duelQ(seed,grade){const r=gRng(seed);let q,ans,wrong=[];
-  const types=grade>=6?["add","sub","mul","div","of","neg","pct","prop","mix"]:["add","sub","mul","div","of","mix","add","of"];
-  const t=gPick(r,types);
-  if(t==="add"||t==="sub"){let[x,y]=gDiffD(r,10);if(t==="sub"&&x[0]*y[1]<y[0]*x[1])[x,y]=[y,x];ans=t==="add"?gAdd(x,y):gSub(x,y);
-    q=gSx(x)+(t==="add"?" + ":" − ")+gSx(y);wrong=[gF(x[0]+(t==="add"?y[0]:-y[0]),x[1]+y[1]),t==="add"?(z=>[Math.abs(z[0]),z[1]])(gSub(x,y)):gAdd(x,y),gAdd(ans,[1,gLcm(x[1],y[1])]),gF(x[0]*y[0],x[1]+y[1])]}
-  else if(t==="mul"){const x=gFr(r,9),y=gFr(r,9);ans=gMul(x,y);q=gSx(x)+" · "+gSx(y);wrong=[gDiv(x,y),gF(x[0]*y[1],x[1]*y[0]+1),gAdd(x,y),gF(x[0]+y[0],x[1]*y[1])]}
-  else if(t==="div"){const x=gFr(r,9),y=gFr(r,9);ans=gDiv(x,y);q=gSx(x)+" : "+gSx(y);wrong=[gMul(x,y),gDiv(y,x),gF(x[0]*y[0],x[1]*y[1]+1),gAdd(ans,[1,1])]}
-  else if(t==="of"){const d=gRi(r,2,9),n=gRi(r,1,d-1),f=gF(n,d),N=f[1]*gRi(r,2,12);ans=[N/f[1]*f[0],1];
-    q=lang==="ru"?gSx(f)+" от числа "+N:N+" санының "+gSx(f)+" бөлігі";wrong=[[N/f[1],1],[N*f[1]/f[0]|0,1],[ans[0]+f[0],1],[N-ans[0],1]]}
-  else if(t==="neg"){const a=gRi(r,3,40),b=gRi(r,3,40),k=gRi(r,0,2);
-    if(k===0){q="−"+a+" + "+b;ans=[b-a,1];wrong=[[a+b,1],[a-b,1],[-a-b,1]]}else if(k===1){q="−"+a+" − "+b;ans=[-a-b,1];wrong=[[b-a,1],[a+b,1],[a-b,1]]}else{const c=gRi(r,2,9);q="(−"+a+") · "+c;ans=[-a*c,1];wrong=[[a*c,1],[-a-c,1],[-(a+c),1],[-a*c+c,1]]}}
-  else if(t==="pct"){const p=gPick(r,[10,20,25,30,40,50,60,75]),N=20*gRi(r,1,15);ans=[N*p/100,1];q=(lang==="ru"?p+"% от "+N:N+" санының "+p+"%");wrong=[[N*p/10,1],[N-ans[0],1],[ans[0]+p/5|0,1],[p,1]]}
-  else if(t==="prop"){const a=gRi(r,1,9),b=gRi(r,2,9),c=b*gRi(r,2,6);ans=[a*c/b,1];q="[[f:"+a+"|"+b+"]] = [[f:x|"+c+"]],  x = ?";wrong=[[c/b,1],[a+c-b,1],[a*b,1],[ans[0]+a,1]]}
-  else{const W1=gRi(r,2,6),W2=gRi(r,1,W1-1),[x,y]=gDiffD(r,8),X=gAdd([W1,1],x),Y=gAdd([W2,1],y);ans=gSub(X,Y);if(ans[0]<=0)return duelQ(seed+7,grade);
-    q=gSx(X)+" − "+gSx(Y);wrong=[gF(W1-W2,1),gAdd(ans,[1,1]),gSub(gAdd([W1,1],x),gAdd([W2,1],[y[0],x[1]])),gF((W1-W2)*x[1]+x[0]-y[0],x[1])]}
-  const seen=new Set([gKey(ans)]),opts=[ans];for(const w of wrong){if(!w||!isFinite(w[0])||!isFinite(w[1])||w[1]===0)continue;const k=gKey(w);if(!seen.has(k)&&opts.length<4){seen.add(k);opts.push(gF(w[0],w[1]))}}
-  let z=1;while(opts.length<4){const w=gAdd(ans,[z%2?z:-z,ans[1]>1?ans[1]:1]);const k=gKey(w);if(!seen.has(k)){seen.add(k);opts.push(w)}z++}
-  for(let i=opts.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
-  return{q,opts:opts.map(o=>gSx(o)),c:opts.findIndex(o=>gKey(o)===gKey(ans))}}
-const DUEL_N=5,DUEL_SEC=300;
-const duelQs=d=>Array.from({length:DUEL_N},(_,i)=>duelQ((d.seed|0)+i*7919,d.g||6));
-/* ---- find the mistake: a worked solution with exactly one wrong step ---- */
-const eW=k=>({cd:{kz:"Ортақ бөлім",ru:"Общий знаменатель"},imp:{kz:"Бұрыс бөлшекке айналдырамыз",ru:"Переводим в неправильные дроби"},to:{kz:"Ортақ бөлімге келтіреміз",ru:"Приводим к общему знаменателю"},rev:{kz:"Кері бөлшекке көбейтеміз",ru:"Умножаем на обратную дробь"},mul:{kz:"Алымын алымға, бөлімін бөлімге көбейтеміз",ru:"Числитель на числитель, знаменатель на знаменатель"},red:{kz:"Қысқартамыз / бүтін бөлігін бөлеміз",ru:"Сокращаем / выделяем целую часть"},cnt:{kz:"Есептейміз",ru:"Считаем"}})[k][lang==="ru"?"ru":"kz"];
-function errQ(seed){const r=gRng(seed),t=gPick(r,["add","sub","mul","div","mix","add","mix"]);
-  const build=(bad,kind)=>{const S=[];let task;
-    if(t==="add"||t==="sub"||t==="mix"){let x,y,pre=[];
-      if(t==="mix"){const W1=gRi(r0,2,6),W2=gRi(r0,1,W1-1);[x,y]=gDiffD(r0,9);let a=x,b=y;
-        let X=[W1*a[1]+a[0],a[1]],Y=[W2*b[1]+b[0],b[1]];if(X[0]*Y[1]<=Y[0]*X[1]){return null}
-        task=W1+"[[f:"+a[0]+"|"+a[1]+"]] − "+W2+"[[f:"+b[0]+"|"+b[1]+"]]";
-        const Xc=X.slice(),Yc=Y.slice();if(bad===0){if(kind)X=[W1*a[1]-a[0],a[1]];else X=[W1+a[0],a[1]]}
-        S.push({h:eW("imp"),s:W1+"[[f:"+a[0]+"|"+a[1]+"]] = [[f:"+X[0]+"|"+X[1]+"]],   "+W2+"[[f:"+b[0]+"|"+b[1]+"]] = [[f:"+Y[0]+"|"+Y[1]+"]]",ok:W1+"[[f:"+a[0]+"|"+a[1]+"]] = [[f:"+Xc[0]+"|"+Xc[1]+"]],   "+W2+"[[f:"+b[0]+"|"+b[1]+"]] = [[f:"+Yc[0]+"|"+Yc[1]+"]]"});x=X;y=Y;pre=[1]}
-      else{[x,y]=gDiffD(r0,10);if(t==="sub"&&x[0]*y[1]<=y[0]*x[1])[x,y]=[y,x];task=gSx(x,false)+(t==="add"?" + ":" − ")+gSx(y,false)}
-      const o=pre.length,L=gLcm(x[1],y[1]),k1=L/x[1],k2=L/y[1];let A=x[0]*k1,C=y[0]*k2;const Ao=A,Co=C;
-      if(bad===o){if(k1>1)A=x[0];else C=k2>1?y[0]:C+1}
-      S.push({h:eW("to")+" ("+L+")",s:"[[f:"+x[0]+"|"+x[1]+"]] = [[f:"+A+"|"+L+"]],   [[f:"+y[0]+"|"+y[1]+"]] = [[f:"+C+"|"+L+"]]",ok:"[[f:"+x[0]+"|"+x[1]+"]] = [[f:"+Ao+"|"+L+"]],   [[f:"+y[0]+"|"+y[1]+"]] = [[f:"+Co+"|"+L+"]]"});
-      const sg=t==="add"?"+":"−",Rc=t==="add"?A+C:A-C;let R=Rc,D=L;if(bad===o+1){if(kind&&t==="add")D=2*L;else R=Rc+(Rc>2?-1:1)}
-      S.push({h:eW("cnt"),s:"[[f:"+A+"|"+L+"]] "+sg+" [[f:"+C+"|"+L+"]] = [[f:"+R+"|"+D+"]]",ok:"[[f:"+A+"|"+L+"]] "+sg+" [[f:"+C+"|"+L+"]] = [[f:"+Rc+"|"+L+"]]"});
-      if(R<=0)return null;const fin=gF(R,D);let shown=gSx(fin);if(bad===o+2){const N=fin[0],Dd=fin[1];shown=N>Dd?(Math.floor(N/Dd)+1)+"[[f:"+(N%Dd||1)+"|"+Dd+"]]":"[[f:"+(N+1)+"|"+Dd+"]]";if(gF(R,D)[0]===R&&N<=Dd&&kind)shown="[[f:"+N+"|"+(Dd+1)+"]]"}
-      S.push({h:eW("red"),s:"[[f:"+R+"|"+D+"]] = "+shown,ok:"[[f:"+R+"|"+D+"]] = "+gSx(gF(R,D))});
-      return{task,S}}
-    const x=gFr(r0,9),y=gFr(r0,9);task=gSx(x)+(t==="mul"?" · ":" : ")+gSx(y);let o=0,a=x,b=y;
-    if(t==="div"){let b2=[y[1],y[0]],a2=x;if(bad===0){if(kind)a2=[x[1],x[0]],b2=y;else b2=y}
-      S.push({h:eW("rev"),s:gSx(x)+" : "+gSx(y)+" = "+gSx(a2,false)+" · "+gSx(b2,false),ok:gSx(x)+" : "+gSx(y)+" = "+gSx(x,false)+" · "+gS(y[1],y[0],false)});a=a2;b=b2;o=1}
-    const Nc=a[0]*b[0],Dc=a[1]*b[1];let N=Nc,D=Dc;if(bad===o){if(kind)N=a[0]*b[1],D=a[1]*b[0];else N=Nc+1}
-    S.push({h:eW("mul"),s:gSx(a,false)+" · "+gSx(b,false)+" = [[f:"+N+"|"+D+"]]",ok:gSx(a,false)+" · "+gSx(b,false)+" = [[f:"+Nc+"|"+Dc+"]]"});
-    const fin=gF(N,D);let shown=gSx(fin);if(bad===o+1){shown=fin[1]===1?String(fin[0]+1):"[[f:"+fin[0]+"|"+(fin[1]+1)+"]]"}
-    S.push({h:eW("red"),s:"[[f:"+N+"|"+D+"]] = "+shown,ok:"[[f:"+N+"|"+D+"]] = "+gSx(gF(N,D))});return{task,S}};
-  let r0;const nSteps=t==="add"||t==="sub"?3:t==="mix"?4:t==="div"?3:2;
-  for(let k=0;k<20;k++){const bad=Math.floor(r()*nSteps),kind=r()<.5,s2=Math.floor(r()*1e9);r0=gRng(s2);const v=build(bad,kind);if(!v)continue;
-    if(v.S[bad].s===v.S[bad].ok)continue;{const lo=v.S[v.S.length-1].ok.split(" = ");if(lo[0]===lo[1])continue}r0=gRng(s2);const c=build(-1,false);if(!c)continue;return{task:v.task,steps:v.S,bad}}
-  return errQ(seed+1)}
-/* ---- points: duels and the mistake game add to dz (counted by the teacher's sync, shown live to the student) ---- */
+
+/* ===================== ⚔️ DUEL (questions from the real test collections, graded by the teacher's sync) ===================== */
+const DUEL_N=5,DUEL_Q=180,DUEL_MAX=DUEL_N*DUEL_Q+60,DUEL_DAY=5;
 const dDay=ts=>almDate(ms(ts));
-function duelRes(d,uid){const me_a=d.a===uid,qs=duelQs(d),A=d.aA||[],B=d.bA||[];
-  const sc=x=>x.reduce((s,v,i)=>s+(qs[i]&&+v===qs[i].c?1:0),0),ta=d.aT1?ms(d.aT1)-ms(d.aT0):DUEL_SEC*1e3+1,tb=d.bT1?ms(d.bT1)-ms(d.bT0):DUEL_SEC*1e3+1;
-  const now=Date.now(),aDone=!!d.aT1||now>ms(d.aT0)+(DUEL_SEC+30)*1e3,bDone=!!d.bT1||(d.bT0&&now>ms(d.bT0)+(DUEL_SEC+30)*1e3),expired=!d.bT0&&now>ms(d.at)+2*864e5;
-  const sa=sc(A),sb=sc(B),done=aDone&&bDone;let w=0;if(done){w=sa>sb?1:sb>sa?2:ta<tb?1:tb<ta?2:3}
-  const my=me_a?sa:sb,th=me_a?sb:sa,win=done&&(w===(me_a?1:2)),draw=done&&w===3;
-  return{done,expired,sa,sb,ta,tb,my,th,win,draw,lose:done&&!win&&!draw,day:dDay(me_a?(d.aT1||d.aT0):(d.bT1||d.bT0||d.at))}}
-function duelPts(list,uid){const by={};for(const d of list){if(d.a!==uid&&d.b!==uid)continue;const r=duelRes(d,uid);if(!r.done||r.my<3)continue;const p=r.win?2:r.draw?1:0;(by[r.day]=by[r.day]||[]).push(p)}
-  let s=0;for(const k in by)s+=by[k].slice(0,3).reduce((a,b)=>a+b,0);return s}
-function errStat(doc){const seen=new Set();let c=0,w=0;for(const e of doc.l||[]){const[sd,pk]=String(e).split(":");if(seen.has(sd))continue;seen.add(sd);const q=errQ(+sd);if(+pk===q.bad)c++;else w++}return{c,w,p:Math.min(2,Math.floor(Math.max(0,c-w)/3))}}
-const errPts=docs=>docs.reduce((s,d)=>s+errStat(d).p,0);
-let myDuels={},myErr={},T_duels=[],T_errg=[];
-const gamePts=(uid,duels,errs)=>duelPts(duels,uid)+errPts(errs.filter(e=>e.uid===uid));
-/* ---- week for the group battle (Monday, Almaty) ---- */
-const weekId=(t=Date.now())=>{const d=new Date(t+5*3600e3);const wd=(d.getUTCDay()+6)%7;return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-wd)).toISOString().slice(0,10)};
-function battleData(L,grpNames,gradeOfGid,grade){const wk=weekId(),by={};
-  for(const[u,l]of Object.entries(L)){if(!l||!l.group||!grpNames[l.group]||gradeOfGid(l.group)!==grade)continue;const gain=l.wid===wk?Math.max(0,lp(l)-(l.w0||0)):0;const g=by[l.group]||(by[l.group]={gid:l.group,name:grpNames[l.group],n:0,sum:0,best:null});g.n++;g.sum+=gain;if(!g.best||gain>g.best.g)g.best={nm:l.name,g:gain}}
-  return Object.values(by).map(g=>({...g,avg:g.n?g.sum/g.n:0})).sort((a,b)=>b.avg-a.avg||b.sum-a.sum)}
-function battleHtml(rows,myGid){if(!rows.length)return`<p class="stat">${esc(tr("noData"))}</p>`;const mx=Math.max(1,...rows.map(r=>r.avg)),medal=["🥇","🥈","🥉"];
-  const now=Date.now(),end=Date.parse(weekId()+"T00:00:00Z")-5*3600e3+7*864e5,left=Math.max(0,end-now),dl=Math.floor(left/864e5),hl=Math.floor(left%864e5/36e5);
-  return`<p class="btleft">⏳ ${esc(tr("u_btLeft")(dl,hl))}</p><ol class="btl">${rows.map((r,i)=>`<li class="${r.gid===myGid?"mine":""}${i===0&&r.avg>0?" lead":""}"><span class="btm">${medal[i]||i+1}</span><span class="btn2"><b>${esc(r.name)}</b><span class="stat">${esc(tr("u_btSub")(r.n,r.sum))}${r.best&&r.best.g>0?" · ⭐ "+esc(r.best.nm)+" +"+r.best.g:""}</span><span class="btbar"><i style="width:${Math.round(r.avg/mx*100)}%"></i></span></span><b class="btv">${r.avg.toFixed(1)}</b></li>`).join("")}</ol><p class="stat">${esc(tr("u_btNote"))}</p>`}
-/* ---- student: data ---- */
-function startGames(){const up=s=>{s.docs.forEach(d=>myDuels[d.id]={id:d.id,...d.data()});if(tab==="games"&&!$("vHome").hidden&&!gPlay)renderGames();gBadge()};
+const duelPool=g=>{const out=[];for(const t of TESTS){if(t.sec==="farm"||isNum(t)||tGrade(t)!==g)continue;t.q.forEach((q,i)=>{if(isQ(t)||(Array.isArray(q.o)&&q.o.length>=2))out.push(t.id+"|"+i)})}return out};
+const duelQOf=s=>{const[tid,i]=String(s).split("|"),t=T_by(tid);return t&&t.q[+i]?{t,q:t.q[+i],i:+i}:null};
+function duelScore(list,ans){let n=0;(list||[]).forEach((s,j)=>{const[tid,i]=String(s).split("|"),k=T_keys[tid];if(k&&k.k&&!blank((ans||[])[j])&&eqAns(ans[j],arr(k.k)[+i]))n++});return n}
+function duelPts(list,uid){const by={};for(const d of list){const r=d.res;if(!r||!r.w||(d.a!==uid&&d.b!==uid))continue;const me_a=d.a===uid,my=me_a?r.sa:r.sb;
+    let p=0;if(r.w===3)p=my>0?.5:0;else if(r.w===(me_a?1:2)&&my>=1)p=1;if(p)(by[r.day]=by[r.day]||[]).push(p)}
+  let s=0;for(const k in by)s+=Math.min(DUEL_DAY,by[k].reduce((a,b)=>a+b,0));return s}
+/* teacher side: grade finished duels */
+async function gradeDuels(){const now=Date.now();
+  for(const d of T_duels){if(d.res)continue;
+    const aDone=!!d.aT1||now>ms(d.aT0)+DUEL_MAX*1e3+3e4,bStarted=!!d.bT0,bDone=!!d.bT1||(bStarted&&now>ms(d.bT0)+DUEL_MAX*1e3+3e4),bExp=!bStarted&&now>ms(d.at)+2*864e5;
+    let res=null;
+    if(bExp)res={w:0,sa:duelScore(d.qs,d.aA),sb:0,x:1,day:dDay(d.aT1||d.aT0)};
+    else if(aDone&&bDone){const sa=duelScore(d.qs,d.aA),sb=duelScore(d.qs,d.bA);res={sa,sb,w:sa>sb?1:sb>sa?2:3,day:almDate(Math.max(ms(d.aT1||d.aT0),ms(d.bT1||d.bT0)))}}
+    if(res){d.res=res;try{await setDoc(doc(db,"duels",d.id),{res},{merge:true})}catch(er){}}}}
+let myDuels={},T_duels=[];
+const myDuelPts=()=>me?duelPts(Object.values(myDuels),me.uid):0;
+/* student side */
+function startGames(){const up=s=>{s.docs.forEach(d=>myDuels[d.id]={id:d.id,...d.data()});duelCleanup();if(tab==="games"&&!$("vHome").hidden&&!gPlay)renderGames();gBadge()};
   unsub.push(onSnapshot(query(collection(db,"duels"),where("a","==",me.uid)),up,()=>{}));
-  unsub.push(onSnapshot(query(collection(db,"duels"),where("b","==",me.uid)),up,()=>{}));
-  getDocs(query(collection(db,"errg"),where("uid","==",me.uid))).then(s=>{s.docs.forEach(d=>myErr[d.id]={id:d.id,...d.data()})}).catch(()=>{})}
-const myGamePts=()=>me?gamePts(me.uid,Object.values(myDuels),Object.values(myErr)):0;
-function gBadge(){const n=Object.values(myDuels).filter(d=>d.b===me.uid&&!d.bT0&&Date.now()<ms(d.at)+2*864e5).length;const b=document.querySelector('#sTabs [data-tab="games"]');if(b)b.dataset.n=n||"";}
-/* ---- student: UI ---- */
-let gTab="duel",gPlay=null,duTick=null,eCur=null;
-function renderGames(){const el=$("sGames");if(gPlay)return;
-  el.innerHTML=`<div class="gtabs seg3"><button data-gs="duel" aria-pressed="${gTab==="duel"}">⚔️ ${esc(tr("u_gDuel"))}</button><button data-gs="err" aria-pressed="${gTab==="err"}">🔍 ${esc(tr("u_gErr"))}</button><button data-gs="bt" aria-pressed="${gTab==="bt"}">🏆 ${esc(tr("u_gBt"))}</button></div><div id="gBody"></div>`;
-  if(gTab==="duel")renderDuelHome();else if(gTab==="err")renderErrHome();else renderBattle()}
-function renderBattle(){$("gBody").innerHTML=`<section class="sheet gcard"><h2>🏆 ${esc(tr("u_gBt"))}</h2><p class="stat">${esc(tr("u_btP"))}</p>${battleHtml(battleData(leaders,groups,gid=>+GG[gid]||gradeOfName(groups[gid]),myGrade()),profile.group)}</section>`;
-  if(Object.keys(groups).length<2)loadAllGroups().then(()=>{if(gTab==="bt"&&tab==="games")renderBattle()})}
-function renderDuelHome(){const L=Object.values(myDuels).sort((a,b)=>ms(b.at)-ms(a.at)),now=Date.now();
-  const inc=L.filter(d=>d.b===me.uid&&!d.bT0&&now<ms(d.at)+2*864e5),act=L.filter(d=>!duelRes(d,me.uid).done&&!inc.includes(d)),fin=L.filter(d=>duelRes(d,me.uid).done).slice(0,15);
-  const today=almDate(),cnt=L.filter(d=>{const r=duelRes(d,me.uid);return r.done&&r.day===today&&r.my>=3}).length;
-  const row=d=>{const r=duelRes(d,me.uid),op=d.a===me.uid?d.bn:d.an;let st;
-    if(r.done)st=r.win?`<span class="pill gr">🏆 ${esc(tr("u_dWin"))}</span>`:r.draw?`<span class="pill am">🤝 ${esc(tr("u_dDraw"))}</span>`:`<span class="pill red">${esc(tr("u_dLose"))}</span>`;
-    else if(r.expired)st=`<span class="pill">${esc(tr("u_dExp"))}</span>`;else st=`<span class="pill am">⏳ ${esc(tr(d.a===me.uid?(d.aT1?"u_dWaitOp":"u_dGoing"):"u_dGoing"))}</span>`;
-    return`<li><span><b>${esc(op||"?")}</b><span class="stat">${r.done||d.aT1&&d.a===me.uid||d.bT1&&d.b===me.uid?` · ${r.my}:${r.th}`:""}</span></span>${st}</li>`};
-  $("gBody").innerHTML=`<section class="sheet gcard duelhero"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><p class="stat">${esc(tr("u_dP"))}</p><p class="stat"><b>${esc(tr("u_dToday")(Math.min(cnt,3)))}</b></p><button class="btn" id="dNew">⚔️ ${esc(tr("u_dNew"))}</button></section>
+  unsub.push(onSnapshot(query(collection(db,"duels"),where("b","==",me.uid)),up,()=>{}))}
+/* a duel I started but did not finish (page closed / reloaded) is closed as "left" */
+const dPend=new Set();
+function duelCleanup(){for(const d of Object.values(myDuels)){if(dPend.has(d.id)||(gPlay&&gPlay.d.id===d.id))continue;const k=d.a===me.uid?"a":d.b===me.uid?"b":"";if(!k||!d[k+"T0"]||d[k+"T1"]||d["_cl"+k])continue;
+  if(Date.now()<ms(d[k+"T0"])+DUEL_MAX*1e3){d["_cl"+k]=1;setDoc(doc(db,"duels",d.id),{[k+"A"]:["","","","",""],[k+"T1"]:serverTimestamp(),[k+"L"]:true},{merge:true}).catch(()=>{})}}}
+function gBadge(){const n=Object.values(myDuels).filter(d=>d.b===me.uid&&!d.bT0&&!d.res&&Date.now()<ms(d.at)+2*864e5).length;const b=document.querySelector('#sTabs [data-tab="games"]');if(b)b.dataset.n=n||""}
+let gPlay=null,duTick=null;
+function duelState(d){const k=d.a===me.uid?"a":"b",o=k==="a"?"b":"a",r=d.res;
+  if(r){if(!r.w)return{cls:"",txt:tr("u_dExp")};const my=k==="a"?r.sa:r.sb,th=k==="a"?r.sb:r.sa,win=r.w===(k==="a"?1:2),draw=r.w===3;
+    const p=draw?(my>0?.5:0):win&&my>=1?1:0;return{cls:win?"gr":draw?"am":"red",txt:(win?"🏆 "+tr("u_dWin"):draw?"🤝 "+tr("u_dDraw"):tr("u_dLose"))+(p?" +"+p+" ZP":""),score:my+":"+th}}
+  if(!d[k+"T1"])return{cls:"am",txt:tr("u_dGoing")};
+  if(!d[o+"T1"])return{cls:"am",txt:"⏳ "+tr("u_dWaitOp")};return{cls:"am",txt:"⏳ "+tr("u_dCheck")}}
+function renderGames(){if(gPlay)return;const el=$("sGames"),L=Object.values(myDuels).sort((a,b)=>ms(b.at)-ms(a.at)),now=Date.now();
+  const inc=L.filter(d=>d.b===me.uid&&!d.bT0&&!d.res&&now<ms(d.at)+2*864e5),act=L.filter(d=>!d.res&&!inc.includes(d)&&!(d.b===me.uid&&!d.bT0)),fin=L.filter(d=>d.res).slice(0,20);
+  const today=almDate(),earned=Math.min(DUEL_DAY,duelPts(L.filter(d=>d.res&&d.res.day===today),me.uid));
+  const row=d=>{const st=duelState(d),op=d.a===me.uid?d.bn:d.an;return`<li><span><b>${esc(op||"?")}</b>${st.score?`<span class="dsc">${st.score}</span>`:""}</span><span class="pill ${st.cls}">${esc(st.txt)}</span></li>`};
+  el.innerHTML=`<section class="sheet gcard duelhero"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><p class="stat">${esc(tr("u_dP"))}</p><p class="stat"><b>${esc(tr("u_dToday")(earned))}</b></p><button class="btn" id="dNew">⚔️ ${esc(tr("u_dNew"))}</button></section>
    ${inc.length?`<section class="sheet gcard"><h3>🔥 ${esc(tr("u_dInc"))}</h3><ul class="dl">${inc.map(d=>`<li><span><b>${esc(d.an)}</b> <span class="stat">${esc(tr("u_dCalls"))}</span></span><button class="btn sm" data-dplay="${esc(d.id)}">${esc(tr("u_dAccept"))}</button></li>`).join("")}</ul></section>`:""}
-   ${act.length?`<section class="sheet gcard"><h3>${esc(tr("u_dAct"))}</h3><ul class="dl">${act.map(row).join("")}</ul></section>`:""}
+   ${act.length?`<section class="sheet gcard"><h3>${esc(tr("u_dAct"))}</h3><ul class="dl">${act.map(row).join("")}</ul><p class="stat">${esc(tr("u_dCheckN"))}</p></section>`:""}
    ${fin.length?`<section class="sheet gcard"><h3>${esc(tr("u_dFin"))}</h3><ul class="dl">${fin.map(row).join("")}</ul></section>`:""}`;
   $("dNew").onclick=duelPickOpp}
 function duelPickOpp(){const g=myGrade(),PPL=()=>Object.entries(leaders).filter(([u,l])=>u!==me.uid&&l&&l.name&&l.group&&(+GG[l.group]||gradeOfName(groups[l.group]))===g).sort((a,b)=>(a[1].group===profile.group?0:1)-(b[1].group===profile.group?0:1)||String(a[1].name).localeCompare(b[1].name));
-  $("gBody").innerHTML=`<section class="sheet gcard"><h3>${esc(tr("u_dPick"))}</h3><input class="ci" id="dQ" placeholder="🔎 ${esc(tr("u_dSearch"))}"><ul class="dl dpick" id="dPL"></ul><button class="link" id="dBack">← ${esc(tr("u_back"))}</button></section>`;
-  const draw=()=>{const q=$("dQ").value.trim().toLowerCase();$("dPL").innerHTML=PPL().filter(([u,l])=>!q||String(l.name).toLowerCase().includes(q)||String(l.nick||"").toLowerCase().includes(q)).slice(0,60).map(([u,l])=>`<li><span>${avHtml(l,l.name,u)}<b>${esc(l.name)}</b> <span class="stat">${esc(groups[l.group]||"")}</span></span><button class="btn sm" data-dvs="${esc(u)}">⚔️</button></li>`).join("")||`<li class="stat">${esc(tr("noData"))}</li>`};
+  $("sGames").innerHTML=`<section class="sheet gcard"><h3>${esc(tr("u_dPick"))}</h3><input class="ci" id="dQ" placeholder="🔎 ${esc(tr("u_dSearch"))}"><ul class="dl dpick" id="dPL"></ul><button class="link" id="dBack">← ${esc(tr("u_back"))}</button></section>`;
+  const draw=()=>{const q=$("dQ").value.trim().toLowerCase();$("dPL").innerHTML=PPL().filter(([u,l])=>!q||String(l.name).toLowerCase().includes(q)||String(l.nick||"").toLowerCase().includes(q)).slice(0,80).map(([u,l])=>`<li><span>${avHtml(l,l.name,u)}<b>${esc(l.name)}</b> <span class="stat">${esc(groups[l.group]||"")}</span></span><button class="btn sm" data-dvs="${esc(u)}">⚔️</button></li>`).join("")||`<li class="stat">${esc(tr("noData"))}</li>`};
   if(Object.keys(groups).length<2)loadAllGroups().then(draw);draw();$("dQ").oninput=draw;$("dBack").onclick=renderGames;
-  $("dPL").onclick=async e=>{const b=e.target.closest("[data-dvs]");if(!b)return;b.disabled=true;const u=b.dataset.dvs,id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    const d={a:me.uid,b:u,an:String(profile.name).slice(0,59),bn:String(leaders[u].name).slice(0,59),seed:Math.floor(Math.random()*2e9),g:myGrade(),at:serverTimestamp(),aT0:serverTimestamp()};
-    try{await setDoc(doc(db,"duels",id),d);duelPlay({id,...d,at:Date.now(),aT0:Date.now()},"a")}catch(er){b.disabled=false;alert(errText(er))}}}
-async function duelPlay(d,side){gPlay={d,side,i:0,ans:[],t0:Date.now(),qs:duelQs(d)};
-  if(side==="b"){try{await setDoc(doc(db,"duels",d.id),{bT0:serverTimestamp()},{merge:true})}catch(er){gPlay=null;alert(errText(er));return}gPlay.t0=Date.now()}
-  clearInterval(duTick);duTick=setInterval(()=>{const left=DUEL_SEC-Math.floor((Date.now()-gPlay.t0)/1000);const t=$("dClock");if(t)t.textContent=mmss(Math.max(0,left));if(left<=0)duelFinish()},500);duelQView()}
-function duelQView(){const p=gPlay,q=p.qs[p.i],op=p.side==="a"?p.d.bn:p.d.an;
-  $("gBody").innerHTML=`<section class="sheet gcard dplay"><div class="dtop"><span>⚔️ ${esc(tr("u_dVs"))} <b>${esc(op)}</b></span><span class="dclock">⏱ <b id="dClock">${mmss(DUEL_SEC)}</b></span></div>
-   <div class="dprog">${p.qs.map((_,i)=>`<i class="${i<p.i?"done":i===p.i?"cur":""}"></i>`).join("")}</div><p class="dq">${fmt(q.q)}${/[=?]|бөлігі|от числа|%/.test(q.q)?"":" = ?"}</p><div class="dopts">${q.opts.map((o,i)=>`<button data-da="${i}">${fmt(o)}</button>`).join("")}</div></section>`;
-  document.querySelector(".dopts").onclick=e=>{const b=e.target.closest("[data-da]");if(!b)return;p.ans.push(+b.dataset.da);p.i++;if(p.i>=DUEL_N)duelFinish();else duelQView()}}
-async function duelFinish(){const p=gPlay;if(!p||p.fin)return;p.fin=true;clearInterval(duTick);while(p.ans.length<DUEL_N)p.ans.push(-1);const k=p.side;
-  $("gBody").innerHTML=`<section class="sheet gcard"><p class="stat">${esc(tr("saving"))}</p></section>`;
-  try{await setDoc(doc(db,"duels",p.d.id),{[k+"A"]:p.ans,[k+"T1"]:serverTimestamp()},{merge:true})}catch(er){}
-  const sc=p.ans.reduce((s,v,i)=>s+(v===p.qs[i].c?1:0),0),sec=Math.round((Date.now()-p.t0)/1000);gPlay=null;
-  $("gBody").innerHTML=`<section class="sheet gcard dres"><div class="dbig">${sc}/${DUEL_N}</div><p>${esc(tr("u_dYour")(sc,sec))}</p><p class="stat">${esc(tr(k==="a"?"u_dSentWait":"u_dSeeRes"))}</p>
-   <ol class="drev">${p.qs.map((q,i)=>`<li class="${p.ans[i]===q.c?"ok":"no"}">${fmt(q.q)} = <b>${fmt(q.opts[q.c])}</b>${p.ans[i]===q.c?" ✅":" ❌"}</li>`).join("")}</ol><button class="btn" id="dDone">OK</button></section>`;
+  $("dPL").onclick=e=>{const b=e.target.closest("[data-dvs]");if(!b)return;const u=b.dataset.dvs;duelRules(async()=>{const pool=duelPool(g);if(pool.length<DUEL_N){alert(tr("noData"));return}
+    const qs=[];while(qs.length<DUEL_N){const x=pool[Math.floor(Math.random()*pool.length)];if(!qs.includes(x))qs.push(x)}
+    const id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d={a:me.uid,b:u,an:String(profile.name).slice(0,59),bn:String(leaders[u].name).slice(0,59),g,qs,at:serverTimestamp(),aT0:serverTimestamp()};
+    dPend.add(id);try{await setDoc(doc(db,"duels",id),d);duelPlay({id,...d,at:Date.now(),aT0:Date.now()},"a")}catch(er){alert(errText(er))}})}}
+function duelRules(go){$("sGames").innerHTML=`<section class="sheet gcard drules"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><ul>${tr("u_dRules").map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="dGo">${esc(tr("u_dStart"))}</button><button class="link" id="dBack2">← ${esc(tr("u_back"))}</button></section>`;
+  $("dGo").onclick=e=>{e.target.disabled=true;go()};$("dBack2").onclick=renderGames}
+async function duelPlay(d,side){dPend.add(d.id);if(side==="b"){try{await setDoc(doc(db,"duels",d.id),{bT0:serverTimestamp()},{merge:true})}catch(er){alert(errText(er));renderGames();return}}
+  gPlay={d,side,i:0,ans:[],qs:d.qs.map(duelQOf),qT0:Date.now(),away:0,exits:0,hidAt:0};document.body.classList.add("duelon");
+  clearInterval(duTick);duTick=setInterval(()=>{if(!gPlay)return;const left=DUEL_Q-Math.floor((Date.now()-gPlay.qT0)/1000),t=$("dClock");if(t){t.textContent=mmss(Math.max(0,left));t.parentNode.classList.toggle("hot",left<=30)}if(left<=0)duelAnswer("")},300);duelQView()}
+function duelQView(){const p=gPlay,x=p.qs[p.i],op=p.side==="a"?p.d.bn:p.d.an;p.qT0=Date.now();
+  if(!x){duelAnswer("");return}
+  const{t,q}=x,txt=isQ(t)?pick(q.c):pick(q),opts=isQ(t)?tr("cmp"):q.o.map(pick);
+  $("sGames").innerHTML=`<section class="sheet gcard dplay"><div class="dtop"><span>⚔️ <b>${esc(op)}</b></span><span class="dclock">⏱ <b id="dClock">${mmss(DUEL_Q)}</b></span></div>
+   <div class="dprog">${p.qs.map((_,i)=>`<i class="${i<p.i?"done":i===p.i?"cur":""}"></i>`).join("")}</div><p class="dqn">${p.i+1} / ${DUEL_N}</p>
+   ${txt?`<div class="dqt">${fmt(txt)}</div>`:""}${imgOk(q.img)?`<img class="qimg" src="${esc(q.img)}" alt="">`:""}
+   ${isQ(t)?`<div class="ab"><div class="box"><small>${esc(tr("qa"))}</small>${fmt(pick(q.a))}</div><div class="box"><small>${esc(tr("qb"))}</small>${fmt(pick(q.b))}</div></div>`:""}
+   <div class="dopts2">${opts.map((o,j)=>`<button class="opt" data-da="${L[j]}"><span class="bub">${L[j]}</span><span>${fmt(o)}</span></button>`).join("")}</div>
+   <p class="stat dwarn">🚫 ${esc(tr("u_dNoExit"))}</p></section>`;
+  document.querySelector(".dopts2").onclick=e=>{const b=e.target.closest("[data-da]");if(b)duelAnswer(b.dataset.da)}}
+function duelAnswer(a){const p=gPlay;if(!p||p.fin)return;p.ans.push(a);p.i++;if(p.i>=DUEL_N)duelFinish(false);else duelQView()}
+async function duelFinish(left){const p=gPlay;if(!p||p.fin)return;p.fin=true;clearInterval(duTick);document.body.classList.remove("duelon");while(p.ans.length<DUEL_N)p.ans.push("");const k=p.side;
+  $("sGames").innerHTML=`<section class="sheet gcard"><p class="stat">${esc(tr("saving"))}</p></section>`;
+  try{await setDoc(doc(db,"duels",p.d.id),{[k+"A"]:p.ans,[k+"T1"]:serverTimestamp(),...(left?{[k+"L"]:true}:{})},{merge:true})}catch(er){}
+  const done=p.ans.filter(x=>x).length;gPlay=null;
+  $("sGames").innerHTML=`<section class="sheet gcard dres"><div class="dbig">${left?"🚫":"✅"}</div><p><b>${esc(left?tr("u_dLeft"):tr("u_dDone")(done))}</b></p><p class="stat">${esc(tr(k==="a"?"u_dSentWait":"u_dCheckN"))}</p><button class="btn" id="dDone">OK</button></section>`;
   $("dDone").onclick=renderGames}
-function renderErrHome(){const id=almDate()+"__"+me.uid,dd=myErr[id]||{l:[]},st=errStat(dd);
-  $("gBody").innerHTML=`<section class="sheet gcard"><h2>🔍 ${esc(tr("u_gErr"))}</h2><p class="stat">${esc(tr("u_eP"))}</p><p class="stat"><b>${esc(tr("u_eToday")(st.c,st.w,st.p))}</b></p><div id="eBox"></div></section>`;errNext()}
-function errNext(){eCur={seed:Math.floor(Math.random()*2e9)};eCur.q=errQ(eCur.seed);const q=eCur.q;
-  $("eBox").innerHTML=`<div class="etask"><span class="stat">${esc(tr("u_eTask"))}</span><b>${fmt(q.task)}</b></div><ol class="esteps">${q.steps.map((s,i)=>`<li><button data-es="${i}"><span class="eh">${i+1}. ${esc(s.h)}</span><span class="ex">${fmt(s.s)}</span></button></li>`).join("")}</ol><p class="stat">👆 ${esc(tr("u_eTap"))}</p>`;
-  $("eBox").querySelector(".esteps").onclick=async e=>{const b=e.target.closest("[data-es]");if(!b||eCur.done)return;eCur.done=true;const pk=+b.dataset.es,ok=pk===q.bad;
-    $("eBox").querySelectorAll("[data-es]").forEach(x=>{const i=+x.dataset.es;x.disabled=true;if(i===q.bad)x.classList.add("bad");if(i===pk&&!ok)x.classList.add("miss")});
-    $("eBox").insertAdjacentHTML("beforeend",`<div class="efix ${ok?"ok":"no"}"><b>${ok?"✅ "+esc(tr("u_eOk")):"❌ "+esc(tr("u_eNo")(q.bad+1))}</b><div>${esc(tr("u_eFix"))}: ${fmt(q.steps[q.bad].ok)}</div></div><button class="btn" id="eMore">${esc(tr("u_eMore"))} →</button>`);
-    $("eMore").onclick=renderErrHome;
-    const id=almDate()+"__"+me.uid,cur=myErr[id]||{uid:me.uid,l:[]};if((cur.l||[]).length>=60)return;const l=[...(cur.l||[]),eCur.seed+":"+pk];myErr[id]={...cur,id,uid:me.uid,l};
-    try{await setDoc(doc(db,"errg",id),{uid:me.uid,l},{merge:true})}catch(er){}}}
-$("sGames").onclick=e=>{const s=e.target.closest("[data-gs]");if(s){gTab=s.dataset.gs;renderGames();return}const p=e.target.closest("[data-dplay]");if(p){const d=myDuels[p.dataset.dplay];if(d)duelPlay(d,"b")}};
+document.addEventListener("visibilitychange",()=>{const p=gPlay;if(!p||p.fin)return;
+  if(document.hidden){p.hidAt=Date.now();p.exits++;if(p.exits>1)duelFinish(true)}
+  else if(p.hidAt){const away=(Date.now()-p.hidAt)/1000;p.hidAt=0;if(away>GRACE)duelFinish(true);else{const w=document.querySelector(".dwarn");if(w){w.classList.add("flash");w.textContent="⚠️ "+tr("u_dWarn")}}}});
+window.addEventListener("beforeunload",e=>{if(gPlay&&!gPlay.fin){e.preventDefault();e.returnValue=""}});
+$("sGames").onclick=e=>{const p=e.target.closest("[data-dplay]");if(p){const d=myDuels[p.dataset.dplay];if(d)duelRules(()=>duelPlay(d,"b"))}};

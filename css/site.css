@@ -1359,3 +1359,12 @@ html[data-theme=dark] .efix.ok{background:#14351f}html[data-theme=dark] .efix.no
 .btbar{height:7px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden}.btbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#6366f1,#06b6d4)}
 .btv{font:800 18px Montserrat,sans-serif;color:#4f46e5}
 @keyframes pulse{50%{opacity:.55;transform:scale(1.08)}}
+.drules ul{padding-left:20px;line-height:1.6}.drules li{margin:6px 0}
+.dqn{margin:0 0 6px;font-weight:800;color:#6366f1}
+.dqt{font-size:17px;line-height:1.6;text-align:left;margin:6px 0 12px}
+.dplay .qimg{max-width:100%;border-radius:12px;margin:4px 0 10px}
+.dplay .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;text-align:left}
+.dopts2{display:grid;gap:8px;text-align:left}
+.dclock.hot{background:#fee2e2;color:#b91c1c;animation:pulse 1s infinite}
+.dwarn{margin-top:12px;color:#b91c1c;font-weight:700}.dwarn.flash{background:#fee2e2;padding:8px;border-radius:10px}
+.dsc{margin-left:6px;padding:2px 8px;border-radius:8px;background:#eef2ff;color:#4338ca;font-weight:800}
