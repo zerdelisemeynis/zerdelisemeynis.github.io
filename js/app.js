@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797337542";
-import {T} from "./i18n.js?v=1797337542";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797337738";
+import {T} from "./i18n.js?v=1797337738";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -209,7 +209,8 @@ function renderHome(){
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>{const k=b.dataset.tab;b.hidden=k in has&&!has[k]});
   if(tab in has&&!has[tab])tab=g6?"math":has.extra?"extra":has.topic?"topic":"rank";
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
-  $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("sFarm").hidden=tab!=="farm";$("tests").hidden=tab==="rank"||tab==="hw"||tab==="farm";
+  $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("sFarm").hidden=tab!=="farm";$("sShop").hidden=tab!=="shop";$("tests").hidden=tab==="rank"||tab==="hw"||tab==="farm"||tab==="shop";
+  if(tab==="shop"){renderDrawer();return}
   if(tab==="farm"){renderFarmCard();return}
   if(tab==="rank"){renderLB();return}
   if(tab==="hw"){renderHwStudent();return}
@@ -650,6 +651,8 @@ function openDrawer(sec){if(!me)return;$("drawer").hidden=false;$("mWa").style.d
   $("shMsg").textContent="";if(profile)renderDrawer();$("dClose").focus()}
 function closeDrawer(){$("drawer").hidden=true;document.body.classList.remove("dopen")}
 $("menuBtn").onclick=()=>openDrawer(null);
+const openShop=()=>{closeDrawer();tab="shop";ls.set("zr_tab",tab);show("vHome");renderHome();setTimeout(()=>$("sTabs").scrollIntoView({behavior:"smooth",block:"start"}),60)};
+$("goShop").onclick=openShop;
 function openProf(){closeDrawer();$("avMsg").textContent="";$("nkMsg").textContent="";$("icMsg").textContent="";show("vProf");renderDrawer()}
 $("miProf").onclick=openProf;$("profBack").onclick=()=>{show("vHome");renderHome()};$("dClose").onclick=closeDrawer;$("dBack").onclick=closeDrawer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
@@ -668,7 +671,7 @@ function renderDrawer(){
   const rk=myRank(),mt=profile.mt;
   $("pStats").innerHTML=`<div><b>${mc}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div>`+(mtOk(mt)?(()=>{const t=mtTot(mt),pv=mtOk(profile.mtPrev)?mtTot(profile.mtPrev):null,d=pv?Math.round(t.s/t.m*100)-Math.round(pv.s/pv.m*100):0;
     return `<div class="wide mtw"><div class="mth"><span>${esc(tr("mtShort"))} · ${esc(monthName(mt.d))}</span>${pv?`<i class="${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${Math.abs(d)}%</i>`:""}</div><div class="mtp">${mtParts(mt).map(p=>`<div><b>${p.s}<small>/${p.m}</small></b><span>${esc(mtLbl(p.k))}</span></div>`).join("")}</div></div>`})():"");
-  $("mIcCur").innerHTML=iconOk(ml.icon)?badge(ml.icon):"";const myPts=ptsOf(mc,ml.bonus,myDz(),myFm());
+  $("mIcCur").innerHTML=iconOk(ml.icon)?badge(ml.icon):"";const myPts=ptsOf(mc,ml.bonus,myDz(),myFm());$("shopZp").textContent=myPts;
   {const ok=myPts>=WALL_PRICE,w=wallOf(ml);$("wallLock").hidden=ok;$("wallActs").hidden=!ok;$("wallRemove").hidden=!w;
    $("wallPrev").className="wallprev"+(w?" hasw":"");$("wallPrev").style.cssText=w?`--wall:url("${w}")`:"";$("wallPrev").innerHTML=`<span class="wpn">${esc(profile.name)}</span>${icoHtml(ml)}`}
   $("icList").innerHTML=`<button data-ic="" aria-pressed="${!iconOk(ml.icon)}" class="none">${esc(tr("iconNone"))}</button>`+ICONS.map(i=>`<button data-ic="${i}" aria-pressed="${ml.icon===i}">${i}</button>`).join("");
