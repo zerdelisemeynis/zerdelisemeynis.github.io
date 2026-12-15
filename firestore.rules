@@ -31,7 +31,9 @@ service cloud.firestore {
           && (!('nick' in nd()) || (nd().nick is string && (nd().nick == '' || nd().nick.matches('^[A-Za-z0-9_.А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһ]{3,20}$'))))
           && (!('status' in nd()) || (nd().status is string && nd().status.size() <= 60))
           && (!('wall' in nd()) || (nd().wall is string && nd().wall.size() < 50000))
-          && (!('frame' in nd()) || (nd().frame is string && nd().frame.size() <= 20));
+          && (!('frame' in nd()) || (nd().frame is string && nd().frame.size() <= 20))
+          && (!('nc' in nd()) || (nd().nc is string && nd().nc.size() <= 20))
+          && (!('ae' in nd()) || (nd().ae is string && nd().ae.size() <= 20));
       }
       function premOk(o) { return !('icon' in nd()) || (o != null && (nd().icon == o.get('icon', '') || nd().icon in o.get('grants', []) || nd().icon in o.get('gifts', [])))
         || ((!(nd().icon in prem()) || (o != null && math.floor((o.get('correct', 0) + o.get('fm', 0)) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= prem()[nd().icon])) && !(nd().icon in ['XOXO','TESTER'])); }
@@ -39,10 +41,14 @@ service cloud.firestore {
       function frames() { return {'mint':70,'sky':100,'sunset':150,'neon':200,'candy':280,'ice':350,'lava':450,'emerald':550,'rgb':650,'gold':800,'diamond':1000,'cosmos':1200,'phoenix':1500}; }
       function frameOk(o) { return !('frame' in nd()) || nd().frame == '' || (o != null && (nd().frame == o.get('frame', '') || ('fr:' + nd().frame) in o.get('gifts', [])))
         || (nd().frame in frames() && o != null && math.floor((o.get('correct', 0) + o.get('fm', 0)) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= frames()[nd().frame]); }
+      function ncs() { return {'red':60,'blue':60,'purple':80,'gold':150,'ocean':200,'sunset':250,'fire':400,'ice':450,'rainbow':600,'galaxy':800,'diamond':1000}; }
+      function aes() { return {'glow':80,'ring':150,'hearts':250,'snow':300,'sparkle':400,'fire':550,'bolt':700,'halo':900,'orbit':1100}; }
+      function shopOk(o, f, m) { return !(f in nd()) || nd()[f] == '' || (o != null && (nd()[f] == o.get(f, '') || (f + ':' + nd()[f]) in o.get('gifts', [])))
+        || (nd()[f] in m && o != null && math.floor((o.get('correct', 0) + o.get('fm', 0)) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= m[nd()[f]]); }
       allow read: if signed();
       allow write: if isTeacher();
-      allow create: if mine(uid) && nd().keys().hasOnly(['avatar','color','frame','icon','nick','status','wall']) && okData() && premOk(null) && wallOk(null) && frameOk(null);
-      allow update: if mine(uid) && nd().diff(resource.data).affectedKeys().hasOnly(['avatar','color','frame','icon','nick','status','wall']) && okData() && premOk(resource.data) && wallOk(resource.data) && frameOk(resource.data);
+      allow create: if mine(uid) && nd().keys().hasOnly(['ae','avatar','color','frame','icon','nc','nick','status','wall']) && okData() && premOk(null) && wallOk(null) && frameOk(null) && shopOk(null, 'nc', ncs()) && shopOk(null, 'ae', aes());
+      allow update: if mine(uid) && nd().diff(resource.data).affectedKeys().hasOnly(['ae','avatar','color','frame','icon','nc','nick','status','wall']) && okData() && premOk(resource.data) && wallOk(resource.data) && frameOk(resource.data) && shopOk(resource.data, 'nc', ncs()) && shopOk(resource.data, 'ae', aes());
     }
     match /daily/{sid} {
       function dch() { return nd().diff(resource.data).affectedKeys(); }
