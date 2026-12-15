@@ -50,6 +50,30 @@ service cloud.firestore {
       allow create: if mine(uid) && nd().keys().hasOnly(['ae','avatar','color','frame','icon','nc','nick','status','wall']) && okData() && premOk(null) && wallOk(null) && frameOk(null) && shopOk(null, 'nc', ncs()) && shopOk(null, 'ae', aes());
       allow update: if mine(uid) && nd().diff(resource.data).affectedKeys().hasOnly(['ae','avatar','color','frame','icon','nc','nick','status','wall']) && okData() && premOk(resource.data) && wallOk(resource.data) && frameOk(resource.data) && shopOk(resource.data, 'nc', ncs()) && shopOk(resource.data, 'ae', aes());
     }
+    match /duels/{id} {
+      function dk() { return nd().diff(resource.data).affectedKeys(); }
+      allow read: if isTeacher() || (signed() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid));
+      allow create: if isStudent() && nd().keys().hasOnly(['a','b','an','bn','seed','g','at','aT0']) && nd().a == request.auth.uid
+        && nd().b is string && nd().b != nd().a && exists(/databases/$(db)/documents/students/$(nd().b))
+        && nd().seed is int && nd().g is int && nd().an is string && nd().an.size() < 60 && nd().bn is string && nd().bn.size() < 60
+        && nd().at == request.time && nd().aT0 == request.time;
+      allow update: if isTeacher() || (signed() && (
+        (resource.data.a == request.auth.uid && !('aT1' in resource.data) && dk().hasOnly(['aA','aT1']) && nd().aT1 == request.time
+          && nd().aA is list && nd().aA.size() == 5 && request.time < resource.data.aT0 + duration.value(330, 's'))
+        || (resource.data.b == request.auth.uid && !('bT0' in resource.data) && dk().hasOnly(['bT0']) && nd().bT0 == request.time
+          && request.time < resource.data.at + duration.value(2, 'd'))
+        || (resource.data.b == request.auth.uid && ('bT0' in resource.data) && !('bT1' in resource.data) && dk().hasOnly(['bA','bT1']) && nd().bT1 == request.time
+          && nd().bA is list && nd().bA.size() == 5 && request.time < resource.data.bT0 + duration.value(330, 's'))));
+      allow delete: if isTeacher();
+    }
+    match /errg/{sid} {
+      allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
+      allow create: if isStudent() && sid == today() + '__' + request.auth.uid && nd().keys().hasOnly(['uid','l'])
+        && nd().uid == request.auth.uid && nd().l is list && nd().l.size() <= 60;
+      allow update: if signed() && resource.data.uid == request.auth.uid && sid == today() + '__' + request.auth.uid
+        && nd().diff(resource.data).affectedKeys().hasOnly(['l']) && nd().l is list && nd().l.size() <= 60 && nd().l.size() >= resource.data.l.size();
+      allow delete: if isTeacher();
+    }
     match /daily/{sid} {
       function dch() { return nd().diff(resource.data).affectedKeys(); }
       allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
