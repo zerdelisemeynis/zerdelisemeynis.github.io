@@ -30,15 +30,19 @@ service cloud.firestore {
           && (!('icon' in nd()) || (nd().icon is string && nd().icon.size() <= 16))
           && (!('nick' in nd()) || (nd().nick is string && (nd().nick == '' || nd().nick.matches('^[A-Za-z0-9_.А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһ]{3,20}$'))))
           && (!('status' in nd()) || (nd().status is string && nd().status.size() <= 60))
-          && (!('wall' in nd()) || (nd().wall is string && nd().wall.size() < 50000));
+          && (!('wall' in nd()) || (nd().wall is string && nd().wall.size() < 50000))
+          && (!('frame' in nd()) || (nd().frame is string && nd().frame.size() <= 20));
       }
       function premOk(o) { return !('icon' in nd()) || (o != null && (nd().icon == o.get('icon', '') || nd().icon in o.get('grants', []) || nd().icon in o.get('gifts', [])))
         || ((!(nd().icon in prem()) || (o != null && math.floor((o.get('correct', 0) + o.get('fm', 0)) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= prem()[nd().icon])) && !(nd().icon in ['XOXO','TESTER'])); }
       function wallOk(o) { return !('wall' in nd()) || nd().wall == '' || (o != null && math.floor((o.get('correct', 0) + o.get('fm', 0)) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= 50); }
+      function frames() { return {'mint':70,'sky':100,'sunset':150,'neon':200,'candy':280,'ice':350,'lava':450,'emerald':550,'rgb':650,'gold':800,'diamond':1000,'cosmos':1200,'phoenix':1500}; }
+      function frameOk(o) { return !('frame' in nd()) || nd().frame == '' || (o != null && (nd().frame == o.get('frame', '') || ('fr:' + nd().frame) in o.get('gifts', [])))
+        || (nd().frame in frames() && o != null && math.floor((o.get('correct', 0) + o.get('fm', 0)) / 20) * 3 + o.get('bonus', 0) + o.get('dz', 0) >= frames()[nd().frame]); }
       allow read: if signed();
       allow write: if isTeacher();
-      allow create: if mine(uid) && nd().keys().hasOnly(['avatar','color','icon','nick','status','wall']) && okData() && premOk(null) && wallOk(null);
-      allow update: if mine(uid) && nd().diff(resource.data).affectedKeys().hasOnly(['avatar','color','icon','nick','status','wall']) && okData() && premOk(resource.data) && wallOk(resource.data);
+      allow create: if mine(uid) && nd().keys().hasOnly(['avatar','color','frame','icon','nick','status','wall']) && okData() && premOk(null) && wallOk(null) && frameOk(null);
+      allow update: if mine(uid) && nd().diff(resource.data).affectedKeys().hasOnly(['avatar','color','frame','icon','nick','status','wall']) && okData() && premOk(resource.data) && wallOk(resource.data) && frameOk(resource.data);
     }
     match /daily/{sid} {
       function dch() { return nd().diff(resource.data).affectedKeys(); }
