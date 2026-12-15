@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797337738";
-import {T} from "./i18n.js?v=1797337738";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797337960";
+import {T} from "./i18n.js?v=1797337960";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -52,7 +52,7 @@ const gradeOfName=n=>{const m=String(n||"").match(/\d/);return m?+m[0]:6};
 const lp=l=>ptsOf(l&&l.correct,l&&l.bonus,l&&l.dz,l&&l.fm);
 
 /* ---------- state ---------- */
-let HWF=[],T_hwf=[],leaders={},T_lead={},TESTS=[],me=null,profile=null,isTeacher=false,groups={},cfg={},mySubs=[],myRet={},keys={},tab=ls.get("zr_tab","math"),cur=null,curRes=null,tick=null,saveT=null,unsub=[];
+let GG={},HWF=[],T_hwf=[],leaders={},T_lead={},TESTS=[],me=null,profile=null,isTeacher=false,groups={},cfg={},mySubs=[],myRet={},keys={},tab=ls.get("zr_tab","math"),cur=null,curRes=null,tick=null,saveT=null,unsub=[];
 const T_by=id=>TESTS.find(t=>t.id===id);
 const testsReady=fetch("data/tests.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{TESTS=d}).catch(()=>{TESTS=[]});
 
@@ -109,7 +109,7 @@ async function loadStudent(){
   HWF=hf?hf.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.at)-ms(a.at)):[];
   if(!ls.get("zr_tab",null)&&HWF.length)tab="hw";
   cfg=c.exists()?(c.data().t||{}):{};
-  groups={};if(g&&g.exists())groups[profile.group]=g.data().name;
+  groups={};if(g&&g.exists()){groups[profile.group]=g.data().name;GG[profile.group]=g.data().grade}
   mySubs=s.docs.map(d=>({id:d.id,...d.data()}));
   myRet={};r.docs.forEach(d=>{const x=d.data();myRet[x.tid]=x.upTo||1});
   await loadMyKeys();
@@ -145,7 +145,7 @@ function renderLB(){
   $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}${wallOf(r.l)?" hasw":""}${rowCls(r.l)}"${wallAttr(r.l)} data-pf="${esc(r.u)}" tabindex="0" role="button">${avK(r.l,avHtml(r.l,r.l.name,r.u))}<span class="nm"><b class="fn">${esc(r.l.name)}</b>${icoHtml(r.l)||nickOf(r.l)?`<span class="sub">${icoHtml(r.l)}${nickOf(r.l)?`<span class="nick">@${esc(nickOf(r.l))}</span>`:""}</span>`:""}${lbMine?"":`<span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span>${fireHtml(fireOf(r.u,r.l))}<span class="pts">${r.p}</span>${rowHtml(r.l)}</li>`).join("");
 }
 $("rkMine").onclick=()=>{lbMine=true;renderLB()};$("rkAll").onclick=async()=>{lbMine=false;await loadAllGroups();renderLB()};
-async function loadAllGroups(){try{const s=await getDocs(collection(db,"groups"));s.docs.forEach(d=>groups[d.id]=d.data().name)}catch(e){}}
+async function loadAllGroups(){try{const s=await getDocs(collection(db,"groups"));s.docs.forEach(d=>{groups[d.id]=d.data().name;GG[d.id]=d.data().grade})}catch(e){}}
 document.addEventListener("click",e=>{if(e.target.closest("#myAv")||e.target.closest("#pAv"))openProf()});
 async function saveAv(data){$("avMsg").textContent=tr("saving");try{await setDoc(doc(db,"leader",me.uid),data,{merge:true});$("avMsg").textContent=tr("avSaved")}catch(er){$("avMsg").textContent=errText(er)}}
 $("avColors").onclick=e=>{const b=e.target.closest("[data-col]");if(b)saveAv({color:b.dataset.col})};
@@ -188,7 +188,7 @@ async function compress(file){
 }
 const readDataURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
 
-function myGrade(){return gradeOfName(groups[profile&&profile.group])}
+function myGrade(){const g=profile&&profile.group;return +GG[g]||gradeOfName(groups[g])}
 function lastSub(tid){return mySubs.filter(x=>x.tid===tid).sort((a,b)=>b.n-a.n)[0]||null}
 function renderHome(){
   $("hiName").textContent=tr("hi")((profile.name||"").split(" ")[0]||profile.name);
@@ -845,14 +845,14 @@ $("pShare").onclick=async()=>{$("pShare").disabled=true;$("shMsg").textContent=t
   }catch(er){$("shMsg").textContent=errText(er)}finally{$("pShare").disabled=false}};
 
 /* ---------- teacher ---------- */
-let T_grpOk=false,T_loadErr="",T_subs=[],T_stu={},T_grp={},T_cfg={},T_ret={},T_keys={},ttab="res";
+let T_grpOk=false,T_loadErr="",T_subs=[],T_stu={},T_grp={},T_grpA={},T_grpG={},T_stuA={},TG=+ls.get("zr_tg",6)||6,T_cfg={},T_ret={},T_keys={},ttab="res";
 function tName(t){if(!t)return "";const c=(isTeacher?T_cfg:cfg)[t.id];return (c&&typeof c.name==="string"&&c.name.trim())||pick(t.title)}
 function startTeacher(){
   show("vTeach");renderTeach();
   const on=(q,f)=>unsub.push(onSnapshot(q,f,er=>{T_loadErr=errText(er);$("tErr").textContent=T_loadErr}));
   on(collection(db,"subs"),s=>{T_subs=s.docs.map(d=>({id:d.id,...d.data()}));renderTeach()});
-  on(collection(db,"students"),s=>{T_stu={};s.docs.forEach(d=>T_stu[d.id]=d.data());renderTeach()});
-  on(collection(db,"groups"),s=>{T_grp={};s.docs.forEach(d=>T_grp[d.id]=d.data().name);T_grpOk=true;renderTeach()});
+  on(collection(db,"students"),s=>{T_stuA={};s.docs.forEach(d=>T_stuA[d.id]=d.data());applyTG();renderTeach()});
+  on(collection(db,"groups"),s=>{T_grpA={};T_grpG={};s.docs.forEach(d=>{T_grpA[d.id]=d.data().name;T_grpG[d.id]=d.data().grade});applyTG();T_grpOk=true;renderTeach()});
   on(collection(db,"retakes"),s=>{T_ret={};s.docs.forEach(d=>T_ret[d.id]=d.data());renderTeach()});
   on(doc(db,"config","tests"),d=>{T_cfg=d.exists()?(d.data().t||{}):{};renderTeach()});
   on(collection(db,"hwfiles"),s=>{T_hwf=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.at)-ms(a.at));renderTeach()});
@@ -865,14 +865,18 @@ function startTeacher(){
   unsub.push(onSnapshot(collection(db,"daily"),s=>{T_daily=s.docs.map(d=>({id:d.id,date:d.id.split("__")[0],...d.data()}));T_ready.daily=true;queueSync()},()=>{T_ready.daily=true;queueSync()}));
   loadTeacherKeys();
 }
+const gOf=gid=>+T_grpG[gid]||gradeOfName(T_grpA[gid]);
+function applyTG(){T_grp=Object.fromEntries(Object.entries(T_grpA).filter(([id])=>gOf(id)===TG));T_stu=Object.fromEntries(Object.entries(T_stuA).filter(([u,s])=>!s.group||!T_grpA[s.group]||gOf(s.group)===TG));
+  document.querySelectorAll("#tgSw [data-tgr]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.tgr===TG))}
+document.querySelector("#tgSw").onclick=e=>{const b=e.target.closest("[data-tgr]");if(!b)return;TG=+b.dataset.tgr;ls.set("zr_tg",TG);applyTG();renderTeach()};
 const T_ready={};let syncT=null,T_daily=[],T_fans=[],T_farm={},T_msgs=[];
 function renderMsgs(){ls.set("zr_msg_seen",Date.now());$("msgBadge").textContent="";
-  $("msgList").innerHTML=T_msgs.map(m=>`<li class="msg"><div class="mh"><b>${esc(m.name||"?")}</b> <span class="stat">${esc(T_grp[m.group]||"")} · ${esc(dstr(m.at))}</span><button class="danger" data-mdel="${esc(m.id)}">${esc(tr("delB"))}</button></div><p>${esc(m.text||"")}</p></li>`).join("")||`<li class="stat">${esc(tr("noData"))}</li>`}
+  $("msgList").innerHTML=T_msgs.filter(m=>T_grp[m.group]||!T_grpA[m.group]).map(m=>`<li class="msg"><div class="mh"><b>${esc(m.name||"?")}</b> <span class="stat">${esc(T_grpA[m.group]||"")} · ${esc(dstr(m.at))}</span><button class="danger" data-mdel="${esc(m.id)}">${esc(tr("delB"))}</button></div><p>${esc(m.text||"")}</p></li>`).join("")||`<li class="stat">${esc(tr("noData"))}</li>`}
 $("msgList").onclick=e=>{const b=e.target.closest("[data-mdel]");if(!b)return;dialog(tr("delB")+"?","",tr("delB"),async()=>{try{await deleteDoc(doc(db,"msgs",b.dataset.mdel))}catch(er){$("tErr").textContent=errText(er)}})};
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncLeaders,1500)}
 async function syncLeaders(){
   if(!(T_ready.lead&&T_ready.subs&&T_ready.stu&&T_ready.keys&&T_ready.daily&&T_ready.fans))return;
-  for(const [uid,s] of Object.entries(T_stu)){
+  for(const [uid,s] of Object.entries(T_stuA)){
     const best={};for(const x of T_subs){if(x.uid!==uid||!x.done)continue;const k=T_keys[x.tid];if(!k)continue;best[x.tid]=Math.max(best[x.tid]||0,grade(k.k,x.ans))}
     const correct=Object.values(best).reduce((a,b)=>a+b,0),l=T_lead[uid]||{};
     const dd=T_daily.filter(x=>x.uid===uid),dz=dzOf(dd),fm=fmOf(uid),{st,sd,su}=fireCalc(dd);
@@ -883,9 +887,9 @@ function fmOf(uid){let n=0;for(const x of T_fans){if(x.uid!==uid||!x.q)continue;
 async function loadTeacherKeys(){try{const s=await getDocs(collection(db,"keys"));T_keys={};s.docs.forEach(d=>T_keys[d.id]=d.data());T_ready.keys=true;queueSync();renderTeach()}catch(er){$("tErr").textContent=errText(er)}}
 document.querySelector("#tTabs").onclick=e=>{const b=e.target.closest("[data-tt]");if(!b)return;ttab=b.dataset.tt;renderTeach()};
 const grpOpts=(sel,withAll)=>(withAll?`<option value="">${esc(tr("all"))}</option>`:"")+Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<option value="${esc(id)}"${id===sel?" selected":""}>${esc(n)}</option>`).join("");
-const gradesOf=()=>[...new Set(Object.values(T_grp).map(gradeOfName))].sort();
+const gradesOf=()=>[...new Set(Object.keys(T_grp).map(gOf))].sort();
 const gradeOpts=()=>gradesOf().map(g=>`<option value="__g${g}">${esc(tr("gradeAll")(g))}</option>`).join("");
-const inG=(gid,fg)=>!fg||gid===fg||(fg.startsWith("__g")&&gradeOfName(T_grp[gid])===+fg.slice(3));
+const inG=(gid,fg)=>!fg||gid===fg||(fg.startsWith("__g")&&gOf(gid)===+fg.slice(3));
 const tstOpts=(sel,extra)=>(extra||"")+TESTS.map(t=>`<option value="${esc(t.id)}"${t.id===sel?" selected":""}>${esc(tName(t))}</option>`).join("");
 function keepSel(id,html){const v=$(id).value;$(id).innerHTML=html;if([...$(id).options].some(o=>o.value===v))$(id).value=v}
 function renderTeach(){
@@ -894,13 +898,13 @@ function renderTeach(){
   for(const k of ["res","hw","rank","stu","grp","tst","farm","msg"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;
   if(ttab==="res")renderResults();if(ttab==="hw")renderHwTeach();if(ttab==="rank")renderRank();if(ttab==="stu")renderStudents();if(ttab==="grp")renderGroups();if(ttab==="tst")renderTests();if(ttab==="farm")renderFarmTeach();if(ttab==="msg")renderMsgs();
 }
-const nameOf=s=>(T_stu[s.uid]&&T_stu[s.uid].name)||s.nm||"?";
-const groupOf=s=>(T_stu[s.uid]&&T_stu[s.uid].group)||s.group||"";
+const nameOf=s=>(T_stuA[s.uid]&&T_stuA[s.uid].name)||s.nm||"?";
+const groupOf=s=>(T_stuA[s.uid]&&T_stuA[s.uid].group)||s.group||"";
 function scoreOf(s){const k=T_keys[s.tid];return k?grade(k.k,s.ans):null}
 function renderResults(){
   keepSel("fTest",tstOpts("",`<option value="">${esc(tr("all"))}</option>`));keepSel("fGroup",grpOpts("",true));
   const ft=$("fTest").value,fg=$("fGroup").value;
-  const rows=T_subs.filter(s=>(!ft||s.tid===ft)&&(!fg||groupOf(s)===fg)).sort((a,b)=>ms(b.startedAt)-ms(a.startedAt));
+  const rows=T_subs.filter(s=>(!ft||s.tid===ft)&&(!fg||groupOf(s)===fg)&&(T_grp[groupOf(s)]||!T_grpA[groupOf(s)])).sort((a,b)=>ms(b.startedAt)-ms(a.startedAt));
   $("resStat").textContent=tr("total")(rows.length);
   $("resBody").innerHTML=rows.map(s=>{const t=T_by(s.tid),n=t?t.q.length:arr(s.ans).length,sc=scoreOf(s),p=sc==null?0:sc/n,col=p>=.8?"var(--ok)":p>=.5?"var(--co)":"var(--coral)";
     const secs=s.done?(ms(s.finishedAt)-ms(s.startedAt))/1000:0,rk=s.tid+"__"+s.uid,up=(T_ret[rk]&&T_ret[rk].upTo)||1;
@@ -909,7 +913,7 @@ function renderResults(){
     const unc=s.unc&&s.unc.length?` <span class="pill am">? ${s.unc.map(x=>"№"+x).join(", ")}</span>`:"";
     const latest=!T_subs.some(o=>o.tid===s.tid&&o.uid===s.uid&&o.n>s.n);
     const rbtn=s.done&&latest?(up>=s.n+1?`<span class="pill gr">${esc(tr("retakeOn")(s.n+1))}</span>`:`<button class="link" data-rt="${esc(s.id)}">${esc(tr("retakeB"))}</button>`):"";
-    return `<tr><td><b>${esc(nameOf(s))}</b><div class="stat">${esc(T_grp[groupOf(s)]||"")}</div></td><td>${esc(t?tName(t):s.tid)}${s.n>1?` <span class="pill gr">${esc(tr("attemptN")(s.n))}</span>`:""}</td><td class="n">${s.done?(sc==null?"—":`<span class="pill" style="color:${col}">${sc}/${n}</span> ${Math.round(p*100)}%`):`<span class="pill am">${esc(tr("inProg"))}</span>`}</td><td class="n">${s.done?mmss(secs):""} ${flags}${blr}</td><td class="n">${esc(dstr(s.startedAt))}${unc}</td><td>${rbtn}<button class="danger" data-del="${esc(s.id)}">${esc(tr("delB"))}</button></td></tr>`}).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
+    return `<tr><td><b>${esc(nameOf(s))}</b><div class="stat">${esc(T_grpA[groupOf(s)]||"")}</div></td><td>${esc(t?tName(t):s.tid)}${s.n>1?` <span class="pill gr">${esc(tr("attemptN")(s.n))}</span>`:""}</td><td class="n">${s.done?(sc==null?"—":`<span class="pill" style="color:${col}">${sc}/${n}</span> ${Math.round(p*100)}%`):`<span class="pill am">${esc(tr("inProg"))}</span>`}</td><td class="n">${s.done?mmss(secs):""} ${flags}${blr}</td><td class="n">${esc(dstr(s.startedAt))}${unc}</td><td>${rbtn}<button class="danger" data-del="${esc(s.id)}">${esc(tr("delB"))}</button></td></tr>`}).join("")||`<tr><td colspan="6" class="stat">${esc(tr("noData"))}</td></tr>`;
   // analysis
   const by={};for(const s of rows){if(!s.done)continue;const k=T_keys[s.tid];if(!k)continue;const g=by[s.tid]||(by[s.tid]={n:0,w:{},u:{}});g.n++;
     arr(s.ans).forEach((a,i)=>{if(!eqAns(a,k.k[i])){const qn=(T_by(s.tid)?.q[i]?.n)||i+1;g.w[qn]=(g.w[qn]||0)+1}});(s.unc||[]).forEach(q=>g.u[q]=(g.u[q]||0)+1)}
@@ -974,7 +978,7 @@ $("edForm").onsubmit=async e=>{e.preventDefault();const u=edU;if(!u)return;const
     await setDoc(doc(db,"leader",u),{name,nick,status:st},{merge:true});$("edMsg").textContent=tr("avSaved");$("edTitle").textContent=name}catch(er){$("edMsg").textContent=errText(er)}};
 function renderStudents(){
   renderMt();
-  keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));keepSel("mvTo",grpOpts("",false));
+  keepSel("sGroup",grpOpts("",false));keepSel("sFilter",grpOpts("",true));keepSel("mvTo",Object.entries(T_grpA).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join(""));
   $("stuAdd").disabled=!Object.keys(T_grp).length;if(!Object.keys(T_grp).length)$("tErr").textContent=T_loadErr||(T_grpOk?tr("noGroups"):"…");else if([tr("noGroups"),"…"].includes($("tErr").textContent))$("tErr").textContent="";
   {const all=Object.values(T_stu),by={};all.forEach(x=>by[x.group]=(by[x.group]||0)+1);const fgv=$("sFilter").value;
    $("stuCount").innerHTML=`<b>${esc(tr("stuTotal")(fgv?(by[fgv]||0):all.length))}</b>`+(fgv?"":`<div class="gcount">${Object.entries(by).sort((a,b)=>String(T_grp[a[0]]||"").localeCompare(String(T_grp[b[0]]||""))).map(([g,n])=>`<span>${esc(T_grp[g]||"?")}: <b>${n}</b></span>`).join("")}</div>`)}
@@ -1025,11 +1029,11 @@ let bulkRes=[];
 $("bulkForm").onsubmit=async e=>{e.preventDefault();$("tErr").textContent="";const list=parseBulk($("bulkIn").value).filter(x=>x.name.length>1);
   if(!list.length){$("bulkMsg").textContent=tr("bulkEmpty");return}
   if(list.some(x=>!x.group)){$("bulkMsg").textContent=tr("bulkNoGrp");return}
-  $("bulkGo").disabled=true;bulkRes=[];const gid={};for(const [id,n] of Object.entries(T_grp))gid[String(n).trim().toLowerCase()]=id;
-  const used=new Set(Object.values(T_stu).map(s=>s.login));let done=0,skip=0,fail=0;
+  $("bulkGo").disabled=true;bulkRes=[];const gid={};for(const [id,n] of Object.entries(T_grpA))gid[String(n).trim().toLowerCase()]=id;
+  const used=new Set(Object.values(T_stuA).map(s=>s.login));let done=0,skip=0,fail=0;
   try{for(const x of list){
-    const gk=x.group.toLowerCase();if(!gid[gk]){const id="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await setDoc(doc(db,"groups",id),{name:x.group});gid[gk]=id;T_grp[id]=x.group}
-    const g=gid[gk];if(Object.values(T_stu).some(s=>s.group===g&&String(s.name).trim().toLowerCase()===x.name.toLowerCase())){skip++;continue}
+    const gk=x.group.toLowerCase();if(!gid[gk]){const id="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);const gr=/\d/.test(x.group)?gradeOfName(x.group):TG;await setDoc(doc(db,"groups",id),{name:x.group,grade:gr});gid[gk]=id;T_grpA[id]=x.group;T_grpG[id]=gr;if(gr===TG)T_grp[id]=x.group}
+    const g=gid[gk];if(Object.values(T_stuA).some(s=>s.group===g&&String(s.name).trim().toLowerCase()===x.name.toLowerCase())){skip++;continue}
     let ok=false;for(let tries=0;tries<4&&!ok;tries++){let login=translit(x.name)||("st"+Math.floor(1000+Math.random()*9000));if(used.has(login))continue;const pw=newPw();
       const sec=initializeApp(firebaseConfig,"sec"+Date.now()+tries);
       try{const cred=await createUserWithEmailAndPassword(getAuth(sec),emailOf(login),pw);await setDoc(doc(db,"students",cred.user.uid),{name:x.name,login,group:g,pw});await signOut(getAuth(sec)).catch(()=>{});
@@ -1058,7 +1062,7 @@ function renderHwTeach(){
   if(!$("hwDate").value)$("hwDate").value=todayStr();
   const sel=new Set([...document.querySelectorAll("#hwGroups input:checked")].map(x=>x.value));
   $("hwGroups").innerHTML=Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([g,n])=>`<label><input type="checkbox" value="${esc(g)}"${sel.has(g)?" checked":""}> ${esc(n)}</label>`).join("")||`<span class="stat">${esc(tr("noGroups"))}</span>`;
-  $("hwFiles").innerHTML=T_hwf.map(x=>`<li><span><b>${esc(x.date||"")}</b> · ${esc(x.title||"")}<br><span class="stat">${esc((x.groups||[]).map(g=>T_grp[g]||"?").join(", "))}</span></span><span class="acts"><button class="link" data-hwopen="${esc(x.id)}">${esc(tr("hwOpenB"))}</button><button class="danger" data-hwdel="${esc(x.id)}">${esc(tr("delB"))}</button></span></li>`).join("")||`<li class="stat">${esc(tr("noHw"))}</li>`;
+  $("hwFiles").innerHTML=T_hwf.filter(x=>!(x.groups||[]).length||(x.groups||[]).some(g=>T_grp[g]||!T_grpA[g])).map(x=>`<li><span><b>${esc(x.date||"")}</b> · ${esc(x.title||"")}<br><span class="stat">${esc((x.groups||[]).map(g=>T_grpA[g]||"?").join(", "))}</span></span><span class="acts"><button class="link" data-hwopen="${esc(x.id)}">${esc(tr("hwOpenB"))}</button><button class="danger" data-hwdel="${esc(x.id)}">${esc(tr("delB"))}</button></span></li>`).join("")||`<li class="stat">${esc(tr("noHw"))}</li>`;
 }
 $("hwForm").onsubmit=async e=>{
   e.preventDefault();$("tErr").textContent="";
@@ -1087,7 +1091,7 @@ function renderGroups(){
   $("grpList").innerHTML=Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<li><span><b>${esc(n)}</b> <span class="stat">${esc(tr("stuCount")(cnt[id]||0))}</span></span><button class="danger" data-gd="${esc(id)}">${esc(tr("delB"))}</button></li>`).join("")||`<li class="stat">${esc(tr("noData"))}</li>`;
 }
 $("grpForm").onsubmit=async e=>{e.preventDefault();const n=$("gName").value.trim();if(!n)return;
-  const id="g"+Date.now().toString(36);try{await setDoc(doc(db,"groups",id),{name:n});$("gName").value=""}catch(er){$("tErr").textContent=errText(er)}};
+  const id="g"+Date.now().toString(36);try{await setDoc(doc(db,"groups",id),{name:n,grade:TG});$("gName").value=""}catch(er){$("tErr").textContent=errText(er)}};
 $("waForm").onsubmit=async e=>{e.preventDefault();const w=$("waNum").value.replace(/\D/g,"");try{await setDoc(doc(db,"config","site"),{wa:w},{merge:true});$("waMsg").textContent=tr("waSaved");if(w){$("waBtn").href="https://wa.me/"+w;$("waBtn").hidden=false}else $("waBtn").hidden=true}catch(er){$("waMsg").textContent=errText(er)}};
 $("grpList").onclick=e=>{const b=e.target.closest("[data-gd]");if(!b)return;dialog(tr("delGrpSure"),T_grp[b.dataset.gd],tr("delB"),async()=>{try{await deleteDoc(doc(db,"groups",b.dataset.gd))}catch(er){$("tErr").textContent=errText(er)}})};
 
@@ -1101,12 +1105,12 @@ $("fmBody").onclick=async e=>{const b=e.target.closest("[data-fmok]");if(!b)retu
 let tOpen=new Set();
 const tGrade=t=>t.grade||6;
 function tsFill(){keepSel("tsGroup",`<option value="">${esc(tr("all"))}</option>`+Object.entries(T_grp).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join(""));
-  const gr=[...new Set(TESTS.map(tGrade))].sort();keepSel("tsGr",`<option value="">${esc(tr("tsAllGr"))}</option>`+gr.map(g=>`<option value="${g}">${esc(tr("gradeS")(g))}</option>`).join(""));
+  const gr=[...new Set(TESTS.map(tGrade))].sort();keepSel("tsGr",`<option value="">${esc(tr("gradeS")(TG))}</option><option value="*">${esc(tr("tsAllGr"))}</option>`+gr.filter(g=>g!==TG).map(g=>`<option value="${g}">${esc(tr("gradeS")(g))}</option>`).join(""));
   keepSel("tsSec",`<option value="">${esc(tr("tsAllSec"))}</option>`+["math","quant","topic","extra"].map(k=>`<option value="${k}">${esc(tr("tsSecN")[k])}</option>`).join(""));
   keepSel("tsSt",`<option value="">${esc(tr("tsAllSt"))}</option><option value="on">${esc(tr("tsOn"))}</option><option value="off">${esc(tr("tsOff"))}</option>`)}
 function tsList(){const q=$("tsQ").value.trim().toLowerCase(),sec=$("tsSec").value,gr=$("tsGr").value,st=$("tsSt").value,grp=$("tsGroup").value;
   return TESTS.filter(t=>t.sec!=="farm").filter(t=>{const c=T_cfg[t.id]||{};
-    if(sec&&t.sec!==sec)return false;if(gr&&tGrade(t)!==+gr)return false;
+    if(sec&&t.sec!==sec)return false;if(gr!=="*"&&tGrade(t)!==(gr?+gr:TG))return false;
     const on=!!c.active&&(!grp||(c.groups||[]).includes(grp));if(st==="on"&&!on)return false;if(st==="off"&&on)return false;
     if(q){const hay=[tName(t),t.title&&t.title.kz,t.title&&t.title.ru].join(" ").toLowerCase().replace(/ё/g,"е").replace(/й/g,"и").replace(/ә/g,"а");
       if(!q.replace(/ё/g,"е").replace(/й/g,"и").replace(/ә/g,"а").replace(/№/g," ").split(/\s+/).filter(Boolean).every(w=>/^\d+$/.test(w)?new RegExp("(^|\\D)"+w+"(\\D|$)").test(hay):hay.includes(w)))return false}
@@ -1146,8 +1150,8 @@ $("tstList").onchange=async e=>{const i=e.target;$("tErr").textContent="";
     if(i.dataset.tmin){const v=Math.max(0,Math.min(300,parseInt(i.value)||0));i.value=v;await setDoc(doc(db,"config","tests"),{t:{[i.dataset.tmin]:{min:v,minEd:true}}},{merge:true});return}
     if(i.dataset.tn){const v=i.value.trim().slice(0,80);await setDoc(doc(db,"config","tests"),{t:{[i.dataset.tn]:{name:v}}},{merge:true});i.blur();return}
     if(i.dataset.act)await setDoc(doc(db,"config","tests"),{t:{[i.dataset.act]:{active:i.checked}}},{merge:true});
-    if(i.dataset.tga){const tid=i.dataset.tga;document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]`).forEach(x=>x.checked=i.checked);await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:i.checked?Object.keys(T_grp):[]}}},{merge:true});return}
-    if(i.dataset.tg){const tid=i.dataset.tg,gs=[...document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]:checked`)].map(x=>x.value);const all=document.querySelector(`[data-tga="${CSS.escape(tid)}"]`);if(all)all.checked=gs.length===Object.keys(T_grp).length;await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:gs}}},{merge:true})}
+    if(i.dataset.tga){const tid=i.dataset.tga;document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]`).forEach(x=>x.checked=i.checked);const oth=((T_cfg[tid]||{}).groups||[]).filter(g=>!T_grp[g]);await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:i.checked?[...oth,...Object.keys(T_grp)]:oth}}},{merge:true});return}
+    if(i.dataset.tg){const tid=i.dataset.tg,gs=[...document.querySelectorAll(`[data-tg="${CSS.escape(tid)}"]:checked`)].map(x=>x.value);const all=document.querySelector(`[data-tga="${CSS.escape(tid)}"]`);if(all)all.checked=gs.length===Object.keys(T_grp).length;const oth=((T_cfg[tid]||{}).groups||[]).filter(g=>!T_grp[g]);await setDoc(doc(db,"config","tests"),{t:{[tid]:{groups:[...oth,...gs]}}},{merge:true})}
   }catch(er){$("tErr").textContent=errText(er)}};
 async function writeFkeys(tid){const k=T_keys[tid];if(!k||!k.k)return;const ks=arr(k.k),sol=k.sol||[];
   for(let a=0;a<ks.length;a+=400){const b=writeBatch(db);for(let i=a;i<Math.min(ks.length,a+400);i++)b.set(doc(db,"fkey",tid+"__"+i),{k:String(ks[i]),sol:sol[i]||null});await b.commit()}}
@@ -1171,7 +1175,7 @@ $("impGo").onclick=async()=>{
       const test=T_by(id);if(!test)continue;
       await setDoc(doc(db,"keys",id),{k:v.k,sol:v.sol||[],fixes:v.fixes||[]});if((T_cfg[id]||{}).fk)refk.push(id);
       if(test.sec==="farm"){t[id]={fg:[test.grade||5],fk:true,min:0};refk.push(id);n++;continue}
-      const c=T_cfg[id]||{},fresh=!T_cfg[id]&&test.grade;t[id]={min:c.minEd?c.min:(test.min||0),active:fresh?true:(c.active??false),groups:fresh?Object.keys(T_grp).filter(g=>gradeRaw(T_grp[g])===test.grade):(c.groups||[])};n++}
+      const c=T_cfg[id]||{},fresh=!T_cfg[id]&&test.grade;t[id]={min:c.minEd?c.min:(test.min||0),active:fresh?true:(c.active??false),groups:fresh?Object.keys(T_grpA).filter(g=>gOf(g)===test.grade):(c.groups||[])};n++}
     await setDoc(doc(db,"config","tests"),{t},{merge:true});
     $("impMsg").textContent=tr("impOk")(n);$("impKey").value="";await loadTeacherKeys();for(const id of refk)await writeFkeys(id);
   }catch(er){$("impMsg").textContent=errText(er)}

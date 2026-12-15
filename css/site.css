@@ -1313,3 +1313,6 @@ html[data-theme=dark] .shopi{background:linear-gradient(135deg,#3a3512,#14351f 5
 .shopgo{width:100%;margin-top:4px}
 #sTabs [data-tab="shop"]{background:linear-gradient(135deg,#fde68a,#fbcfe8);font-weight:800}
 #sTabs [data-tab="shop"][aria-selected="true"]{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff}
+.tgsw{margin:0 0 10px;max-width:420px}
+.tgsw button{font-weight:800;font-size:15px}
+.tgsw button[aria-pressed="true"]{background:linear-gradient(135deg,#5b8a1f,#84cc16);color:#fff}
