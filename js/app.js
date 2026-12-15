@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797216354";
-import {T} from "./i18n.js?v=1797216354";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797311467";
+import {T} from "./i18n.js?v=1797311467";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -677,7 +677,7 @@ function pvRender(ic,lock){const ml=leaders[me.uid]||{},l={...ml,icon:ic,name:pr
   $("icPvMsg").textContent=lock?tr("pvLock")(lock):""}
 $("premList").onclick=e=>{const b=e.target.closest("[data-pv]");if(b){pvRender(b.dataset.pv,premOf(b.dataset.pv));$("icPrev").scrollIntoView({behavior:"smooth",block:"center"});return}$("icList").onclick(e)};$("specList").onclick=e=>$("icList").onclick(e);
 $("icList").onclick=async e=>{const b=e.target.closest("[data-ic]");if(!b)return;$("icMsg").textContent=tr("saving");
-  try{await setDoc(doc(db,"leader",me.uid),{icon:b.dataset.ic},{merge:true});$("icMsg").textContent=tr("avSaved")}catch(er){$("icMsg").textContent=errText(er)}};
+  try{await setDoc(doc(db,"leader",me.uid),{icon:b.dataset.ic},{merge:true});$("icMsg").textContent=tr("avSaved")}catch(er){const pr=(PREM.find(([i])=>i===b.dataset.ic)||[0,0])[1];$("icMsg").textContent=lagErr(er,pr)}};
 $("rList").onclick=e=>{const b=e.target.closest("[data-vsub]");if(!b)return;const s=mySubs.find(x=>x.id===b.dataset.vsub);if(s){closeDrawer();openResult(s)}};
 $("miMis").onclick=async()=>{closeDrawer();show("vMis");$("misList").innerHTML=`<div class="empty">${esc(tr("loading"))}</div>`;await loadMyKeys();renderMis()};
 $("miIdea").onclick=()=>{closeDrawer();$("ideaMsg").textContent="";show("vIdea")};
@@ -1157,7 +1157,8 @@ set(document.documentElement.dataset.theme==="dark");
 b.onclick=()=>{const d=document.documentElement.dataset.theme!=="dark";set(d);try{localStorage.setItem("theme",d?"dark":"light")}catch(e){}}})();
 
 /* wallpaper */
-async function saveWall(v){$("wallMsg").textContent=tr("saving");try{await setDoc(doc(db,"leader",me.uid),{wall:v},{merge:true});$("wallMsg").textContent=tr("avSaved")}catch(er){$("wallMsg").textContent=errText(er)}}
+const lagErr=(er,need)=>er&&er.code==="permission-denied"&&lp(leaders[me.uid]||{})<need?tr("ptsLag"):errText(er);
+async function saveWall(v){$("wallMsg").textContent=tr("saving");try{await setDoc(doc(db,"leader",me.uid),{wall:v},{merge:true});$("wallMsg").textContent=tr("avSaved")}catch(er){$("wallMsg").textContent=lagErr(er,WALL_PRICE)}}
 $("wallFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
   try{const bmp=await createImageBitmap(f);const W=600,H=250,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
     const r=Math.max(W/bmp.width,H/bmp.height),sw=W/r,sh=H/r;x.drawImage(bmp,(bmp.width-sw)/2,(bmp.height-sh)/2,sw,sh,0,0,W,H);
