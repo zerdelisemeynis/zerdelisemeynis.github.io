@@ -1368,3 +1368,14 @@ html[data-theme=dark] .efix.ok{background:#14351f}html[data-theme=dark] .efix.no
 .dclock.hot{background:#fee2e2;color:#b91c1c;animation:pulse 1s infinite}
 .dwarn{margin-top:12px;color:#b91c1c;font-weight:700}.dwarn.flash{background:#fee2e2;padding:8px;border-radius:10px}
 .dsc{margin-left:6px;padding:2px 8px;border-radius:8px;background:#eef2ff;color:#4338ca;font-weight:800}
+/* solved / unsolved filter */
+.tflt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:16px;background:var(--sheet);box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:4px}
+.tflt button{border:0;border-radius:12px;padding:10px 4px;font-weight:800;font-size:13.5px;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.tflt button b{min-width:22px;padding:1px 7px;border-radius:999px;background:var(--bg);font-size:12px}
+.tflt button[aria-pressed="true"]{background:var(--co);color:#fff}
+.tflt button[aria-pressed="true"] b{background:rgba(255,255,255,.25)}
+/* dark mode: Duel & Shop tabs readable */
+html[data-theme=dark] #sTabs [data-tab="games"]{background:linear-gradient(135deg,#312e81,#155e75);color:#e0e7ff}
+html[data-theme=dark] #sTabs [data-tab="shop"]{background:linear-gradient(135deg,#78350f,#831843);color:#fde68a}
+html[data-theme=dark] #sTabs [data-tab="games"][aria-selected="true"]{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff}
+html[data-theme=dark] #sTabs [data-tab="shop"][aria-selected="true"]{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff}
