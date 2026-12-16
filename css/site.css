@@ -1379,3 +1379,4 @@ html[data-theme=dark] #sTabs [data-tab="games"]{background:linear-gradient(135de
 html[data-theme=dark] #sTabs [data-tab="shop"]{background:linear-gradient(135deg,#78350f,#831843);color:#fde68a}
 html[data-theme=dark] #sTabs [data-tab="games"][aria-selected="true"]{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff}
 html[data-theme=dark] #sTabs [data-tab="shop"][aria-selected="true"]{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff}
+.errtoast{position:fixed;left:12px;right:12px;bottom:18px;z-index:9999;padding:12px 14px;border-radius:14px;background:#7f1d1d;color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3)}

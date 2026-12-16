@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797406948";
-import {T} from "./i18n.js?v=1797406948";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797407254";
+import {T} from "./i18n.js?v=1797407254";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -1222,7 +1222,7 @@ function duelPts(list,uid){const seen={},sorted=list.filter(d=>d.a===uid||d.b===
   for(const d of sorted){const k=duelPair(d);seen[k]=(seen[k]||0)+1;if(seen[k]>DUEL_PAIR)continue;const r=d.res;if(!r||!r.w||r.w===3)continue;s+=r.w===(d.a===uid?1:2)?DUEL_PTS:-DUEL_PTS}return s}
 /* teacher side: grade finished duels */
 async function gradeDuels(){const now=Date.now();
-  for(const d of T_duels){if(d.res)continue;
+  for(const d of T_duels){if(d.res||!Array.isArray(d.qs))continue;
     const aDone=!!d.aT1||now>ms(d.aT0)+DUEL_MAX*1e3+3e4,bStarted=!!d.bT0,bDone=!!d.bT1||(bStarted&&now>ms(d.bT0)+DUEL_MAX*1e3+3e4),bExp=!bStarted&&now>ms(d.at)+2*864e5;
     let res=null;
     if(bExp)res={w:0,sa:duelScore(d.qs,d.aA),sb:0,x:1,day:dDay(d.aT1||d.aT0)};
@@ -1231,7 +1231,7 @@ async function gradeDuels(){const now=Date.now();
 let myDuels={},T_duels=[];
 const myDuelPts=()=>me?duelPts(Object.values(myDuels),me.uid):0;
 /* student side */
-function startGames(){const up=s=>{s.docs.forEach(d=>myDuels[d.id]={id:d.id,...d.data()});duelCleanup();if(tab==="games"&&!$("vHome").hidden&&!gPlay&&gView==="list")renderGames();gBadge()};
+function startGames(){const up=s=>{s.docs.forEach(d=>{const x=d.data();if(Array.isArray(x.qs))myDuels[d.id]={id:d.id,...x}});duelCleanup();if(tab==="games"&&!$("vHome").hidden&&!gPlay&&gView==="list")renderGames();gBadge()};
   unsub.push(onSnapshot(query(collection(db,"duels"),where("a","==",me.uid)),up,()=>{}));
   unsub.push(onSnapshot(query(collection(db,"duels"),where("b","==",me.uid)),up,()=>{}))}
 /* a duel I started but did not finish (page closed / reloaded) is closed as "left" */
@@ -1294,3 +1294,8 @@ document.addEventListener("visibilitychange",()=>{const p=gPlay;if(!p||p.fin)ret
   else if(p.hidAt){const away=(Date.now()-p.hidAt)/1000;p.hidAt=0;if(away>GRACE)duelFinish(true);else{const w=document.querySelector(".dwarn");if(w){w.classList.add("flash");w.textContent="⚠️ "+tr("u_dWarn")}}}});
 window.addEventListener("beforeunload",e=>{if(gPlay&&!gPlay.fin){e.preventDefault();e.returnValue=""}});
 $("sGames").onclick=e=>{const p=e.target.closest("[data-dplay]");if(p){const d=myDuels[p.dataset.dplay];if(d)duelRules(()=>duelPlay(d,"b"))}};
+
+/* show any unexpected error on screen instead of silently freezing */
+const errToast=m=>{let t=document.getElementById("errToast");if(!t){t=document.createElement("div");t.id="errToast";t.className="errtoast";t.onclick=()=>t.remove();document.body.appendChild(t)}t.textContent="⚠️ "+m;clearTimeout(t._h);t._h=setTimeout(()=>t.remove(),12000)};
+window.addEventListener("error",e=>errToast((e.message||"error")+(e.lineno?" ("+e.lineno+")":"")));
+window.addEventListener("unhandledrejection",e=>{const r=e.reason;errToast(r&&r.code?errText(r):String(r&&r.message||r))});
