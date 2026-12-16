@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797342189";
-import {T} from "./i18n.js?v=1797342189";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797406948";
+import {T} from "./i18n.js?v=1797406948";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -211,7 +211,7 @@ function renderHome(){
   if(tab in has&&!has[tab])tab=g6?"math":has.extra?"extra":has.topic?"topic":"rank";
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
   $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("sFarm").hidden=tab!=="farm";$("sShop").hidden=tab!=="shop";$("sGames").hidden=tab!=="games";$("tests").hidden=tab==="rank"||tab==="hw"||tab==="farm"||tab==="shop"||tab==="games";
-  if(tab==="games"){renderGames();return}
+  if(tab==="games"){if(!gPlay&&gView==="list")renderGames();return}
   if(tab==="shop"){renderDrawer();return}
   if(tab==="farm"){renderFarmCard();return}
   if(tab==="rank"){renderLB();return}
@@ -235,7 +235,7 @@ function renderHome(){
     return `<article class="tc">${ic}<div><h3>${esc(tName(t))}</h3><p>${esc(info)}</p>${st}</div><div class="acts">${acts}</div></article>`}).join("");
 }
 let tFlt=ls.get("zr_tf","all");
-document.querySelector("#sTabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;ls.set("zr_tab",tab);renderHome()}};
+document.querySelector("#sTabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){if(gPlay)return;gView="list";tab=b.dataset.tab;ls.set("zr_tab",tab);renderHome()}};
 $("tests").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.tf){tFlt=b.dataset.tf;ls.set("zr_tf",tFlt);renderHome();return}
   if(b.dataset.go)askStart(b.dataset.go);
@@ -1231,7 +1231,7 @@ async function gradeDuels(){const now=Date.now();
 let myDuels={},T_duels=[];
 const myDuelPts=()=>me?duelPts(Object.values(myDuels),me.uid):0;
 /* student side */
-function startGames(){const up=s=>{s.docs.forEach(d=>myDuels[d.id]={id:d.id,...d.data()});duelCleanup();if(tab==="games"&&!$("vHome").hidden&&!gPlay)renderGames();gBadge()};
+function startGames(){const up=s=>{s.docs.forEach(d=>myDuels[d.id]={id:d.id,...d.data()});duelCleanup();if(tab==="games"&&!$("vHome").hidden&&!gPlay&&gView==="list")renderGames();gBadge()};
   unsub.push(onSnapshot(query(collection(db,"duels"),where("a","==",me.uid)),up,()=>{}));
   unsub.push(onSnapshot(query(collection(db,"duels"),where("b","==",me.uid)),up,()=>{}))}
 /* a duel I started but did not finish (page closed / reloaded) is closed as "left" */
@@ -1239,13 +1239,13 @@ const dPend=new Set();
 function duelCleanup(){for(const d of Object.values(myDuels)){if(dPend.has(d.id)||(gPlay&&gPlay.d.id===d.id))continue;const k=d.a===me.uid?"a":d.b===me.uid?"b":"";if(!k||!d[k+"T0"]||d[k+"T1"]||d["_cl"+k])continue;
   if(Date.now()<ms(d[k+"T0"])+DUEL_MAX*1e3){d["_cl"+k]=1;setDoc(doc(db,"duels",d.id),{[k+"A"]:["","","","",""],[k+"T1"]:serverTimestamp(),[k+"L"]:true},{merge:true}).catch(()=>{})}}}
 function gBadge(){const n=Object.values(myDuels).filter(d=>d.b===me.uid&&!d.bT0&&!d.res&&Date.now()<ms(d.at)+2*864e5).length;const b=document.querySelector('#sTabs [data-tab="games"]');if(b)b.dataset.n=n||""}
-let gPlay=null,duTick=null;
+let gPlay=null,duTick=null,gView="list";
 function duelState(d){const k=d.a===me.uid?"a":"b",o=k==="a"?"b":"a",r=d.res;
   if(r){if(!r.w)return{cls:"",txt:tr("u_dExp")};const my=k==="a"?r.sa:r.sb,th=k==="a"?r.sb:r.sa,win=r.w===(k==="a"?1:2),draw=r.w===3;
     return{cls:win?"gr":draw?"am":"red",txt:win?"🏆 "+tr("u_dWin")+" +"+DUEL_PTS+" ZP":draw?"🤝 "+tr("u_dDraw"):"💸 "+tr("u_dLose")+" −"+DUEL_PTS+" ZP",score:my+":"+th}}
   if(!d[k+"T1"])return{cls:"am",txt:tr("u_dGoing")};
   if(!d[o+"T1"])return{cls:"am",txt:"⏳ "+tr("u_dWaitOp")};return{cls:"am",txt:"⏳ "+tr("u_dCheck")}}
-function renderGames(){if(gPlay)return;const el=$("sGames"),L=Object.values(myDuels).sort((a,b)=>ms(b.at)-ms(a.at)),now=Date.now();
+function renderGames(){if(gPlay)return;gView="list";const el=$("sGames"),L=Object.values(myDuels).sort((a,b)=>ms(b.at)-ms(a.at)),now=Date.now();
   const inc=L.filter(d=>d.b===me.uid&&!d.bT0&&!d.res&&now<ms(d.at)+2*864e5),act=L.filter(d=>!d.res&&!inc.includes(d)&&!(d.b===me.uid&&!d.bT0)),fin=L.filter(d=>d.res).slice(0,20);
   const today=almDate(),earned=duelPts(L.filter(d=>d.res&&d.res.day===today),me.uid);
   const row=d=>{const st=duelState(d),op=d.a===me.uid?d.bn:d.an;return`<li><span><b>${esc(op||"?")}</b>${st.score?`<span class="dsc">${st.score}</span>`:""}</span><span class="pill ${st.cls}">${esc(st.txt)}</span></li>`};
@@ -1254,20 +1254,22 @@ function renderGames(){if(gPlay)return;const el=$("sGames"),L=Object.values(myDu
    ${act.length?`<section class="sheet gcard"><h3>${esc(tr("u_dAct"))}</h3><ul class="dl">${act.map(row).join("")}</ul><p class="stat">${esc(tr("u_dCheckN"))}</p></section>`:""}
    ${fin.length?`<section class="sheet gcard"><h3>${esc(tr("u_dFin"))}</h3><ul class="dl">${fin.map(row).join("")}</ul></section>`:""}`;
   $("dNew").onclick=duelPickOpp}
-function duelPickOpp(){const g=myGrade(),PPL=()=>Object.entries(leaders).filter(([u,l])=>u!==me.uid&&l&&l.name&&l.group&&(+GG[l.group]||gradeOfName(groups[l.group]))===g).sort((a,b)=>(a[1].group===profile.group?0:1)-(b[1].group===profile.group?0:1)||String(a[1].name).localeCompare(b[1].name));
+function duelPickOpp(){gView="pick";const g=myGrade(),PPL=()=>Object.entries(leaders).filter(([u,l])=>u!==me.uid&&l&&l.name&&l.group&&(+GG[l.group]||gradeOfName(groups[l.group]))===g).sort((a,b)=>(a[1].group===profile.group?0:1)-(b[1].group===profile.group?0:1)||String(a[1].name).localeCompare(b[1].name));
   $("sGames").innerHTML=`<section class="sheet gcard"><h3>${esc(tr("u_dPick"))}</h3><input class="ci" id="dQ" placeholder="🔎 ${esc(tr("u_dSearch"))}"><ul class="dl dpick" id="dPL"></ul><button class="link" id="dBack">← ${esc(tr("u_back"))}</button></section>`;
   const draw=()=>{const q=$("dQ").value.trim().toLowerCase();$("dPL").innerHTML=PPL().filter(([u,l])=>!q||String(l.name).toLowerCase().includes(q)||String(l.nick||"").toLowerCase().includes(q)).slice(0,80).map(([u,l])=>`<li><span>${avHtml(l,l.name,u)}<b>${esc(l.name)}</b> <span class="stat">${esc(groups[l.group]||"")}</span></span><button class="btn sm" data-dvs="${esc(u)}">⚔️</button></li>`).join("")||`<li class="stat">${esc(tr("noData"))}</li>`};
   if(Object.keys(groups).length<2)loadAllGroups().then(draw);draw();$("dQ").oninput=draw;$("dBack").onclick=renderGames;
   $("dPL").onclick=e=>{const b=e.target.closest("[data-dvs]");if(!b)return;const u=b.dataset.dvs,td=almDate();
     if(Object.values(myDuels).filter(d=>((d.a===me.uid&&d.b===u)||(d.b===me.uid&&d.a===u))&&dDay(d.at)===td).length>=DUEL_PAIR){alert(tr("u_dPairMax"));return}
-    duelRules(async()=>{const pool=duelPool(g);if(pool.length<DUEL_N){alert(tr("noData"));return}
+    duelRules(async()=>{const pool=duelPool(g);if(pool.length<DUEL_N)throw new Error(tr("noData"));
     const qs=[];while(qs.length<DUEL_N){const x=pool[Math.floor(Math.random()*pool.length)];if(!qs.includes(x))qs.push(x)}
     const id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d={a:me.uid,b:u,an:String(profile.name).slice(0,59),bn:String(leaders[u].name).slice(0,59),g,qs,at:serverTimestamp(),aT0:serverTimestamp()};
-    dPend.add(id);try{await setDoc(doc(db,"duels",id),d);duelPlay({id,...d,at:Date.now(),aT0:Date.now()},"a")}catch(er){alert(errText(er))}})}}
+    dPend.add(id);await setDoc(doc(db,"duels",id),d);await duelPlay({id,...d,at:Date.now(),aT0:Date.now()},"a")})}}
 const duelCanPlay=()=>{const ml=leaders[me.uid]||{};if(ptsOf(myCorrect(),ml.bonus,myDz(),myFm())<DUEL_PTS){alert(tr("u_dNeed"));return false}return true};
-function duelRules(go){if(!duelCanPlay())return;$("sGames").innerHTML=`<section class="sheet gcard drules"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><ul>${tr("u_dRules").map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="dGo">${esc(tr("u_dStart"))}</button><button class="link" id="dBack2">← ${esc(tr("u_back"))}</button></section>`;
-  $("dGo").onclick=e=>{e.target.disabled=true;go()};$("dBack2").onclick=renderGames}
-async function duelPlay(d,side){dPend.add(d.id);if(side==="b"){try{await setDoc(doc(db,"duels",d.id),{bT0:serverTimestamp()},{merge:true})}catch(er){alert(errText(er));renderGames();return}}
+function duelRules(go){if(!duelCanPlay())return;gView="rules";$("sGames").innerHTML=`<section class="sheet gcard drules"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><ul>${tr("u_dRules").map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="dGo" type="button">${esc(tr("u_dStart"))}</button><p class="stat dmsg" id="dMsg" role="status"></p><button class="link" id="dBack2" type="button">← ${esc(tr("u_back"))}</button></section>`;
+  $("dGo").onclick=async()=>{const b=$("dGo");if(b.disabled)return;b.disabled=true;$("dMsg").textContent="⏳ "+tr("saving");
+    const to=setTimeout(()=>{if($("dMsg"))$("dMsg").textContent="⏳ "+tr("u_dSlow")},9000);
+    try{await go()}catch(er){console.error(er);if($("dMsg"))$("dMsg").textContent="⚠️ "+(er&&er.code?errText(er):String(er&&er.message||er));if($("dGo"))$("dGo").disabled=false}finally{clearTimeout(to)}};$("dBack2").onclick=renderGames}
+async function duelPlay(d,side){dPend.add(d.id);if(side==="b")await setDoc(doc(db,"duels",d.id),{bT0:serverTimestamp()},{merge:true});
   gPlay={d,side,i:0,ans:[],qs:d.qs.map(duelQOf),qT0:Date.now(),away:0,exits:0,hidAt:0};document.body.classList.add("duelon");
   clearInterval(duTick);duTick=setInterval(()=>{if(!gPlay)return;const left=DUEL_Q-Math.floor((Date.now()-gPlay.qT0)/1000),t=$("dClock");if(t){t.textContent=mmss(Math.max(0,left));t.parentNode.classList.toggle("hot",left<=30)}if(left<=0)duelAnswer("")},300);duelQView()}
 function duelQView(){const p=gPlay,x=p.qs[p.i],op=p.side==="a"?p.d.bn:p.d.an;p.qT0=Date.now();
