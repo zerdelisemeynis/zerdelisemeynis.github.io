@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797699729";
-import {T} from "./i18n.js?v=1797699729";
-import {S3,RL} from "./shop3.js?v=1797699729";
-import {DS3} from "./drops3.js?v=1797699729";
-import {SK4,mountSkins} from "./skins4.js?v=1797699729";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797700271";
+import {T} from "./i18n.js?v=1797700271";
+import {S3,RL} from "./shop3.js?v=1797700271";
+import {DS3} from "./drops3.js?v=1797700271";
+import {SK4,mountSkins} from "./skins4.js?v=1797700271";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -771,7 +771,7 @@ function openProfile(uid){if(uid==="__creator"){$("pfCard").className="pcard";$(
   if(uid===me.uid){openDrawer(null);return}const l=leaders[uid];if(!l)return;
   const nk=nickOf(l),st=statusOf(l),rk=rankOf(uid),pts=lp(l),grp=groups[l.group]||"";
   $("pfCard").className=(wallOf(l)?"pcard hasw":"pcard")+(ncOf(l)?" nc-"+ncOf(l):"");$("pfCard").style.cssText=wallOf(l)?`--wall:url("${wallOf(l)}")`:"";
-  $("pfCard").innerHTML=`<div class="pcTop">${avK(l,avHtml(l,l.name,uid,"xl"))}<div class="pcId"><div class="pname"><span class="fn">${esc(nk||l.name)}</span>${icoHtml(l)}</div>${nk?`<div class="pgrp">${esc(l.name)}</div>`:""}<div class="pgrp">${esc(grp?tr("grp")(grp):"")}</div></div></div>${st?`<p class="pstatus">${esc(st)}</p>`:""}
+  $("pfCard").innerHTML=`<div class="pcTop">${avK({...l,frame:""},avHtml(l,l.name,uid,"xl"))}<div class="pcId"><div class="pname"><span class="fn">${esc(nk||l.name)}</span>${icoHtml(l)}</div>${nk?`<div class="pgrp">${esc(l.name)}</div>`:""}<div class="pgrp">${esc(grp?tr("grp")(grp):"")}</div></div></div>${st?`<p class="pstatus">${esc(st)}</p>`:""}
     <div class="pzp"><b>${pts}</b><span>ZetPoint</span></div><div class="pstats"><div><b>${l.correct||0}</b><span>${esc(tr("stCorrect"))}</span></div><div><b>${rk.pos}<small>/${rk.of}</small></b><span>${esc(tr("stRank"))}</span></div><div><b>🔥${fireOf(uid,l)}</b><span>${esc(tr("dDays"))}</span></div></div><div class="rx" id="rxBox" data-to="${esc(uid)}"></div><p class="rxmsg" id="rxMsg"></p>`;
   $("pfSheet").hidden=false;document.body.classList.add("dopen");$("pfClose").focus();loadRx(uid)}
 /* reactions */
