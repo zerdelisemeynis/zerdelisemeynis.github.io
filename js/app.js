@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797659318";
-import {T} from "./i18n.js?v=1797659318";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797659723";
+import {T} from "./i18n.js?v=1797659723";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -1302,7 +1302,11 @@ window.addEventListener("error",e=>errToast((e.message||"error")+(e.lineno?" ("+
 window.addEventListener("unhandledrejection",e=>{const r=e.reason;errToast(r&&r.code?errText(r):String(r&&r.message||r))});
 
 /* diagnostics: open the site with ?debug to see live counters */
-const DBG={lead:0,snap:0,rg:0,dom:0,lt:0,w:0};
+const DBG={lead:0,snap:0,rg:0,dom:0,lt:0,w:0,lag:0,slow:"",slowMs:0};
+const dbgT=(name,fn)=>function(...a){const t=performance.now();try{return fn.apply(this,a)}finally{const d=performance.now()-t;if(d>DBG.slowMs){DBG.slowMs=d;DBG.slow=name}}};
 if(/[?&]debug/.test(location.search)){const box=document.createElement("div");box.className="dbgbox";document.body.appendChild(box);
   try{new PerformanceObserver(l=>{for(const e of l.getEntries())DBG.lt+=e.duration}).observe({type:"longtask",buffered:true})}catch(e){}
-  let last={...DBG},t0=Date.now();setInterval(()=>{const r=k=>DBG[k]-last[k];box.textContent=`lead ${DBG.lead} (+${r("lead")}/2s) · duelSnap ${DBG.snap} (+${r("snap")}) · render ${DBG.rg} (+${r("rg")}) · dom ${DBG.dom} (+${r("dom")}) · busy ${Math.round(DBG.lt)}ms (+${Math.round(r("lt"))}) · duels ${Object.keys(myDuels).length}`;last={...DBG}},2000)}
+  let hb=performance.now();setInterval(()=>{const n=performance.now(),g=n-hb-250;if(g>DBG.lag)DBG.lag=g;hb=n},250);
+  let last={...DBG};setInterval(()=>{const r=k=>DBG[k]-last[k];box.textContent=`v2 · lead ${DBG.lead}(+${r("lead")}) · snap ${DBG.snap}(+${r("snap")}) · render ${DBG.rg}(+${r("rg")}) · dom ${DBG.dom}(+${r("dom")}) · duels ${Object.keys(myDuels).length} · ЗАВИСАНИЕ max ${Math.round(DBG.lag)}ms · дольше всех: ${DBG.slow||"-"} ${Math.round(DBG.slowMs)}ms · els ${document.getElementsByTagName("*").length}`;last={...DBG}},1000)}
+
+renderHome=dbgT("renderHome",renderHome);renderGames=dbgT("renderGames",renderGames);duelPickOpp=dbgT("duelPickOpp",duelPickOpp);duelCleanup=dbgT("duelCleanup",duelCleanup);
