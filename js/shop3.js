@@ -77,5 +77,5 @@ const RL={sky:`<i class="cl a"></i><i class="cl b"></i>`,sunset:`<i class="sun">
  lava:`<i class="mag"></i>`+[0,1,2,3,4,5].map(i=>`<i class="em e${i}"></i>`).join(""),
  cosmos:`<i class="neb"></i><i class="stars"></i>`,phoenix:`<i class="fire"></i>`+[0,1,2,3,4,5].map(i=>`<i class="em e${i}"></i>`).join(""),
  void:`<i class="swirl"></i>`};
-export function rowHtml3(k,{rank=1,av,name,nick,stat,pts}){
- return `<li class="s3 s3-${k}"><i class="bg3">${RL[k]||""}<i class="gl3"></i></i><span class="rk3">${rank}</span><span class="aw3">${av}${S3[k].dec()}</span><span class="nm"><b class="fn">${name}</b><span class="sub"><span class="nick">${nick}</span></span><span class="stat">${stat}</span></span><span class="pts">${pts}</span></li>`}
+export function rowHtml3(k,{rank=1,av,name,nick,stat,pts,wall}){
+ return `<li class="s3 s3-${k}${wall?" w3":""}"${wall?` style="--wall:url(${wall})"`:""}><i class="bg3">${RL[k]||""}<i class="gl3"></i></i><span class="rk3">${rank}</span><span class="aw3">${av}${S3[k].dec()}</span><span class="nm"><b class="fn">${name}</b><span class="sub"><span class="nick">${nick}</span></span><span class="stat">${stat}</span></span><span class="pts">${pts}</span></li>`}

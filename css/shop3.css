@@ -141,3 +141,13 @@ html[data-theme=dark] .s3-diamond .fn{--ng:linear-gradient(90deg,#f8fafc,#a5b4fc
 html[data-theme=dark] .s3-holo{--b3:linear-gradient(115deg,#3b0764,#1e3a8a 25%,#134e4a 45%,#713f12 60%,#831843 80%,#3b0764) 0 0/300% 100%;--t1:#fdf4ff;--t2:#f0abfc;--t3:#e9d5ff;--tp:#f0abfc}
 html[data-theme=dark] .s3-holo .fn{--ng:linear-gradient(90deg,#f0abfc,#93c5fd,#86efac,#fde68a) 0 0/200% 100%}
 @media (prefers-reduced-motion:reduce){.s3,.s3 *{animation:none!important}}
+
+/* ===== wallpaper under a set: photo below, set tint + effects + border + avatar + name stay ===== */
+.s3.w3 .bg3{background:linear-gradient(90deg,rgba(var(--wt),.94) 0%,rgba(var(--wt),.78) 38%,rgba(var(--wt),.25) 72%,rgba(var(--wt),.05) 100%),var(--wall) center/cover no-repeat}
+.s3.w3 .pts{padding:2px 9px;border-radius:12px;background:rgba(var(--wt),.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.s3-mint{--wt:236,253,245}.s3-sky{--wt:224,242,254}.s3-sunset{--wt:255,237,213}.s3-neon{--wt:11,16,38}.s3-sakura{--wt:252,231,243}
+.s3-ice{--wt:240,249,255}.s3-lava{--wt:28,25,23}.s3-emerald{--wt:6,78,59}.s3-rgb{--wt:9,9,11}.s3-gold{--wt:254,243,199}
+.s3-diamond{--wt:248,250,252}.s3-cosmos{--wt:15,10,46}.s3-phoenix{--wt:28,25,23}.s3-holo{--wt:243,232,255}.s3-void{--wt:3,3,3}
+html[data-theme=dark] .s3-mint{--wt:5,46,28}html[data-theme=dark] .s3-sky{--wt:8,47,73}html[data-theme=dark] .s3-sunset{--wt:59,10,30}
+html[data-theme=dark] .s3-sakura{--wt:80,7,36}html[data-theme=dark] .s3-ice{--wt:8,47,73}html[data-theme=dark] .s3-gold{--wt:41,26,5}
+html[data-theme=dark] .s3-diamond{--wt:15,23,42}html[data-theme=dark] .s3-holo{--wt:59,7,100}
