@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zerdeli Semey · НИШ пробник</title>
 <link rel="icon" href="img/logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="img/apple-touch.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Zerdeli">
 <script>(function(){var E=[];function sh(m){E.push(m);var v=document.getElementById("vLoad");if(v&&!v.hidden){v.innerHTML='<div class="empty">⚠️ '+E.join("<br>").replace(/[<>&]/g,"")+'<br><br><button class="btn" onclick="location.reload()">↻</button></div>'}}
 window.addEventListener("error",function(e){sh((e.message||"error")+" @ "+String(e.filename||"").split("/").pop()+":"+(e.lineno||""))},true);
 window.addEventListener("unhandledrejection",function(e){sh("promise: "+(e.reason&&(e.reason.message||e.reason))||"")});
@@ -12,7 +19,7 @@ setTimeout(function(){var v=document.getElementById("vLoad");if(v&&!v.hidden&&!E
 <script>try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic-ext" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1797659211">
+<link rel="stylesheet" href="css/site.css?v=1797659318">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -373,6 +380,21 @@ setTimeout(function(){var v=document.getElementById("vLoad");if(v&&!v.hidden&&!E
 <a class="wa" id="waBtn" hidden target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C9.4 4 4 9.1 4 15.4c0 2.3.7 4.4 1.9 6.2L4.6 27l5.6-1.5c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.1 12-11.5S22.6 4 16 4z" fill="#fff"/><path d="M12.2 10.3c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1.1.5-.4.4-1.4 1.4-1.4 3.4s1.5 3.9 1.7 4.2c.2.3 2.8 4.4 6.9 6 3.4 1.3 4.1 1.1 4.8 1 .7-.1 2.4-1 2.7-1.9.3-.9.3-1.7.2-1.9-.1-.2-.4-.3-.8-.5l-2.7-1.3c-.4-.2-.6-.2-.9.2l-1.2 1.5c-.2.3-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7l-1.8-3.3z" fill="#1fa855"/></svg><span data-t="contact">Мұғалімге WhatsApp-қа жазу</span></a>
 <button class="totop" id="toTop" type="button" aria-label="Жоғары">↑</button>
 <script>(function(){var b=document.getElementById("toTop");function u(){b.classList.toggle("on",window.scrollY>500)}window.addEventListener("scroll",u,{passive:true});u();b.onclick=function(){window.scrollTo({top:0,behavior:"smooth"})}})();</script>
-<script type="module" src="js/app.js?v=1797659211"></script>
+<script type="module" src="js/app.js?v=1797659318"></script>
+<div class="pwaBar" id="pwaBar" hidden><span id="pwaTxt"></span><button class="btn" id="pwaGo" type="button" hidden></button><button class="pwaX" id="pwaX" type="button" aria-label="×">×</button></div>
+<script>(function(){
+if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
+var ru=function(){try{return JSON.parse(localStorage.getItem("zr_lang"))==="ru"}catch(e){return false}};
+var off=function(){try{return localStorage.getItem("pwaNo")==="1"}catch(e){return false}};
+var sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(sa||off())return;
+var b=document.getElementById("pwaBar"),t=document.getElementById("pwaTxt"),g=document.getElementById("pwaGo"),ev=null;
+document.getElementById("pwaX").onclick=function(){b.hidden=true;try{localStorage.setItem("pwaNo","1")}catch(e){}};
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;t.textContent=ru()?"📲 Установить Zerdeli как приложение":"📲 Zerdeli-ді қосымша ретінде орнату";g.textContent=ru()?"Установить":"Орнату";g.hidden=false;b.hidden=false});
+g.onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){b.hidden=true;ev=null})};
+addEventListener("appinstalled",function(){b.hidden=true});
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(ios)setTimeout(function(){t.innerHTML=ru()?"📲 Как приложение: нажмите <b>Поделиться</b> ⬆️ → <b>На экран «Домой»</b>":"📲 Қосымша ретінде: <b>Бөлісу</b> ⬆️ → <b>«Басты экранға»</b> басыңыз";b.hidden=false},2500);
+})();</script>
 </body>
 </html>
