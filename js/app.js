@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797698719";
-import {T} from "./i18n.js?v=1797698719";
-import {S3,RL} from "./shop3.js?v=1797698719";
-import {DS3} from "./drops3.js?v=1797698719";
-import {SK4,mountSkins} from "./skins4.js?v=1797698719";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797699177";
+import {T} from "./i18n.js?v=1797699177";
+import {S3,RL} from "./shop3.js?v=1797699177";
+import {DS3} from "./drops3.js?v=1797699177";
+import {SK4,mountSkins} from "./skins4.js?v=1797699177";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -908,7 +908,8 @@ async function syncLeaders(){
   for(const [uid,s] of Object.entries(T_stuA)){
     const {correct,fm,dd}=stats[uid],l=T_lead[uid]||{},sk=dSkips(uid,DV[uid]);
     const dz=dzOf(dd,sk)+duelPts(T_duels,uid,dShields(uid,DV[uid]))+dPts(uid,DV),{st,sd,su}=fireCalc(dd,sk);
-    if(l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz||(l.fm||0)!==fm||(l.st||0)!==st||(l.sd||"")!==sd||(l.su||0)!==su){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz,fm,st,sd,su},{merge:true})}catch(er){}}
+    const d0=typeof l.d0==="number"?l.d0:(correct||0)+(fm||0)+dd.filter(x=>x.ok===true).length;
+    if(l.d0!==d0||l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz||(l.fm||0)!==fm||(l.st||0)!==st||(l.sd||"")!==sd||(l.su||0)!==su){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz,fm,st,sd,su,d0},{merge:true})}catch(er){}}
   }
 }
 function fmOf(uid){let n=0;for(const x of T_fans){if(x.uid!==uid||!x.q)continue;const k=T_keys[x.tid],i=+x.q.split("__")[1];if(k&&k.k&&eqAns(x.a,arr(k.k)[i]))n++}return n}
@@ -1350,10 +1351,15 @@ function dRew1(uid,id){const r1=zh(uid+"|"+id+"|r")%10000,r2=zh(uid+"|"+id+"|w")
   if(r2<40)return{t,k:"zp",n:[30,40,50][r3%3]};const[c,v]=pick(EXCL);return{t,k:"perm",cat:c,v,ex:1}}
 /* which drops a student has earned: every 20 correct answers (tests + ФармПоинт + daily task), every answered daily task, every counted duel win */
 function duelWins(list,uid){const seen={},out=[];for(const d of list.filter(d=>d.a===uid||d.b===uid).sort((x,y)=>ms(x.at)-ms(y.at)||String(x.id).localeCompare(String(y.id)))){const k=duelPair(d);seen[k]=(seen[k]||0)+1;if(seen[k]>DUEL_PAIR)continue;const r=d.res;if(r&&r.w&&r.w!==3&&r.w===(d.a===uid?1:2))out.push(d)}return out}
-function dropEarned(uid,correct,fm,daily,duels){const ids=[],dc=daily.filter(x=>x.ok===true).length,tot=(correct||0)+(fm||0)+dc;
-  for(let n=1;n<=Math.floor(tot/20);n++)ids.push("c"+n);
-  for(const x of daily)if(x.ok!==undefined||x.a1!==undefined)ids.push("d"+x.date);
-  for(const d of duelWins(duels,uid))ids.push("w"+d.id);return{ids,tot}}
+/* restart (19.12.2026): everyone gets 7 starter drops; after that drops count only from new activity.
+   d0 = total correct answers at the restart (written by the teacher's sync into the leader doc). Drops opened before the restart are kept and use up starter drops. */
+const D7=Date.UTC(2026,11,19,16,52),D7DAY="2026-12-19",D7N=7;
+function dropEarned(uid,correct,fm,daily,duels,d0,op){const ids=[],dc=daily.filter(x=>x.ok===true).length,all=(correct||0)+(fm||0)+dc,tot=Math.max(0,all-(typeof d0==="number"?d0:all));
+  for(let n=1;n<=Math.floor(tot/20);n++)ids.push("k"+n);
+  for(const x of daily)if((x.ok!==undefined||x.a1!==undefined)&&x.date>D7DAY)ids.push("d"+x.date);
+  for(const d of duelWins(duels,uid))if(ms(d.at)>=D7)ids.push("w"+d.id);
+  const pre=Object.entries(op||{}).filter(([,t])=>ms(t)&&ms(t)<D7).map(([id])=>id);ids.push(...pre);
+  for(let i=1;i<=Math.max(0,D7N-pre.length);i++)ids.push("s"+i);return{ids,tot}}
 function dGrants(uid,dd,now=Date.now()){const out=[];for(const[id,t]of Object.entries((dd&&dd.op)||{})){const r=dRew(uid,id);
   if(r.k==="trial"){const until=ms(t)+r.days*864e5;if(until>now)out.push({cat:r.cat,v:r.v,until,ex:r.ex,id})}else if(r.k==="perm")out.push({cat:r.cat,v:r.v,until:Infinity,ex:r.ex,id})}return out}
 function dEff(uid,l,dd){if(!dd||!dd.eq||!l)return l;const g=dGrants(uid,dd);let o=l;for(const cat of["icon","frame","nc","ae"]){const v=dd.eq[cat];if(v&&g.some(x=>x.cat===cat&&x.v===v)){if(o===l)o={...l};o[cat]=v}}return o}
@@ -1367,7 +1373,7 @@ function dSkips(uid,dd){const used=new Set(),out=[];for(const[date,id]of Object.
 /* ---- student state ---- */
 let DR={},dropOpen=null,dropBusy=false;
 const myDD=()=>DR[me&&me.uid]||{};
-function myDropStat(){const daily=Object.values(myDaily);const e=dropEarned(me.uid,myCorrect(),myFm(),daily,Object.values(myDuels));const op=myDD().op||{};return{...e,todo:e.ids.filter(i=>!(i in op))}}
+function myDropStat(){const daily=Object.values(myDaily),op=myDD().op||{},rl=(window.__rawLead||leaders)[me.uid]||{};const e=dropEarned(me.uid,myCorrect(),myFm(),daily,Object.values(myDuels),rl.d0,op);return{...e,todo:e.ids.filter(i=>!(i in op))}}
 function applyDropsToLeaders(){if(!window.__rawLead)return;const o={};for(const[u,l]of Object.entries(window.__rawLead))o[u]=dEff(u,l,DR[u]);leaders=o}
 function startDrops(){unsub.push(onSnapshot(collection(db,"drops"),s=>{DR={};s.docs.forEach(d=>DR[d.id]=d.data({serverTimestamps:"estimate"}));applyDropsToLeaders();dBadge();
   if(tab==="drop"&&!$("vHome").hidden&&!dropOpen)renderDrop()},()=>{}))}
@@ -1430,7 +1436,7 @@ $("sDrop").onclick=async e=>{const q=e.target.closest("[data-zeq]"),u=e.target.c
 /* ---- teacher side: drops collection + validation in the sync ---- */
 let T_drops={};
 async function dropsValidate(stats){const DV={};for(const[uid,dd]of Object.entries(T_drops)){const s=stats[uid];if(!s){DV[uid]=dd;continue}
-  const e=new Set(dropEarned(uid,s.correct,s.fm,s.dd,T_duels).ids),op={};let bad=0;for(const[id,t]of Object.entries(dd.op||{})){if(e.has(id))op[id]=t;else bad++}
+  const e=new Set(dropEarned(uid,s.correct,s.fm,s.dd,T_duels,(T_lead[uid]||{}).d0,dd.op).ids),op={};let bad=0;for(const[id,t]of Object.entries(dd.op||{})){if(e.has(id))op[id]=t;else bad++}
   DV[uid]={...dd,op};if(bad){try{await updateDoc(doc(db,"drops",uid),{op})}catch(er){}}}return DV}
 /* ---- teacher: hand-out ledger (ZetPoint given in real life) ---- */
 let T_pay={};
