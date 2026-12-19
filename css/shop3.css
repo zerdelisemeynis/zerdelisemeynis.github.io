@@ -274,16 +274,15 @@ html[data-theme=dark] .s3-diamond{--wt:15,23,42}html[data-theme=dark] .s3-holo{-
 .pvlb li.k4{margin:14px 6px 18px}
 
 /* ================= compact rating rows (19.12) ================= */
-.lb li{padding:10px 12px!important;gap:10px;min-height:0}
+.lb li{padding:10px 12px!important;gap:10px;min-height:0;height:74px;box-sizing:border-box;align-items:center}
 .lb li .av:not(.xl){width:44px;height:44px;font-size:15px}
-.lb .nm{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:2px;min-width:0}
-.lb .nm .fn{order:1;font-size:16px;line-height:1.3;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lb .nm .sub{display:contents}
-.lb .nm .ico{order:2;zoom:.78;line-height:1;margin:0}
-.lb .nm::after{content:"";order:3;flex-basis:100%;height:0}
-.lb .nm .nick{order:4;font-size:13px;line-height:1.35;min-width:0;flex:0 1 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lb .nm .stat{order:5;flex:none;font-size:13px;line-height:1.35;white-space:nowrap}
-.lb .nm .sub:has(.nick)~.stat::before{content:"· "}
+.lb .nm{display:grid!important;grid-template-columns:minmax(0,max-content) minmax(0,1fr);align-items:center;column-gap:6px;row-gap:2px;min-width:0}
+.lb .nm .fn{grid-column:1/-1;font-size:16px;line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .nm .sub{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;min-width:0;overflow:hidden;padding:0!important}
+.lb .nm .ico{zoom:.72;line-height:1;margin:0;flex:none}
+.lb .nm .nick{font-size:13px;line-height:1.35;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .nm .stat{font-size:13px;line-height:1.35;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .nm .sub~.stat::before{content:"· "}
 .lb li>.pts{font-size:20px}
 .lb li>.lbf{zoom:.92}
 .tdl li{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line,#e5e7eb)}
