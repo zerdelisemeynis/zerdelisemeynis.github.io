@@ -66,6 +66,21 @@ service cloud.firestore {
           && nd().bA is list && nd().bA.size() == 5 && request.time < resource.data.bT0 + duration.value(990, 's'))));
       allow delete: if isTeacher();
     }
+    match /drops/{uid} {
+      function od() { return resource.data; }
+      function addOnly(f) { return !(f in od()) || (f in nd() && nd()[f].diff(od()[f]).removedKeys().size() == 0 && nd()[f].diff(od()[f]).changedKeys().size() == 0); }
+      allow read: if signed();
+      allow write: if isTeacher();
+      allow create: if mine(uid) && isStudent() && nd().keys().hasOnly(['op','eq','gv','sk']) && (!('op' in nd()) || nd().op.size() <= 1);
+      allow update: if mine(uid) && isStudent() && nd().keys().hasOnly(['op','eq','gv','sk'])
+        && addOnly('op') && addOnly('gv') && addOnly('sk')
+        && (!('op' in od()) || nd().op.size() <= od().op.size() + 1)
+        && (!('eq' in nd()) || nd().eq.size() <= 4) && (!('gv' in nd()) || nd().gv.size() <= 300) && (!('sk' in nd()) || nd().sk.size() <= 400);
+    }
+    match /pay/{uid} {
+      allow read: if isTeacher() || mine(uid);
+      allow write: if isTeacher();
+    }
     match /daily/{sid} {
       function dch() { return nd().diff(resource.data).affectedKeys(); }
       allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);

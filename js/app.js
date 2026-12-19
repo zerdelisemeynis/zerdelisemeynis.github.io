@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797684080";
-import {T} from "./i18n.js?v=1797684080";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797688163";
+import {T} from "./i18n.js?v=1797688163";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -115,8 +115,8 @@ async function loadStudent(){
   await loadMyKeys();
   await loadMyDaily();
   await loadMyFarm();
-  unsub.push(onSnapshot(collection(db,"leader"),s=>{leaders={};s.docs.forEach(d=>leaders[d.id]=d.data());DBG.lead++;if(!$("vHome").hidden&&!gPlay&&tab!=="games")renderHome();if(!$("vProf").hidden)renderDrawer()},()=>{}));
-  myDuels={};startGames();
+  unsub.push(onSnapshot(collection(db,"leader"),s=>{const raw={};s.docs.forEach(d=>raw[d.id]=d.data());window.__rawLead=raw;leaders=raw;applyDropsToLeaders();DBG.lead++;if(!$("vHome").hidden&&!gPlay&&tab!=="games")renderHome();if(!$("vProf").hidden)renderDrawer()},()=>{}));
+  myDuels={};DR={};startGames();startDrops();
   const open=mySubs.find(x=>!x.done);
   if(open&&T_by(open.tid)){resume(open);return}
   show("vHome");renderHome();
@@ -210,7 +210,8 @@ function renderHome(){
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>{const k=b.dataset.tab;b.hidden=k in has&&!has[k]});
   if(tab in has&&!has[tab])tab=g6?"math":has.extra?"extra":has.topic?"topic":"rank";
   document.querySelectorAll("#sTabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
-  $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("sFarm").hidden=tab!=="farm";$("sShop").hidden=tab!=="shop";$("sGames").hidden=tab!=="games";$("tests").hidden=tab==="rank"||tab==="hw"||tab==="farm"||tab==="shop"||tab==="games";
+  $("sRank").hidden=tab!=="rank";$("sHw").hidden=tab!=="hw";$("sFarm").hidden=tab!=="farm";$("sShop").hidden=tab!=="shop";$("sGames").hidden=tab!=="games";$("sDrop").hidden=tab!=="drop";$("tests").hidden=tab==="rank"||tab==="hw"||tab==="farm"||tab==="shop"||tab==="games"||tab==="drop";
+  if(tab==="drop"){if(!dropOpen)renderDrop();return}
   if(tab==="games"){if(!gPlay&&gView==="list")renderGames();return}
   if(tab==="shop"){renderDrawer();return}
   if(tab==="farm"){renderFarmCard();return}
@@ -307,18 +308,18 @@ function streakInfo(dates){const ds=[...new Set(dates)].sort(),runs=[];let len=0
 // 🔥: +1 for every solved day, +1 extra for every 3 solved days in a row;
 // one unsolved day (wrong or missed) costs nothing, every 2 unsolved days in a row cost −2; never below 0.
 // st = value after day sd (last day with an answer), su = unsolved days in a row ending at sd.
-function fireCalc(entries){const m={};for(const x of entries){if(x.ok===true)m[x.date]=true;else if(x.a1!==undefined&&!(x.date in m))m[x.date]=false}
+function fireCalc(entries,skips=[]){const m={};for(const x of entries){if(x.ok===true)m[x.date]=true;else if(x.a1!==undefined&&!(x.date in m))m[x.date]=false}for(const d of skips)if(!(d in m))m[d]="s";
   const ds=Object.keys(m).sort();if(!ds.length)return {st:0,sd:"",su:0};
   let v=0,run=0,u=0;for(let t=Date.parse(ds[0]),e=Date.parse(ds[ds.length-1]);t<=e;t+=864e5){const d=new Date(t).toISOString().slice(0,10);
-    if(m[d]===true){run++;u=0;v+=run%3===0?2:1}else{run=0;u++;if(u%2===0)v=Math.max(0,v-2)}}
+    if(m[d]===true){run++;u=0;v+=run%3===0?2:1}else if(m[d]==="s"){u=0}else{run=0;u++;if(u%2===0)v=Math.max(0,v-2)}}
   return {st:v,sd:ds[ds.length-1],su:u}}
 function fireAlive(st,sd,su){if(!st||!sd)return 0;su=su||0;const y=Date.parse(almDate(Date.now()-864e5)),miss=Math.max(0,Math.round((y-Date.parse(sd))/864e5));
   return Math.max(0,st-2*(Math.floor((su+miss)/2)-Math.floor(su/2)))}
-function fireOf(uid,l){if(me&&uid===me.uid&&Object.keys(myDaily).length){const f=fireCalc(Object.values(myDaily));return fireAlive(f.st,f.sd,f.su)}
+function fireOf(uid,l){if(me&&uid===me.uid&&Object.keys(myDaily).length){const f=fireCalc(Object.values(myDaily),dSkips(me.uid,DR[me.uid]));return fireAlive(f.st,f.sd,f.su)}
   if(!l)return 0;return fireAlive(l.st||0,l.sd||"",l.su||0)}
 const fireHtml=n=>n?`<span class="lbf" title="🔥">🔥${n}</span>`:"";
-function dzOf(docs){return docs.filter(x=>x.ok===true).length+streakInfo(docs.map(x=>x.date)).bonus}
-function myDz(){return dzOf(Object.values(myDaily))+myDuelPts()}
+function dzOf(docs,skips=[]){return docs.filter(x=>x.ok===true).length+streakInfo([...docs.map(x=>x.date),...skips]).bonus}
+function myDz(){return dzOf(Object.values(myDaily),dSkips(me.uid,DR[me.uid]))+myDuelPts()+dPts(me.uid,DR)}
 async function loadMyDaily(){await dailyReady;myDaily={};try{const s=await getDocs(query(collection(db,"daily"),where("uid","==",me.uid)));s.docs.forEach(d=>{const date=d.id.split("__")[0];myDaily[date]={id:d.id,date,...d.data()}})}catch(e){}}
 function dStage(d){if(!d)return "new";if(d.ok===true)return "ok";if(!("a1" in d))return "run1";if(!d.t2)return "offer2";if(!("a2" in d))return "run2";return "fail"}
 function renderDaily(){const c=$("dCard");if(!c)return;const ds=almDate(),q=dailyQ(ds);if(!q){c.hidden=true;return}c.hidden=false;
@@ -621,11 +622,11 @@ const ACROWN='<i class="acrown">'+img3("👑")+'</i>';
 const avK=(l,html)=>{const cr=l&&iconOk(l.icon)&&al(l.icon)==="👑",a=aeOf(l);return cr||a?`<span class="avw${a?" ae ae-"+a:""}">${a?AEFX:""}${html}${cr?ACROWN:""}</span>`:html};
 const NCOL=[["red",60],["blue",60],["purple",80],["gold",150],["ocean",200],["sunset",250],["fire",400],["ice",450],["rainbow",600],["galaxy",800],["diamond",1000]];
 const AEFS=[["glow",80],["ring",150],["hearts",250],["snow",300],["sparkle",400],["fire",550],["bolt",700],["halo",900],["orbit",1100]];
-const NCP=Object.fromEntries(NCOL),AEP=Object.fromEntries(AEFS);
+const NCP={...Object.fromEntries(NCOL),chrome:1e9,plasma:1e9},AEP={...Object.fromEntries(AEFS),aurora:1e9,crystal:1e9};
 const ncOf=l=>l&&typeof l.nc==="string"&&NCP[l.nc]?l.nc:"",aeOf=l=>l&&typeof l.ae==="string"&&AEP[l.ae]?l.ae:"";
 const AEFX='<i class="aef">'+[1,2,3,4,5,6,7,8].map(k=>`<i class="a${k}"></i>`).join("")+'</i>';
 const FRAMES=[["mint",70],["sky",100],["sunset",150],["neon",200],["candy",280],["ice",350],["lava",450],["emerald",550],["rgb",650],["gold",800],["diamond",1000],["cosmos",1200],["phoenix",1500]];
-const FRP=Object.fromEntries(FRAMES);const frOf=l=>l&&typeof l.frame==="string"&&FRP[l.frame]?l.frame:"";
+const FRP={...Object.fromEntries(FRAMES),holo:1e9,void:1e9};const frOf=l=>l&&typeof l.frame==="string"&&FRP[l.frame]?l.frame:"";
 const FRD='<i class="frd">'+["k1","k2","k3","k4","k5","k6","k7","p1","p2","p3","p4","p5","p6","p7","p8"].map(c=>`<i class="${c}"></i>`).join("")+'</i>';
 const frHtml=l=>frOf(l)?'<i class="frm"></i>'+FRD:"";
 const rowCls=l=>{const c=l&&iconOk(l.icon)&&ROWC[al(l.icon)],f=frOf(l);return (c?" fx "+c:"")+(f?" hasfr fr-"+f:"")+(ncOf(l)?" nc-"+ncOf(l):"")};
@@ -869,6 +870,8 @@ function startTeacher(){
   unsub.push(onSnapshot(collection(db,"msgs"),s=>{T_msgs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.at)-ms(a.at));const n=T_msgs.filter(m=>ms(m.at)>ls.get("zr_msg_seen",0)).length;$("msgBadge").textContent=n?" ("+n+")":"";if(ttab==="msg")renderTeach()},()=>{}));
   unsub.push(onSnapshot(collection(db,"fans"),s=>{T_fans=s.docs.map(d=>d.data());T_ready.fans=true;queueSync();if(ttab==="farm")renderTeach()},()=>{T_ready.fans=true;queueSync()}));
   unsub.push(onSnapshot(collection(db,"farm"),s=>{T_farm={};s.docs.forEach(d=>T_farm[d.id]=d.data());if(ttab==="farm")renderTeach()},()=>{}));
+  unsub.push(onSnapshot(collection(db,"drops"),s=>{T_drops={};s.docs.forEach(d=>T_drops[d.id]=d.data());T_ready.drops=true;queueSync()},()=>{T_ready.drops=true;queueSync()}));
+  unsub.push(onSnapshot(collection(db,"pay"),s=>{T_pay={};s.docs.forEach(d=>T_pay[d.id]=d.data());if(ttab==="pay")renderPay()},()=>{}));
   unsub.push(onSnapshot(collection(db,"duels"),s=>{T_duels=s.docs.map(d=>({id:d.id,...d.data()}));T_ready.duels=true;queueSync()},()=>{T_ready.duels=true;queueSync()}));
   unsub.push(onSnapshot(collection(db,"daily"),s=>{T_daily=s.docs.map(d=>({id:d.id,date:d.id.split("__")[0],...d.data()}));T_ready.daily=true;queueSync()},()=>{T_ready.daily=true;queueSync()}));
   loadTeacherKeys();
@@ -884,10 +887,13 @@ $("msgList").onclick=e=>{const b=e.target.closest("[data-mdel]");if(!b)return;di
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncLeaders,1500)}
 async function syncLeaders(){
   if(!(T_ready.lead&&T_ready.subs&&T_ready.stu&&T_ready.keys&&T_ready.daily&&T_ready.fans&&T_ready.duels))return;await gradeDuels();
+  if(!T_ready.drops)return;const stats={};
+  for(const [uid,s] of Object.entries(T_stuA)){const best={};for(const x of T_subs){if(x.uid!==uid||!x.done)continue;const k=T_keys[x.tid];if(!k)continue;best[x.tid]=Math.max(best[x.tid]||0,grade(k.k,x.ans))}
+    stats[uid]={correct:Object.values(best).reduce((a,b)=>a+b,0),fm:fmOf(uid),dd:T_daily.filter(x=>x.uid===uid)}}
+  const DV=await dropsValidate(stats);
   for(const [uid,s] of Object.entries(T_stuA)){
-    const best={};for(const x of T_subs){if(x.uid!==uid||!x.done)continue;const k=T_keys[x.tid];if(!k)continue;best[x.tid]=Math.max(best[x.tid]||0,grade(k.k,x.ans))}
-    const correct=Object.values(best).reduce((a,b)=>a+b,0),l=T_lead[uid]||{};
-    const dd=T_daily.filter(x=>x.uid===uid),dz=dzOf(dd)+duelPts(T_duels,uid),fm=fmOf(uid),{st,sd,su}=fireCalc(dd);
+    const {correct,fm,dd}=stats[uid],l=T_lead[uid]||{},sk=dSkips(uid,DV[uid]);
+    const dz=dzOf(dd,sk)+duelPts(T_duels,uid,dShields(uid,DV[uid]))+dPts(uid,DV),{st,sd,su}=fireCalc(dd,sk);
     if(l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz||(l.fm||0)!==fm||(l.st||0)!==st||(l.sd||"")!==sd||(l.su||0)!==su){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz,fm,st,sd,su},{merge:true})}catch(er){}}
   }
 }
@@ -903,7 +909,7 @@ function keepSel(id,html){const v=$(id).value;$(id).innerHTML=html;if([...$(id).
 function renderTeach(){
   if($("vTeach").hidden)return;
   document.querySelectorAll("#tTabs [data-tt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tt===ttab));
-  for(const k of ["res","hw","rank","stu","grp","tst","farm","msg"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;
+  for(const k of ["res","hw","rank","stu","grp","tst","farm","msg","pay"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;if(ttab==="pay")renderPay();
   if(ttab==="res")renderResults();if(ttab==="hw")renderHwTeach();if(ttab==="rank")renderRank();if(ttab==="stu")renderStudents();if(ttab==="grp")renderGroups();if(ttab==="tst")renderTests();if(ttab==="farm")renderFarmTeach();if(ttab==="msg")renderMsgs();
 }
 const nameOf=s=>(T_stuA[s.uid]&&T_stuA[s.uid].name)||s.nm||"?";
@@ -1218,8 +1224,8 @@ const duelPool=g=>{const out=[];for(const t of TESTS){if(t.sec==="farm"||isNum(t
 const duelQOf=s=>{const[tid,i]=String(s).split("|"),t=T_by(tid);return t&&t.q[+i]?{t,q:t.q[+i],i:+i}:null};
 function duelScore(list,ans){let n=0;(list||[]).forEach((s,j)=>{const[tid,i]=String(s).split("|"),k=T_keys[tid];if(k&&k.k&&!blank((ans||[])[j])&&eqAns(ans[j],arr(k.k)[+i]))n++});return n}
 const duelPair=d=>[d.a,d.b].sort().join("~")+"@"+dDay(d.at);
-function duelPts(list,uid){const seen={},sorted=list.filter(d=>d.a===uid||d.b===uid).sort((x,y)=>ms(x.at)-ms(y.at)||String(x.id).localeCompare(String(y.id)));let s=0;
-  for(const d of sorted){const k=duelPair(d);seen[k]=(seen[k]||0)+1;if(seen[k]>DUEL_PAIR)continue;const r=d.res;if(!r||!r.w||r.w===3)continue;s+=r.w===(d.a===uid?1:2)?DUEL_PTS:-DUEL_PTS}return s}
+function duelPts(list,uid,sh=[]){let si=0;const seen={},sorted=list.filter(d=>d.a===uid||d.b===uid).sort((x,y)=>ms(x.at)-ms(y.at)||String(x.id).localeCompare(String(y.id)));let s=0;
+  for(const d of sorted){const k=duelPair(d);seen[k]=(seen[k]||0)+1;if(seen[k]>DUEL_PAIR)continue;const r=d.res;if(!r||!r.w||r.w===3)continue;if(r.w===(d.a===uid?1:2))s+=DUEL_PTS;else if(si<sh.length&&sh[si]<ms(d.at))si++;else s-=DUEL_PTS}return s}
 /* teacher side: grade finished duels */
 async function gradeDuels(){const now=Date.now();
   for(const d of T_duels){if(d.res||!Array.isArray(d.qs))continue;
@@ -1229,7 +1235,7 @@ async function gradeDuels(){const now=Date.now();
     else if(aDone&&bDone){const sa=duelScore(d.qs,d.aA),sb=duelScore(d.qs,d.bA);res={sa,sb,w:sa>sb?1:sb>sa?2:3,day:almDate(Math.max(ms(d.aT1||d.aT0),ms(d.bT1||d.bT0)))}}
     if(res){d.res=res;try{await setDoc(doc(db,"duels",d.id),{res},{merge:true})}catch(er){}}}}
 let myDuels={},T_duels=[];
-const myDuelPts=()=>me?duelPts(Object.values(myDuels),me.uid):0;
+const myDuelPts=()=>me?duelPts(Object.values(myDuels),me.uid,dShields(me.uid,DR[me.uid])):0;
 /* student side */
 let gRaf=0;const gSoon=()=>{if(gRaf)return;gRaf=requestAnimationFrame(()=>{gRaf=0;if(tab==="games"&&!$("vHome").hidden&&!gPlay&&gView==="list")renderGames();gBadge()})};
 function startGames(){const up=s=>{s.docs.forEach(d=>{const x=d.data({serverTimestamps:"estimate"});if(Array.isArray(x.qs))myDuels[d.id]={id:d.id,...x}});duelCleanup();gSoon()};
@@ -1295,6 +1301,125 @@ document.addEventListener("visibilitychange",()=>{const p=gPlay;if(!p||p.fin)ret
   else if(p.hidAt){const away=(Date.now()-p.hidAt)/1000;p.hidAt=0;if(away>GRACE)duelFinish(true);else{const w=document.querySelector(".dwarn");if(w){w.classList.add("flash");w.textContent="⚠️ "+tr("u_dWarn")}}}});
 window.addEventListener("beforeunload",e=>{if(gPlay&&!gPlay.fin){e.preventDefault();e.returnValue=""}});
 $("sGames").onclick=e=>{const p=e.target.closest("[data-dplay]");if(p){const d=myDuels[p.dataset.dplay];if(d)duelRules(()=>duelPlay(d,"b"))}};
+
+
+/* ===================== 🎁 ZerDrop ===================== */
+const DT=["Rare","Super Rare","Epic","Mythic","Legendary"],DTC=["#22c55e","#3b82f6","#a855f7","#ef4444","#f59e0b"];
+const zh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return h>>>0};
+const EXCL=[["frame","holo"],["frame","void"],["nc","chrome"],["nc","plasma"],["ae","aurora"],["ae","crystal"]];
+const SHOPI=()=>[...PREM.map(([v,p])=>["icon",v,p]),...FRAMES.map(([v,p])=>["frame",v,p]),...NCOL.map(([v,p])=>["nc",v,p]),...AEFS.map(([v,p])=>["ae",v,p])];
+const dBand=(lo,hi,cats)=>SHOPI().filter(([c,v,p])=>p>=lo&&p<=hi&&(!cats||cats.includes(c)));
+/* the reward of a drop is fixed by the student and the drop id: reloading cannot re-roll it, and the teacher's site can check it */
+function dRew(uid,id){const r1=zh(uid+"|"+id+"|r")%10000,r2=zh(uid+"|"+id+"|w")%100,r3=zh(uid+"|"+id+"|x");
+  const t=r1<5000?0:r1<7800?1:r1<9300?2:r1<9800?3:4,pick=a=>a[r3%a.length],d12=1+((r3>>>8)%2);
+  const it=(a,days)=>{const[c,v]=pick(a);return days?{k:"trial",cat:c,v,days}:{k:"perm",cat:c,v}};
+  if(t===0){if(r2<35)return{t,k:"zp",n:1};if(r2<60)return{t,k:"zp",n:2};if(r2<85)return{t,...it(dBand(0,100),d12)};return{t,k:"skip"}}
+  if(t===1){if(r2<30)return{t,k:"zp",n:3};if(r2<50)return{t,k:"zp",n:5};if(r2<75)return{t,k:"shield"};return{t,...it(dBand(200,300),d12)}}
+  if(t===2){if(r2<27)return{t,k:"zp",n:8};if(r2<50)return{t,k:"zp",n:10};if(r2<63)return{t,k:"gift",n:20};if(r2<85)return{t,...it(dBand(0,1e9,["ae","nc"]),7)};return{t,...it(dBand(100,200,["icon"]))}}
+  if(t===3){if(r2<25)return{t,k:"zp",n:15};if(r2<45)return{t,k:"zp",n:20};if(r2<80)return{t,...it(dBand(500,700,["frame","icon"]),7)};const[c,v]=pick(EXCL);return{t,k:"trial",cat:c,v,days:7,ex:1}}
+  if(r2<40)return{t,k:"zp",n:[30,40,50][r3%3]};const[c,v]=pick(EXCL);return{t,k:"perm",cat:c,v,ex:1}}
+/* which drops a student has earned: every 20 correct answers (tests + ФармПоинт + daily task), every answered daily task, every counted duel win */
+function duelWins(list,uid){const seen={},out=[];for(const d of list.filter(d=>d.a===uid||d.b===uid).sort((x,y)=>ms(x.at)-ms(y.at)||String(x.id).localeCompare(String(y.id)))){const k=duelPair(d);seen[k]=(seen[k]||0)+1;if(seen[k]>DUEL_PAIR)continue;const r=d.res;if(r&&r.w&&r.w!==3&&r.w===(d.a===uid?1:2))out.push(d)}return out}
+function dropEarned(uid,correct,fm,daily,duels){const ids=[],dc=daily.filter(x=>x.ok===true).length,tot=(correct||0)+(fm||0)+dc;
+  for(let n=1;n<=Math.floor(tot/20);n++)ids.push("c"+n);
+  for(const x of daily)if(x.ok!==undefined||x.a1!==undefined)ids.push("d"+x.date);
+  for(const d of duelWins(duels,uid))ids.push("w"+d.id);return{ids,tot}}
+function dGrants(uid,dd,now=Date.now()){const out=[];for(const[id,t]of Object.entries((dd&&dd.op)||{})){const r=dRew(uid,id);
+  if(r.k==="trial"){const until=ms(t)+r.days*864e5;if(until>now)out.push({cat:r.cat,v:r.v,until,ex:r.ex,id})}else if(r.k==="perm")out.push({cat:r.cat,v:r.v,until:Infinity,ex:r.ex,id})}return out}
+function dEff(uid,l,dd){if(!dd||!dd.eq||!l)return l;const g=dGrants(uid,dd);let o=l;for(const cat of["icon","frame","nc","ae"]){const v=dd.eq[cat];if(v&&g.some(x=>x.cat===cat&&x.v===v)){if(o===l)o={...l};o[cat]=v}}return o}
+const giftOk=(u,dd,id,g)=>g&&g.to&&g.to!==u&&dd.op&&dd.op[id]&&dRew(u,id).k==="gift";
+const giftN=g=>Math.min(20,Math.max(0,Math.floor(+g.n||0)));
+function dPts(uid,docs){let s=0;const own=docs[uid];
+  if(own){for(const id of Object.keys(own.op||{})){const r=dRew(uid,id);if(r.k==="zp")s+=r.n}for(const[id,g]of Object.entries(own.gv||{}))if(giftOk(uid,own,id,g))s-=giftN(g)}
+  for(const[u,dd]of Object.entries(docs)){if(u===uid||!dd||!dd.gv)continue;for(const[id,g]of Object.entries(dd.gv))if(g&&g.to===uid&&giftOk(u,dd,id,g))s+=giftN(g)}return s}
+const dShields=(uid,dd)=>Object.entries((dd&&dd.op)||{}).filter(([id])=>dRew(uid,id).k==="shield").map(([,t])=>ms(t)).sort((a,b)=>a-b);
+function dSkips(uid,dd){const used=new Set(),out=[];for(const[date,id]of Object.entries((dd&&dd.sk)||{}).sort()){if(used.has(id)||!dd.op||!dd.op[id]||dRew(uid,id).k!=="skip")continue;used.add(id);out.push(date)}return out}
+/* ---- student state ---- */
+let DR={},dropOpen=null,dropBusy=false;
+const myDD=()=>DR[me&&me.uid]||{};
+function myDropStat(){const daily=Object.values(myDaily);const e=dropEarned(me.uid,myCorrect(),myFm(),daily,Object.values(myDuels));const op=myDD().op||{};return{...e,todo:e.ids.filter(i=>!(i in op))}}
+function applyDropsToLeaders(){if(!window.__rawLead)return;const o={};for(const[u,l]of Object.entries(window.__rawLead))o[u]=dEff(u,l,DR[u]);leaders=o}
+function startDrops(){unsub.push(onSnapshot(collection(db,"drops"),s=>{DR={};s.docs.forEach(d=>DR[d.id]=d.data({serverTimestamps:"estimate"}));applyDropsToLeaders();dBadge();
+  if(tab==="drop"&&!$("vHome").hidden&&!dropOpen)renderDrop()},()=>{}))}
+function dBadge(){if(!me)return;let n=0;try{n=myDropStat().todo.length}catch(e){}const b=document.querySelector('#sTabs [data-tab="drop"]');if(b&&b.dataset.n!==String(n||""))b.dataset.n=n||""}
+const dRewTxt=r=>{const nm=(c,v)=>c==="icon"?(TXB[v]?v:v):tr(({frame:"fr_",nc:"nc_",ae:"ae_"})[c]+v);const cat=c=>tr("zd_c_"+c);
+  if(r.k==="zp")return"+"+r.n+" ZetPoint";if(r.k==="skip")return tr("zd_skip");if(r.k==="shield")return tr("zd_shield");if(r.k==="gift")return tr("zd_gift")(r.n);
+  if(r.k==="trial")return(r.ex?"✨ "+tr("zd_ex")+" · ":"")+cat(r.cat)+": "+nm(r.cat,r.v)+" · "+tr("zd_days")(r.days);return(r.ex?"✨ "+tr("zd_ex")+" · ":"")+cat(r.cat)+": "+nm(r.cat,r.v)+" · "+tr("zd_forever")};
+const dRewIco=r=>r.k==="zp"?"💰":r.k==="skip"?"⏭️":r.k==="shield"?"🛡️":r.k==="gift"?"🎁":r.cat==="icon"?badge(r.v):r.cat==="frame"?"🖼️":r.cat==="nc"?"🎨":"✨";
+function dPath(uid,id,T){const h=zh(uid+"|"+id+"|p");const c=[h%(T+1),(h>>>4)%(T+1),(h>>>8)%(T+1)].sort((a,b)=>a-b);return[...c,T]}
+function renderDrop(){if(!me||dropOpen)return;const el=$("sDrop"),st=myDropStat(),dd=myDD(),now=Date.now(),g=dGrants(me.uid,dd),eq=dd.eq||{};
+  const left=20-(st.tot%20),todayDone=!!myDaily[almDate()],toks=Object.entries(dd.op||{}).map(([id,t])=>({id,t:ms(t),r:dRew(me.uid,id)}));
+  const skips=toks.filter(x=>x.r.k==="skip"),usedSk=new Set(Object.values(dd.sk||{})),freeSk=skips.filter(x=>!usedSk.has(x.id));
+  const gifts=toks.filter(x=>x.r.k==="gift"),freeGf=gifts.filter(x=>!(dd.gv||{})[x.id]);
+  const shields=dShields(me.uid,dd).length,usedSh=shieldsUsed();
+  const hist=toks.sort((a,b)=>b.t-a.t).slice(0,25);
+  el.innerHTML=`<section class="sheet zdhero"><h2>🎁 ZerDrop</h2>
+   <div class="zdorb" style="--c:${DTC[0]}"><div class="zdcore"><b>${st.todo.length}</b><small>${st.todo.length===1?"drop":"drops"}</small></div></div>
+   ${st.todo.length?`<button class="btn zdgo" id="zdOpen">${esc(tr("zd_open"))}</button>`:`<p class="stat"><b>${esc(tr("zd_none"))}</b></p>`}
+   <div class="zdhow"><div><span>🎯</span><b>${st.tot%20}/20</b><small>${esc(tr("zd_h1")(left))}</small><i class="zdbar"><i style="width:${(st.tot%20)*5}%"></i></i></div>
+   <div><span>📅</span><b>${todayDone?"✅":"—"}</b><small>${esc(tr("zd_h2"))}</small></div><div><span>⚔️</span><b>+1</b><small>${esc(tr("zd_h3"))}</small></div></div>
+   <p class="stat zdodds">${DT.map((n,i)=>`<span style="color:${DTC[i]}">● ${n} ${[50,28,15,5,2][i]}%</span>`).join(" ")}</p></section>
+  ${g.length||freeSk.length||freeGf.length||shields?`<section class="sheet"><h3>🎒 ${esc(tr("zd_inv"))}</h3><ul class="dl zdinv">
+   ${g.map(x=>`<li><span>${dRewIco({cat:x.cat,v:x.v})} <b>${esc(dRewTxt({k:x.until===Infinity?"perm":"trial",cat:x.cat,v:x.v,days:Math.ceil((x.until-now)/864e5),ex:x.ex}))}</b>${x.until!==Infinity?`<span class="stat"> · ${esc(tr("zd_left")(Math.ceil((x.until-now)/36e5)))}</span>`:""}</span>
+     ${eq[x.cat]===x.v?`<button class="btn sm ghost" data-zuneq="${x.cat}">${esc(tr("zd_uneq"))}</button>`:`<button class="btn sm" data-zeq="${x.cat}" data-v="${esc(x.v)}">${esc(tr("zd_eq"))}</button>`}</li>`).join("")}
+   ${freeSk.length?`<li><span>⏭️ <b>${esc(tr("zd_skip"))} ×${freeSk.length}</b></span>${!todayDone&&!(dd.sk||{})[almDate()]?`<button class="btn sm" id="zdSkip">${esc(tr("zd_useSkip"))}</button>`:`<span class="stat">${esc(tr((dd.sk||{})[almDate()]?"zd_skipUsed":"zd_skipLater"))}</span>`}</li>`:""}
+   ${shields>usedSh?`<li><span>🛡️ <b>${esc(tr("zd_shield"))} ×${shields-usedSh}</b></span><span class="stat">${esc(tr("zd_auto"))}</span></li>`:""}
+   ${freeGf.length?`<li><span>🎁 <b>${esc(tr("zd_gift")(20))} ×${freeGf.length}</b></span><button class="btn sm" id="zdGift">${esc(tr("zd_giveBtn"))}</button></li>`:""}
+   </ul><p class="stat" id="zdMsg" role="status"></p></section>`:""}
+  ${hist.length?`<section class="sheet"><h3>📜 ${esc(tr("zd_hist"))}</h3><ul class="dl zdhist">${hist.map(x=>`<li><span><b class="zdt" style="--c:${DTC[x.r.t]}">${DT[x.r.t]}</b> ${dRewIco(x.r)} ${esc(dRewTxt(x.r))}</span><span class="stat">${esc(dstr(x.t))}</span></li>`).join("")}</ul></section>`:""}`;
+  const o=$("zdOpen");if(o)o.onclick=()=>dropStart(st.todo[0]);
+  const sk=$("zdSkip");if(sk)sk.onclick=async()=>{sk.disabled=true;try{await setDoc(doc(db,"drops",me.uid),{sk:{[almDate()]:freeSk[0].id}},{merge:true});$("zdMsg").textContent="✅"}catch(er){$("zdMsg").textContent=errText(er);sk.disabled=false}};
+  const gf=$("zdGift");if(gf)gf.onclick=()=>dropGift(freeGf[0].id);}
+function shieldsUsed(){const sh=dShields(me.uid,myDD());const L=Object.values(myDuels).filter(d=>d.res&&d.res.w&&d.res.w!==3&&d.res.w!==(d.a===me.uid?1:2)).sort((a,b)=>ms(a.at)-ms(b.at));let i=0;for(const d of L)if(i<sh.length&&sh[i]<ms(d.at))i++;return i}
+function dropStart(id){if(!id||dropBusy)return;const r=dRew(me.uid,id),path=dPath(me.uid,id,r.t);dropOpen={id,r,path,tap:0};const el=$("sDrop");
+  el.innerHTML=`<section class="sheet zdopen"><p class="stat">${esc(tr("zd_tapHint"))}</p><div class="zdstage"><div class="zdcap" id="zdCap" style="--c:${DTC[0]}"><i class="zdray"></i><i class="zdshine"></i><span class="zdstar">★</span></div></div>
+   <p class="zdtier" id="zdTier" style="--c:${DTC[0]}">${DT[0]}</p><div class="zdtaps">${[0,1,2,3].map(i=>`<i data-i="${i}"></i>`).join("")}</div><div id="zdRes"></div></section>`;
+  $("zdCap").onclick=dropTap;window.scrollTo({top:$("sDrop").offsetTop-60,behavior:"smooth"})}
+function dropTap(){const p=dropOpen;if(!p||p.tap>=4)return;const before=p.tap?p.path[p.tap-1]:0,now=p.path[p.tap];p.tap++;
+  const cap=$("zdCap"),tier=$("zdTier");cap.classList.remove("hit","up");void cap.offsetWidth;cap.classList.add(now>before?"up":"hit");
+  cap.style.setProperty("--c",DTC[now]);tier.style.setProperty("--c",DTC[now]);tier.textContent=DT[now];if(now>before){tier.classList.remove("pop");void tier.offsetWidth;tier.classList.add("pop")}
+  document.querySelectorAll(".zdtaps i")[p.tap-1].classList.add("on");if(navigator.vibrate)try{navigator.vibrate(now>before?[20,30,40]:15)}catch(e){}
+  if(p.tap===4)setTimeout(dropReveal,650)}
+async function dropReveal(){const p=dropOpen;dropBusy=true;const cap=$("zdCap");cap.classList.add("burst");
+  $("zdRes").innerHTML=`<div class="zdcard" style="--c:${DTC[p.r.t]}"><small>${DT[p.r.t]} ZerDrop</small><div class="zdico">${dRewIco(p.r)}</div><b>${esc(dRewTxt(p.r))}</b>
+   ${p.r.cat&&p.r.cat!=="icon"?`<p class="stat">${esc(tr("zd_eqHint"))}</p>`:""}<button class="btn" id="zdOk">OK</button></div>`;
+  try{await setDoc(doc(db,"drops",me.uid),{op:{[p.id]:serverTimestamp()}},{merge:true})}catch(er){$("zdRes").insertAdjacentHTML("beforeend",`<p class="err">${esc(errText(er))}</p>`)}
+  dropBusy=false;$("zdOk").onclick=()=>{dropOpen=null;renderDrop();if(tab==="drop")renderHome()}}
+function dropGift(id){const g=myGrade(),ml=leaders[me.uid]||{},bal=Math.floor(ptsOf(myCorrect(),ml.bonus,myDz(),myFm()));
+  const ppl=Object.entries(window.__rawLead||leaders).filter(([u,l])=>u!==me.uid&&l&&l.name&&l.group&&(+GG[l.group]||gradeOfName(groups[l.group]))===g).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
+  $("sDrop").innerHTML=`<section class="sheet"><h3>🎁 ${esc(tr("zd_giveH"))}</h3><p class="stat">${esc(tr("zd_giveP")(Math.min(20,bal)))}</p>
+   <label class="stat">ZetPoint: <input class="ci" id="zgN" type="number" min="1" max="${Math.min(20,bal)}" value="${Math.min(5,Math.max(1,Math.min(20,bal)))}" style="width:90px"></label>
+   <input class="ci" id="zgQ" placeholder="🔎 ${esc(tr("u_dSearch"))}"><ul class="dl dpick" id="zgL"></ul><p class="stat" id="zgMsg"></p><button class="link" id="zgBack">← ${esc(tr("u_back"))}</button></section>`;
+  const draw=()=>{const q=$("zgQ").value.trim().toLowerCase();$("zgL").innerHTML=ppl.filter(([u,l])=>!q||String(l.name).toLowerCase().includes(q)).slice(0,60).map(([u,l])=>`<li><span>${avHtml(l,l.name,u)}<b>${esc(l.name)}</b> <span class="stat">${esc(groups[l.group]||"")}</span></span><button class="btn sm" data-zg="${esc(u)}">🎁</button></li>`).join("")};
+  if(Object.keys(groups).length<2)loadAllGroups().then(draw);draw();$("zgQ").oninput=draw;$("zgBack").onclick=renderDrop;
+  $("zgL").onclick=async e=>{const b=e.target.closest("[data-zg]");if(!b)return;const n=Math.floor(+$("zgN").value||0);if(n<1||n>Math.min(20,bal)){$("zgMsg").textContent=tr("zd_giveBad")(Math.min(20,bal));return}
+    if(!confirm(tr("zd_giveOk")(n,(leaders[b.dataset.zg]||{}).name||"")))return;b.disabled=true;
+    try{await setDoc(doc(db,"drops",me.uid),{gv:{[id]:{to:b.dataset.zg,n}}},{merge:true});renderDrop()}catch(er){$("zgMsg").textContent=errText(er);b.disabled=false}}}
+$("sDrop").onclick=async e=>{const q=e.target.closest("[data-zeq]"),u=e.target.closest("[data-zuneq]");if(!q&&!u)return;const cat=(q||u).dataset[q?"zeq":"zuneq"];
+  try{await setDoc(doc(db,"drops",me.uid),{eq:{[cat]:q?q.dataset.v:""}},{merge:true})}catch(er){const m=$("zdMsg");if(m)m.textContent=errText(er)}};
+/* ---- teacher side: drops collection + validation in the sync ---- */
+let T_drops={};
+async function dropsValidate(stats){const DV={};for(const[uid,dd]of Object.entries(T_drops)){const s=stats[uid];if(!s){DV[uid]=dd;continue}
+  const e=new Set(dropEarned(uid,s.correct,s.fm,s.dd,T_duels).ids),op={};let bad=0;for(const[id,t]of Object.entries(dd.op||{})){if(e.has(id))op[id]=t;else bad++}
+  DV[uid]={...dd,op};if(bad){try{await updateDoc(doc(db,"drops",uid),{op})}catch(er){}}}return DV}
+/* ---- teacher: hand-out ledger (ZetPoint given in real life) ---- */
+let T_pay={};
+function renderPay(){const el=$("ttPay");if(!el)return;const rows=Object.entries(T_stu).map(([u,s])=>{const l=T_lead[u]||{},now=Math.floor(lp(l)),h=(T_pay[u]&&T_pay[u].h)||[],last=h[h.length-1],base=last?last.p:0,owe=Math.max(0,now-base),tot=h.reduce((a,x)=>a+(+x.n||0),0);return{u,s,now,owe,tot,last}}).sort((a,b)=>String(a.s.name).localeCompare(b.s.name));
+  const sum=rows.reduce((a,r)=>a+r.owe,0),gs=[...new Set(rows.map(r=>r.s.group))];
+  el.innerHTML=`<section class="sheet"><h2>💵 ${esc(tr("pay_h"))}</h2><p class="stat">${esc(tr("pay_p"))}</p>
+   <div class="paysum"><div><small>${esc(tr("pay_owe"))}</small><b>${sum}</b></div><div><small>${esc(tr("pay_given"))}</small><b>${rows.reduce((a,r)=>a+r.tot,0)}</b></div></div>
+   <div class="row"><select class="ci" id="payG"><option value="">${esc(tr("allGroups"))}</option>${gs.map(g=>`<option value="${esc(g)}"${$("payG")&&$("payG").value===g?" selected":""}>${esc(T_grp[g]||g)}</option>`).join("")}</select>
+   <button class="btn" id="payAll">✅ ${esc(tr("pay_all"))}</button></div>
+   <div class="tblw"><table class="paytb"><thead><tr><th>${esc(tr("pay_name"))}</th><th>ZP</th><th>${esc(tr("pay_owe"))}</th><th>${esc(tr("pay_given"))}</th><th></th></tr></thead><tbody>
+   ${rows.filter(r=>!$("payG")||!$("payG").value||r.s.group===$("payG").value).map(r=>`<tr><td><b>${esc(r.s.name)}</b><div class="stat">${esc(T_grp[r.s.group]||"")}${r.last?" · "+esc(tr("pay_last"))+" "+esc(dstr(r.last.at)):""}</div></td><td>${r.now}</td>
+     <td><input class="ci payn" type="number" min="0" value="${r.owe}" data-pn="${esc(r.u)}" style="width:80px"></td><td>${r.tot}</td><td><button class="btn sm" data-pay="${esc(r.u)}">${esc(tr("pay_btn"))}</button></td></tr>`).join("")}
+   </tbody></table></div><p class="stat" id="payMsg"></p></section>`;
+  $("payG").onchange=renderPay;
+  const give=async(u,n)=>{const l=T_lead[u]||{},h=[...((T_pay[u]&&T_pay[u].h)||[]),{at:Date.now(),n,p:Math.floor(lp(l))}];await setDoc(doc(db,"pay",u),{h},{merge:true});T_pay[u]={h}};
+  el.querySelector(".paytb").onclick=async e=>{const b=e.target.closest("[data-pay]");if(!b)return;const u=b.dataset.pay,n=Math.max(0,Math.floor(+document.querySelector(`[data-pn="${CSS.escape(u)}"]`).value||0));
+    if(!confirm(tr("pay_conf")(n,T_stu[u].name)))return;b.disabled=true;try{await give(u,n);renderPay()}catch(er){$("payMsg").textContent=errText(er);b.disabled=false}};
+  $("payAll").onclick=async()=>{const vis=rows.filter(r=>(!$("payG").value||r.s.group===$("payG").value)&&r.owe>0);if(!vis.length)return;if(!confirm(tr("pay_confAll")(vis.length,vis.reduce((a,r)=>a+r.owe,0))))return;
+    $("payAll").disabled=true;for(const r of vis){try{await give(r.u,r.owe)}catch(er){$("payMsg").textContent=errText(er)}}renderPay()}}
 
 /* show any unexpected error on screen instead of silently freezing */
 const errToast=m=>{let t=document.getElementById("errToast");if(!t){t=document.createElement("div");t.id="errToast";t.className="errtoast";t.onclick=()=>t.remove();document.body.appendChild(t)}t.textContent="⚠️ "+m;clearTimeout(t._h);t._h=setTimeout(()=>t.remove(),12000)};
