@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797648995";
-import {T} from "./i18n.js?v=1797648995";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797659211";
+import {T} from "./i18n.js?v=1797659211";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -115,7 +115,7 @@ async function loadStudent(){
   await loadMyKeys();
   await loadMyDaily();
   await loadMyFarm();
-  unsub.push(onSnapshot(collection(db,"leader"),s=>{leaders={};s.docs.forEach(d=>leaders[d.id]=d.data());if(!$("vHome").hidden&&!gPlay)renderHome();if(!$("vProf").hidden)renderDrawer()},()=>{}));
+  unsub.push(onSnapshot(collection(db,"leader"),s=>{leaders={};s.docs.forEach(d=>leaders[d.id]=d.data());DBG.lead++;if(!$("vHome").hidden&&!gPlay&&tab!=="games")renderHome();if(!$("vProf").hidden)renderDrawer()},()=>{}));
   myDuels={};startGames();
   const open=mySubs.find(x=>!x.done);
   if(open&&T_by(open.tid)){resume(open);return}
@@ -1239,23 +1239,23 @@ function startGames(){const up=s=>{s.docs.forEach(d=>{const x=d.data({serverTime
 const dPend=new Set(),dCleaned=new Set();
 function duelCleanup(){for(const d of Object.values(myDuels)){if(dPend.has(d.id)||(gPlay&&gPlay.d.id===d.id))continue;const k=d.a===me.uid?"a":d.b===me.uid?"b":"";if(!k||!d[k+"T0"]||d[k+"T1"]||dCleaned.has(d.id+k))continue;dCleaned.add(d.id+k);
   if(Date.now()<ms(d[k+"T0"])+DUEL_MAX*1e3){setDoc(doc(db,"duels",d.id),{[k+"A"]:["","","","",""],[k+"T1"]:serverTimestamp(),[k+"L"]:true},{merge:true}).catch(()=>{})}}}
-function gBadge(){const n=Object.values(myDuels).filter(d=>d.b===me.uid&&!d.bT0&&!d.res&&Date.now()<ms(d.at)+2*864e5).length;const b=document.querySelector('#sTabs [data-tab="games"]');if(b)b.dataset.n=n||""}
+function gBadge(){DBG.snap++;const n=Object.values(myDuels).filter(d=>d.b===me.uid&&!d.bT0&&!d.res&&Date.now()<ms(d.at)+2*864e5).length;const b=document.querySelector('#sTabs [data-tab="games"]');if(b&&b.dataset.n!==String(n||""))b.dataset.n=n||""}
 let gPlay=null,duTick=null,gView="list";
 function duelState(d){const k=d.a===me.uid?"a":"b",o=k==="a"?"b":"a",r=d.res;
   if(r){if(!r.w)return{cls:"",txt:tr("u_dExp")};const my=k==="a"?r.sa:r.sb,th=k==="a"?r.sb:r.sa,win=r.w===(k==="a"?1:2),draw=r.w===3;
     return{cls:win?"gr":draw?"am":"red",txt:win?"🏆 "+tr("u_dWin")+" +"+DUEL_PTS+" ZP":draw?"🤝 "+tr("u_dDraw"):"💸 "+tr("u_dLose")+" −"+DUEL_PTS+" ZP",score:my+":"+th}}
   if(!d[k+"T1"])return{cls:"am",txt:tr("u_dGoing")};
   if(!d[o+"T1"])return{cls:"am",txt:"⏳ "+tr("u_dWaitOp")};return{cls:"am",txt:"⏳ "+tr("u_dCheck")}}
-function renderGames(){if(gPlay)return;gView="list";const el=$("sGames"),L=Object.values(myDuels).sort((a,b)=>ms(b.at)-ms(a.at)),now=Date.now();
+function renderGames(){if(gPlay)return;gView="list";DBG.rg++;const el=$("sGames"),L=Object.values(myDuels).sort((a,b)=>ms(b.at)-ms(a.at)),now=Date.now();
   const inc=L.filter(d=>d.b===me.uid&&!d.bT0&&!d.res&&now<ms(d.at)+2*864e5),act=L.filter(d=>!d.res&&!inc.includes(d)&&!(d.b===me.uid&&!d.bT0)),fin=L.filter(d=>d.res).slice(0,20);
   const today=almDate(),earned=duelPts(L.filter(d=>d.res&&d.res.day===today),me.uid);
   const row=d=>{const st=duelState(d),op=d.a===me.uid?d.bn:d.an;return`<li><span><b>${esc(op||"?")}</b>${st.score?`<span class="dsc">${st.score}</span>`:""}</span><span class="pill ${st.cls}">${esc(st.txt)}</span></li>`};
-  el.innerHTML=`<section class="sheet gcard duelhero"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><p class="stat">${esc(tr("u_dP"))}</p><p class="stat"><b>${esc(tr("u_dToday")(earned))}</b></p><button class="btn" id="dNew">⚔️ ${esc(tr("u_dNew"))}</button></section>
+  const html=`<section class="sheet gcard duelhero"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><p class="stat">${esc(tr("u_dP"))}</p><p class="stat"><b>${esc(tr("u_dToday")(earned))}</b></p><button class="btn" id="dNew">⚔️ ${esc(tr("u_dNew"))}</button></section>
    ${inc.length?`<section class="sheet gcard"><h3>🔥 ${esc(tr("u_dInc"))}</h3><ul class="dl">${inc.map(d=>`<li><span><b>${esc(d.an)}</b> <span class="stat">${esc(tr("u_dCalls"))}</span></span><button class="btn sm" data-dplay="${esc(d.id)}">${esc(tr("u_dAccept"))}</button></li>`).join("")}</ul></section>`:""}
    ${act.length?`<section class="sheet gcard"><h3>${esc(tr("u_dAct"))}</h3><ul class="dl">${act.map(row).join("")}</ul><p class="stat">${esc(tr("u_dCheckN"))}</p></section>`:""}
    ${fin.length?`<section class="sheet gcard"><h3>${esc(tr("u_dFin"))}</h3><ul class="dl">${fin.map(row).join("")}</ul></section>`:""}`;
-  $("dNew").onclick=duelPickOpp}
-function duelPickOpp(){gView="pick";const g=myGrade(),PPL=()=>Object.entries(leaders).filter(([u,l])=>u!==me.uid&&l&&l.name&&l.group&&(+GG[l.group]||gradeOfName(groups[l.group]))===g).sort((a,b)=>(a[1].group===profile.group?0:1)-(b[1].group===profile.group?0:1)||String(a[1].name).localeCompare(b[1].name));
+  if(html===el._h&&$("dNew"))return;el._h=html;DBG.dom++;el.innerHTML=html;$("dNew").onclick=duelPickOpp}
+function duelPickOpp(){gView="pick";$("sGames")._h="";const g=myGrade(),PPL=()=>Object.entries(leaders).filter(([u,l])=>u!==me.uid&&l&&l.name&&l.group&&(+GG[l.group]||gradeOfName(groups[l.group]))===g).sort((a,b)=>(a[1].group===profile.group?0:1)-(b[1].group===profile.group?0:1)||String(a[1].name).localeCompare(b[1].name));
   $("sGames").innerHTML=`<section class="sheet gcard"><h3>${esc(tr("u_dPick"))}</h3><input class="ci" id="dQ" placeholder="🔎 ${esc(tr("u_dSearch"))}"><ul class="dl dpick" id="dPL"></ul><button class="link" id="dBack">← ${esc(tr("u_back"))}</button></section>`;
   const draw=()=>{const q=$("dQ").value.trim().toLowerCase();$("dPL").innerHTML=PPL().filter(([u,l])=>!q||String(l.name).toLowerCase().includes(q)||String(l.nick||"").toLowerCase().includes(q)).slice(0,80).map(([u,l])=>`<li><span>${avHtml(l,l.name,u)}<b>${esc(l.name)}</b> <span class="stat">${esc(groups[l.group]||"")}</span></span><button class="btn sm" data-dvs="${esc(u)}">⚔️</button></li>`).join("")||`<li class="stat">${esc(tr("noData"))}</li>`};
   if(Object.keys(groups).length<2)loadAllGroups().then(draw);draw();$("dQ").oninput=draw;$("dBack").onclick=renderGames;
@@ -1266,11 +1266,11 @@ function duelPickOpp(){gView="pick";const g=myGrade(),PPL=()=>Object.entries(lea
     const id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d={a:me.uid,b:u,an:String(profile.name).slice(0,59),bn:String(leaders[u].name).slice(0,59),g,qs,at:serverTimestamp(),aT0:serverTimestamp()};
     dPend.add(id);await setDoc(doc(db,"duels",id),d);await duelPlay({id,...d,at:Date.now(),aT0:Date.now()},"a")})}}
 const duelCanPlay=()=>{const ml=leaders[me.uid]||{};if(ptsOf(myCorrect(),ml.bonus,myDz(),myFm())<DUEL_PTS){alert(tr("u_dNeed"));return false}return true};
-function duelRules(go){if(!duelCanPlay())return;gView="rules";$("sGames").innerHTML=`<section class="sheet gcard drules"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><ul>${tr("u_dRules").map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="dGo" type="button">${esc(tr("u_dStart"))}</button><p class="stat dmsg" id="dMsg" role="status"></p><button class="link" id="dBack2" type="button">← ${esc(tr("u_back"))}</button></section>`;
+function duelRules(go){if(!duelCanPlay())return;gView="rules";$("sGames")._h="";$("sGames").innerHTML=`<section class="sheet gcard drules"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><ul>${tr("u_dRules").map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="dGo" type="button">${esc(tr("u_dStart"))}</button><p class="stat dmsg" id="dMsg" role="status"></p><button class="link" id="dBack2" type="button">← ${esc(tr("u_back"))}</button></section>`;
   $("dGo").onclick=async()=>{const b=$("dGo");if(b.disabled)return;b.disabled=true;$("dMsg").textContent="⏳ "+tr("saving");
     const to=setTimeout(()=>{if($("dMsg"))$("dMsg").textContent="⏳ "+tr("u_dSlow")},9000);
     try{await go()}catch(er){console.error(er);if($("dMsg"))$("dMsg").textContent="⚠️ "+(er&&er.code?errText(er):String(er&&er.message||er));if($("dGo"))$("dGo").disabled=false}finally{clearTimeout(to)}};$("dBack2").onclick=renderGames}
-async function duelPlay(d,side){dPend.add(d.id);if(side==="b")await setDoc(doc(db,"duels",d.id),{bT0:serverTimestamp()},{merge:true});
+async function duelPlay(d,side){dPend.add(d.id);$("sGames")._h="";if(side==="b")await setDoc(doc(db,"duels",d.id),{bT0:serverTimestamp()},{merge:true});
   gPlay={d,side,i:0,ans:[],qs:d.qs.map(duelQOf),qT0:Date.now(),away:0,exits:0,hidAt:0};document.body.classList.add("duelon");
   clearInterval(duTick);duTick=setInterval(()=>{if(!gPlay)return;const left=DUEL_Q-Math.floor((Date.now()-gPlay.qT0)/1000),t=$("dClock");if(t){t.textContent=mmss(Math.max(0,left));t.parentNode.classList.toggle("hot",left<=30)}if(left<=0)duelAnswer("")},300);duelQView()}
 function duelQView(){const p=gPlay,x=p.qs[p.i],op=p.side==="a"?p.d.bn:p.d.an;p.qT0=Date.now();
@@ -1300,3 +1300,9 @@ $("sGames").onclick=e=>{const p=e.target.closest("[data-dplay]");if(p){const d=m
 const errToast=m=>{let t=document.getElementById("errToast");if(!t){t=document.createElement("div");t.id="errToast";t.className="errtoast";t.onclick=()=>t.remove();document.body.appendChild(t)}t.textContent="⚠️ "+m;clearTimeout(t._h);t._h=setTimeout(()=>t.remove(),12000)};
 window.addEventListener("error",e=>errToast((e.message||"error")+(e.lineno?" ("+e.lineno+")":"")));
 window.addEventListener("unhandledrejection",e=>{const r=e.reason;errToast(r&&r.code?errText(r):String(r&&r.message||r))});
+
+/* diagnostics: open the site with ?debug to see live counters */
+const DBG={lead:0,snap:0,rg:0,dom:0,lt:0,w:0};
+if(/[?&]debug/.test(location.search)){const box=document.createElement("div");box.className="dbgbox";document.body.appendChild(box);
+  try{new PerformanceObserver(l=>{for(const e of l.getEntries())DBG.lt+=e.duration}).observe({type:"longtask",buffered:true})}catch(e){}
+  let last={...DBG},t0=Date.now();setInterval(()=>{const r=k=>DBG[k]-last[k];box.textContent=`lead ${DBG.lead} (+${r("lead")}/2s) · duelSnap ${DBG.snap} (+${r("snap")}) · render ${DBG.rg} (+${r("rg")}) · dom ${DBG.dom} (+${r("dom")}) · busy ${Math.round(DBG.lt)}ms (+${Math.round(r("lt"))}) · duels ${Object.keys(myDuels).length}`;last={...DBG}},2000)}
