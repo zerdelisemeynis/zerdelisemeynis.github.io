@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797648507";
-import {T} from "./i18n.js?v=1797648507";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797648995";
+import {T} from "./i18n.js?v=1797648995";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -1231,13 +1231,14 @@ async function gradeDuels(){const now=Date.now();
 let myDuels={},T_duels=[];
 const myDuelPts=()=>me?duelPts(Object.values(myDuels),me.uid):0;
 /* student side */
-function startGames(){const up=s=>{s.docs.forEach(d=>{const x=d.data();if(Array.isArray(x.qs))myDuels[d.id]={id:d.id,...x}});duelCleanup();if(tab==="games"&&!$("vHome").hidden&&!gPlay&&gView==="list")renderGames();gBadge()};
+let gRaf=0;const gSoon=()=>{if(gRaf)return;gRaf=requestAnimationFrame(()=>{gRaf=0;if(tab==="games"&&!$("vHome").hidden&&!gPlay&&gView==="list")renderGames();gBadge()})};
+function startGames(){const up=s=>{s.docs.forEach(d=>{const x=d.data({serverTimestamps:"estimate"});if(Array.isArray(x.qs))myDuels[d.id]={id:d.id,...x}});duelCleanup();gSoon()};
   unsub.push(onSnapshot(query(collection(db,"duels"),where("a","==",me.uid)),up,()=>{}));
   unsub.push(onSnapshot(query(collection(db,"duels"),where("b","==",me.uid)),up,()=>{}))}
 /* a duel I started but did not finish (page closed / reloaded) is closed as "left" */
-const dPend=new Set();
-function duelCleanup(){for(const d of Object.values(myDuels)){if(dPend.has(d.id)||(gPlay&&gPlay.d.id===d.id))continue;const k=d.a===me.uid?"a":d.b===me.uid?"b":"";if(!k||!d[k+"T0"]||d[k+"T1"]||d["_cl"+k])continue;
-  if(Date.now()<ms(d[k+"T0"])+DUEL_MAX*1e3){d["_cl"+k]=1;setDoc(doc(db,"duels",d.id),{[k+"A"]:["","","","",""],[k+"T1"]:serverTimestamp(),[k+"L"]:true},{merge:true}).catch(()=>{})}}}
+const dPend=new Set(),dCleaned=new Set();
+function duelCleanup(){for(const d of Object.values(myDuels)){if(dPend.has(d.id)||(gPlay&&gPlay.d.id===d.id))continue;const k=d.a===me.uid?"a":d.b===me.uid?"b":"";if(!k||!d[k+"T0"]||d[k+"T1"]||dCleaned.has(d.id+k))continue;dCleaned.add(d.id+k);
+  if(Date.now()<ms(d[k+"T0"])+DUEL_MAX*1e3){setDoc(doc(db,"duels",d.id),{[k+"A"]:["","","","",""],[k+"T1"]:serverTimestamp(),[k+"L"]:true},{merge:true}).catch(()=>{})}}}
 function gBadge(){const n=Object.values(myDuels).filter(d=>d.b===me.uid&&!d.bT0&&!d.res&&Date.now()<ms(d.at)+2*864e5).length;const b=document.querySelector('#sTabs [data-tab="games"]');if(b)b.dataset.n=n||""}
 let gPlay=null,duTick=null,gView="list";
 function duelState(d){const k=d.a===me.uid?"a":"b",o=k==="a"?"b":"a",r=d.res;
