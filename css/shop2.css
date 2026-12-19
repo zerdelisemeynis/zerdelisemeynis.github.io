@@ -1,0 +1,328 @@
+/* ================= SHOP v2 — FRAMES ================= */
+.hf2{position:relative;isolation:isolate}
+.f2{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:12;font-style:normal}
+.f2 i{font-style:normal}
+.f2>.r{position:absolute;inset:0;border-radius:inherit;padding:var(--bw,3px);overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.f2>.r::before,.f2>.r::after{content:"";position:absolute;inset:0}
+.f2>.g{position:absolute;inset:0;border-radius:inherit}
+.f2>.d{position:absolute;display:block}
+.f2 svg.z2o{display:block;width:100%;height:100%;overflow:visible}
+.f2 svg *{transform-box:fill-box}
+@keyframes f2spin{to{rotate:360deg}}
+@keyframes f2sweep{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+@keyframes f2tw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+@keyframes f2flow{to{background-position:200% 0}}
+@keyframes f2bob{50%{transform:translateY(-2px)}}
+.f2 .p{width:7px;height:7px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:f2tw 2.4s ease-in-out infinite}
+/* 1 · Мята — double line, vine sprigs with swaying leaves and a dew drop */
+.fx2-mint{--bw:2.5px}
+.fx2-mint>.r::before{background:linear-gradient(135deg,#6ee7b7,#10b981 40%,#a7f3d0 60%,#059669)}
+.fx2-mint>.g{inset:4px;border-radius:calc(var(--r,14px) - 4px);box-shadow:inset 0 0 0 1px rgba(16,185,129,.35),0 0 0 1px rgba(255,255,255,.7)}
+.fx2-mint .c1{left:-6px;top:-10px;width:58px;height:38px}
+.fx2-mint .c2{right:-6px;bottom:-10px;width:58px;height:38px;rotate:180deg}
+.fx2-mint .lv{transform-origin:0 100%;animation:f2sway 3s ease-in-out infinite}
+.fx2-mint .l2{animation-delay:-1s}.fx2-mint .l3{animation-delay:-2s}
+@keyframes f2sway{50%{transform:rotate(7deg)}}
+.fx2-mint .dew{animation:f2dew 3.2s ease-in-out infinite}
+@keyframes f2dew{0%,70%,100%{opacity:.9}80%{opacity:.2}}
+.fx2-mint .p{background:#bbf7d0;filter:drop-shadow(0 0 2px #34d399)}
+.fx2-mint .p1{left:30%;top:-3px}.fx2-mint .p2{left:68%;bottom:-3px;animation-delay:.8s}.fx2-mint .p3{right:28%;top:-3px;animation-delay:1.6s}
+.fx2-mint{box-shadow:0 3px 12px rgba(16,185,129,.22)}
+/* 2 · Небо — sky edge, a smiling sun with turning rays, clouds drifting along the top */
+.fx2-sky{--bw:2.5px;box-shadow:0 3px 14px rgba(56,189,248,.28)}
+.fx2-sky>.r::before{background:linear-gradient(90deg,#7dd3fc,#93c5fd 40%,#c4b5fd 70%,#7dd3fc)}
+.fx2-sky>.g{box-shadow:inset 0 -12px 18px -10px rgba(125,211,252,.45)}
+.fx2-sky .sunw{right:-10px;top:-14px;width:36px;height:36px;filter:drop-shadow(0 0 6px rgba(253,224,71,.9))}
+.fx2-sky .rays{transform-origin:50% 50%;animation:f2spin 12s linear infinite}
+.fx2-sky .cw{top:-9px;width:34px;height:17px;animation:f2cloud 18s linear infinite;filter:drop-shadow(0 2px 2px rgba(100,116,139,.25))}
+.fx2-sky .w1{left:-10%}.fx2-sky .w2{animation-delay:-6s;width:26px;height:13px;top:-6px}.fx2-sky .w3{animation-delay:-12s;width:30px;height:15px}
+@keyframes f2cloud{from{left:-12%}to{left:88%}}
+/* 3 · Закат — warm horizon, the sun sinking at the edge, three birds flapping across */
+.fx2-sunset{--bw:3px;box-shadow:0 4px 16px rgba(236,72,153,.28)}
+.fx2-sunset>.r::before{background:linear-gradient(90deg,#fb923c,#f472b6 45%,#a78bfa 75%,#fb923c)}
+.fx2-sunset>.g{box-shadow:inset 0 -14px 20px -12px rgba(251,146,60,.6)}
+.fx2-sunset .hz{right:12%;bottom:-11px;width:44px;height:22px;border-radius:44px 44px 0 0;background:radial-gradient(circle at 50% 100%,#fffbeb 0,#fde047 35%,#fb923c 70%,rgba(251,146,60,0) 72%);filter:drop-shadow(0 0 8px rgba(251,146,60,.9));animation:f2sink 7s ease-in-out infinite}
+@keyframes f2sink{50%{transform:translateY(3px)}}
+.fx2-sunset .bw{top:-11px;width:16px;height:8px;animation:f2fly 9s linear infinite}
+.fx2-sunset .b2{animation-delay:-3s;top:-6px;width:12px;height:6px}.fx2-sunset .b3{animation-delay:-6s;top:-14px;width:10px;height:5px}
+.fx2-sunset .w{transform-origin:50% 100%;animation:f2flap .4s ease-in-out infinite alternate}
+@keyframes f2flap{to{transform:scaleY(.4)}}
+@keyframes f2fly{from{left:-6%;transform:translateY(0)}50%{transform:translateY(-3px)}to{left:96%;transform:translateY(0)}}
+/* 4 · Неон — a real glass tube on metal clips, flickers, glows on the floor, a spark runs along it */
+.fx2-neon{--bw:2.5px}
+.fx2-neon>.r::before{background:#ecfeff}
+.fx2-neon>.g{box-shadow:0 0 4px #22d3ee,0 0 12px #22d3ee,0 0 26px rgba(34,211,238,.55),inset 0 0 6px #22d3ee,inset 0 0 18px rgba(34,211,238,.25);animation:f2neon 4s linear infinite}
+@keyframes f2neon{0%,100%,44%,52%{opacity:1}45%{opacity:.3}46%{opacity:1}48%{opacity:.5}49%,80%{opacity:1}81%{opacity:.75}}
+.fx2-neon .pool{left:10%;right:10%;bottom:-16px;height:14px;border-radius:50%;background:radial-gradient(ellipse,rgba(34,211,238,.45),transparent 70%);filter:blur(2px);animation:f2neon 4s linear infinite}
+.fx2-neon .k1,.fx2-neon .k2,.fx2-neon .k3,.fx2-neon .k4{width:14px;height:14px}
+.fx2-neon .k1{left:18%;top:-6px}.fx2-neon .k2{right:18%;top:-6px}.fx2-neon .k3{left:18%;bottom:-6px}.fx2-neon .k4{right:18%;bottom:-6px}
+.fx2-neon .spark{top:-2px;left:0;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff,0 0 12px #22d3ee;animation:f2spark 3.6s ease-in-out infinite}
+@keyframes f2spark{0%{left:2%;opacity:0}10%{opacity:1}60%{left:96%;opacity:1}70%,100%{left:96%;opacity:0}}
+/* 5 · Леденец — candy-cane stripes, wrapped candies in two corners, glossy edge, sprinkles */
+.fx2-candy{--bw:4.5px;box-shadow:0 4px 14px rgba(244,63,94,.25)}
+.fx2-candy>.r::before{background:repeating-linear-gradient(45deg,#f43f5e 0 6px,#fff 6px 12px,#22c55e 12px 15px,#fff 15px 21px);background-size:59.4px 59.4px;animation:f2candy 3s linear infinite}
+.fx2-candy>.r::after{background:linear-gradient(180deg,rgba(255,255,255,.7),transparent 45%)}
+@keyframes f2candy{to{background-position:59.4px 0}}
+.fx2-candy .c1{left:-12px;top:-9px;width:34px;height:16px;rotate:-25deg;animation:f2wig 2.5s ease-in-out infinite}
+.fx2-candy .c2{right:-12px;bottom:-9px;width:34px;height:16px;rotate:155deg;animation:f2wig 2.5s ease-in-out infinite reverse}
+@keyframes f2wig{50%{transform:rotate(12deg)}}
+.fx2-candy .p{width:4px;height:8px;border-radius:2px;clip-path:none;animation:f2bob 1.8s ease-in-out infinite}
+.fx2-candy .p1{left:24%;top:-2px;background:#fde047;rotate:30deg}.fx2-candy .p2{left:40%;top:-3px;background:#60a5fa;rotate:-40deg;animation-delay:.3s}.fx2-candy .p3{left:56%;top:-2px;background:#f472b6;rotate:70deg;animation-delay:.6s}.fx2-candy .p4{left:74%;top:-3px;background:#a3e635;rotate:-20deg;animation-delay:.9s}
+.fx2-candy .p5{left:30%;bottom:-3px;background:#a78bfa;rotate:45deg;animation-delay:.2s}.fx2-candy .p6{left:48%;bottom:-2px;background:#fde047;rotate:-60deg;animation-delay:.5s}.fx2-candy .p7{left:64%;bottom:-3px;background:#22d3ee;rotate:20deg;animation-delay:.8s}.fx2-candy .p8{left:12%;bottom:-2px;background:#f472b6;rotate:-30deg;animation-delay:1.1s}
+/* 6 · Лёд — frosted edge, glossy icicles hang from the top (one drips), snowflakes turn, frost dust */
+.fx2-ice{--bw:3px;box-shadow:0 0 16px rgba(125,211,252,.5)}
+.fx2-ice>.r::before{background:linear-gradient(135deg,#f0f9ff,#7dd3fc 30%,#fff 50%,#38bdf8 72%,#e0f2fe)}
+.fx2-ice>.r::after{background:linear-gradient(100deg,transparent 35%,#fff 50%,transparent 65%);animation:f2sweep 3.4s ease-in-out infinite}
+.fx2-ice>.g{box-shadow:inset 0 0 16px rgba(186,230,253,.75);background:linear-gradient(180deg,rgba(240,249,255,.35),transparent 40%)}
+.fx2-ice .icw{left:5%;right:5%;top:2px;height:22px}
+.fx2-ice .drip{animation:f2drip 2.8s ease-in infinite}
+@keyframes f2drip{0%,40%{transform:translateY(0);opacity:0}45%{opacity:1}100%{transform:translateY(42px);opacity:0}}
+.fx2-ice .f1,.fx2-ice .f2{width:20px;height:20px;filter:drop-shadow(0 0 3px #38bdf8);animation:f2spin 9s linear infinite}
+.fx2-ice .f1{left:-7px;bottom:-7px}.fx2-ice .f2{right:-7px;bottom:-7px;animation-direction:reverse}
+.fx2-ice .p{background:#fff;filter:drop-shadow(0 0 3px #7dd3fc);width:5px;height:5px}
+.fx2-ice .p1{left:15%;bottom:-2px}.fx2-ice .p2{left:35%;bottom:-2px;animation-delay:.5s}.fx2-ice .p3{left:52%;bottom:-2px;animation-delay:1s}.fx2-ice .p4{left:70%;bottom:-2px;animation-delay:1.5s}.fx2-ice .p5{left:86%;bottom:-2px;animation-delay:2s}.fx2-ice .p6{left:-2px;top:40%;animation-delay:.7s}
+/* 7 · Лава — black basalt with glowing cracks, molten flow, bubbles popping, embers flying */
+.fx2-lava{--bw:5px;box-shadow:0 0 18px rgba(249,115,22,.55),0 0 0 1px #1c1917}
+.fx2-lava>.r::before{background:linear-gradient(90deg,#7f1d1d,#ea580c,#facc15,#ea580c,#7f1d1d,#ea580c,#facc15,#ea580c,#7f1d1d);background-size:200% 100%;animation:f2flow 3s linear infinite}
+.fx2-lava>.r::after{background:
+ radial-gradient(ellipse 14px 4px at 10% 30%,#292524 60%,transparent 64%),radial-gradient(ellipse 18px 5px at 28% 70%,#1c1917 60%,transparent 64%),radial-gradient(ellipse 12px 4px at 47% 25%,#292524 60%,transparent 64%),
+ radial-gradient(ellipse 20px 5px at 63% 75%,#1c1917 60%,transparent 64%),radial-gradient(ellipse 14px 4px at 80% 30%,#292524 60%,transparent 64%),radial-gradient(ellipse 16px 5px at 94% 70%,#1c1917 60%,transparent 64%),
+ radial-gradient(ellipse 5px 14px at 1% 50%,#1c1917 60%,transparent 64%),radial-gradient(ellipse 5px 14px at 99% 40%,#292524 60%,transparent 64%)}
+.fx2-lava>.g{box-shadow:inset 0 -14px 22px -10px rgba(249,115,22,.6),inset 0 0 8px rgba(234,88,12,.4);animation:f2heat 1.4s ease-in-out infinite alternate}
+@keyframes f2heat{to{box-shadow:inset 0 -18px 26px -10px rgba(253,186,116,.75),inset 0 0 10px rgba(250,204,21,.45)}}
+.fx2-lava .p{width:4px;height:4px;border-radius:50%;clip-path:none;background:#fde047;box-shadow:0 0 6px #f97316,0 0 2px #fff;opacity:0;bottom:2px;animation:f2ember 2.6s ease-out infinite}
+.fx2-lava .p1{left:6%}.fx2-lava .p2{left:19%;animation-delay:.4s}.fx2-lava .p3{left:33%;animation-delay:1.2s}.fx2-lava .p4{left:46%;animation-delay:.7s}.fx2-lava .p5{left:59%;animation-delay:1.7s}.fx2-lava .p6{left:72%;animation-delay:.2s}.fx2-lava .p7{left:85%;animation-delay:1.4s}.fx2-lava .p8{left:95%;animation-delay:.9s}
+@keyframes f2ember{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(8px,-48px) scale(.3)}}
+.fx2-lava .bub{bottom:-4px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fef3c7,#f97316 55%,#9a3412);opacity:0;animation:f2bub 3s ease-in infinite}
+.fx2-lava .b1{left:22%}.fx2-lava .b2{left:55%;animation-delay:1s}.fx2-lava .b3{left:82%;animation-delay:2s}
+@keyframes f2bub{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(1.25)}60%,100%{opacity:0;transform:scale(1.8)}}
+/* 8 · Изумруд — fine gold line with an emerald inlay, cut emeralds in gold bezels, glints */
+.fx2-emerald{--bw:4px;box-shadow:0 0 14px rgba(16,185,129,.4)}
+.fx2-emerald>.r::before{background:linear-gradient(180deg,#fde68a,#d97706 30%,#065f46 31%,#10b981 50%,#065f46 69%,#d97706 70%,#fde68a)}
+.fx2-emerald>.r::after{background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%);animation:f2sweep 4s ease-in-out infinite}
+.fx2-emerald .e1,.fx2-emerald .e2,.fx2-emerald .e3,.fx2-emerald .e4{width:17px;height:17px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.fx2-emerald .e1{left:-6px;top:-6px}.fx2-emerald .e2{right:-6px;top:-6px}.fx2-emerald .e3{left:-6px;bottom:-6px}.fx2-emerald .e4{right:-6px;bottom:-6px}
+.fx2-emerald .e5{left:50%;top:-11px;width:24px;height:24px;margin-left:-12px;filter:drop-shadow(0 0 6px rgba(16,185,129,.9))}
+.fx2-emerald .gl{animation:f2gl 2.6s ease-in-out infinite}.fx2-emerald .e2 .gl,.fx2-emerald .e3 .gl{animation-delay:1.3s}
+@keyframes f2gl{0%,60%,100%{opacity:.4}70%{opacity:1;transform:scale(1.8)}}
+/* 9 · RGB — gaming light running around, HUD corner brackets, glowing circuit traces with a travelling pulse */
+.fx2-rgb{--bw:3px;box-shadow:0 0 18px rgba(168,85,247,.45)}
+.fx2-rgb>.r::before{inset:auto;left:50%;top:50%;width:max(150%,500px);aspect-ratio:1;translate:-50% -50%;background:conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ec4899,#ef4444);animation:f2spin 2.6s linear infinite}
+.fx2-rgb>.g{box-shadow:inset 0 0 14px rgba(168,85,247,.35)}
+.fx2-rgb .h1,.fx2-rgb .h2,.fx2-rgb .h3,.fx2-rgb .h4{width:20px;height:20px;filter:drop-shadow(0 0 4px #a855f7)}
+.fx2-rgb .h1{left:4px;top:4px}.fx2-rgb .h2{right:4px;top:4px;rotate:90deg}.fx2-rgb .h3{right:4px;bottom:4px;rotate:180deg}.fx2-rgb .h4{left:4px;bottom:4px;rotate:270deg}
+.fx2-rgb .q1{left:24px;top:2px;width:64px;height:20px;opacity:.85}.fx2-rgb .q2{right:24px;bottom:2px;width:64px;height:20px;rotate:180deg;opacity:.85}
+.fx2-rgb .pulse{animation:f2trace 2.4s linear infinite;filter:drop-shadow(0 0 3px #fff)}
+@keyframes f2trace{0%{transform:translate(0,0)}20%{transform:translate(14px,0)}35%{transform:translate(22px,-8px)}70%{transform:translate(44px,-8px)}80%{transform:translate(50px,-14px)}100%{transform:translate(70px,-14px)}}
+/* 10 · Золото — heavy engraved gold bevel, carved corner scrolls, a jewelled crown crest, light sweep */
+.fx2-gold{--bw:6px;box-shadow:0 0 0 1px #78350f,0 5px 20px rgba(217,119,6,.45)}
+.fx2-gold>.r::before{background:repeating-linear-gradient(45deg,rgba(120,53,15,.16) 0 1px,transparent 1px 4px),linear-gradient(180deg,#fffbe0 0%,#fde68a 16%,#f59e0b 38%,#92400e 55%,#fde68a 72%,#d97706 88%,#78350f 100%)}
+.fx2-gold>.r::after{background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%);animation:f2sweep 3.2s ease-in-out infinite}
+.fx2-gold .in{inset:6px;border-radius:calc(var(--r,14px) - 6px);border:1px solid rgba(254,243,199,.95);box-shadow:inset 0 0 0 1px rgba(120,53,15,.35),inset 0 0 10px rgba(217,119,6,.2)}
+.fx2-gold .s1,.fx2-gold .s2,.fx2-gold .s3,.fx2-gold .s4{width:30px;height:30px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.fx2-gold .s1{left:-5px;top:-5px;rotate:90deg}.fx2-gold .s2{right:-5px;top:-5px;rotate:180deg}.fx2-gold .s3{right:-5px;bottom:-5px;rotate:270deg}.fx2-gold .s4{left:-5px;bottom:-5px}
+.fx2-gold .crw{left:50%;top:-16px;width:44px;height:22px;margin-left:-22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));animation:f2bob 3s ease-in-out infinite}
+.fx2-gold .p{background:#fff;width:8px;height:8px;filter:drop-shadow(0 0 3px #fde047)}
+.fx2-gold .p1{left:22%;top:-4px}.fx2-gold .p2{left:76%;top:-4px;animation-delay:.8s}.fx2-gold .p3{left:50%;bottom:-4px;animation-delay:1.6s}
+/* 11 · Бриллиант — platinum band set with small diamonds, a brilliant on top throwing rainbow light, sparkles */
+.fx2-diamond{--bw:4px;box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 20px rgba(147,197,253,.6),0 0 34px rgba(244,114,182,.25)}
+.fx2-diamond>.r::before{background:linear-gradient(180deg,#fff,#e2e8f0 35%,#94a3b8 55%,#f8fafc 75%,#cbd5e1)}
+.fx2-diamond>.r::after{background:linear-gradient(100deg,transparent 42%,#fff 50%,transparent 58%);animation:f2sweep 2.6s ease-in-out infinite}
+.fx2-diamond>.g{box-shadow:inset 0 0 14px rgba(191,219,254,.7)}
+.fx2-diamond .chips{left:0;right:0;top:-3px;height:9px}
+.fx2-diamond .chips svg{position:absolute;width:9px;height:8px;filter:drop-shadow(0 0 2px rgba(147,197,253,.9))}
+.fx2-diamond .disp{left:50%;top:-30px;width:70px;height:70px;margin-left:-35px;border-radius:50%;background:repeating-conic-gradient(rgba(244,114,182,.35) 0 6deg,transparent 6deg 16deg,rgba(96,165,250,.35) 16deg 22deg,transparent 22deg 32deg,rgba(250,204,21,.3) 32deg 38deg,transparent 38deg 48deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:f2spin 10s linear infinite}
+.fx2-diamond .brw{left:50%;top:-14px;width:30px;height:26px;margin-left:-15px;filter:drop-shadow(0 0 5px rgba(147,197,253,.95));animation:f2bob 3s ease-in-out infinite}
+.fx2-diamond .p{width:10px;height:10px;filter:drop-shadow(0 0 3px #93c5fd);animation-duration:2s}
+.fx2-diamond .p1{left:12%;bottom:-5px}.fx2-diamond .p2{left:30%;bottom:-5px;animation-delay:.5s}.fx2-diamond .p3{left:50%;bottom:-5px;animation-delay:1s}.fx2-diamond .p4{left:70%;bottom:-5px;animation-delay:1.5s}.fx2-diamond .p5{left:88%;bottom:-5px;animation-delay:.25s}.fx2-diamond .p6{left:-5px;top:40%;animation-delay:.75s}.fx2-diamond .p7{right:-5px;top:40%;animation-delay:1.25s}.fx2-diamond .p8{left:36%;top:-6px;animation-delay:1.75s}
+/* 12 · Космос — nebula band full of stars, a comet circling, a ringed planet with its moon, a satellite drifting */
+.fx2-cosmos{--bw:5px;box-shadow:0 0 0 1px #1e1b4b,0 0 22px rgba(139,92,246,.55),0 0 36px rgba(59,130,246,.25)}
+.fx2-cosmos>.r{background:radial-gradient(circle at 20% 50%,#6d28d9,transparent 30%),radial-gradient(circle at 70% 50%,#1d4ed8,transparent 30%),#0b1026}
+.fx2-cosmos>.r::before{inset:auto;left:50%;top:50%;width:max(150%,500px);aspect-ratio:1;translate:-50% -50%;background:conic-gradient(transparent 0 80%,rgba(167,139,250,.4) 88%,#c4b5fd 95%,#fff 99%,transparent 100%);animation:f2spin 3.4s linear infinite}
+.fx2-cosmos>.r::after{background:radial-gradient(circle,#fff 0 .6px,transparent 1px) 0 0/11px 7px,radial-gradient(circle,#c7d2fe 0 .5px,transparent 1px) 5px 3px/17px 9px}
+.fx2-cosmos>.g{box-shadow:inset 0 0 18px rgba(139,92,246,.35)}
+.fx2-cosmos .pnw{right:-14px;top:-18px;width:50px;height:34px;filter:drop-shadow(0 0 6px rgba(251,146,60,.6));animation:f2bob 5s ease-in-out infinite}
+.fx2-cosmos .moon{transform-origin:-24px 14px;animation:f2spin 6s linear infinite}
+.fx2-cosmos .sat{left:-30px;top:-12px;font-size:14px;animation:f2sat 16s linear infinite}
+@keyframes f2sat{from{left:-8%;transform:rotate(-10deg)}to{left:80%;transform:rotate(20deg)}}
+.fx2-cosmos .p{width:8px;height:8px;filter:drop-shadow(0 0 3px #a78bfa);animation-duration:2.8s}
+.fx2-cosmos .p1{left:14%;bottom:-4px}.fx2-cosmos .p2{left:40%;top:-4px;animation-delay:1s}.fx2-cosmos .p3{left:62%;bottom:-4px;animation-delay:2s}.fx2-cosmos .p4{left:30%;bottom:-4px;animation-delay:.5s}.fx2-cosmos .p5{left:78%;bottom:-4px;animation-delay:1.5s}.fx2-cosmos .p6{left:-4px;top:40%;animation-delay:2.3s}
+/* 13 · Феникс — living fire band, feathered fire wings beating on both sides, a flame crest, embers */
+.fx2-phoenix{--bw:5px;box-shadow:0 0 0 1px #7c2d12,0 0 22px rgba(249,115,22,.65),0 0 38px rgba(220,38,38,.3)}
+.fx2-phoenix>.r::before{background:linear-gradient(90deg,#7f1d1d,#dc2626,#f97316,#facc15,#fff7c2,#facc15,#f97316,#dc2626,#7f1d1d,#dc2626,#f97316,#facc15,#fff7c2,#facc15,#f97316,#dc2626,#7f1d1d);background-size:200% 100%;animation:f2flow 2.2s linear infinite}
+.fx2-phoenix>.g{box-shadow:inset 0 0 16px rgba(249,115,22,.45);animation:f2heat 1.1s ease-in-out infinite alternate}
+.fx2-phoenix .wl,.fx2-phoenix .wr{top:50%;width:30px;height:38px;margin-top:-22px;filter:drop-shadow(0 0 6px rgba(249,115,22,.9))}
+.fx2-phoenix .wl{left:-18px;transform-origin:100% 55%;animation:f2wing .6s ease-in-out infinite alternate}
+.fx2-phoenix .wr{right:-18px;scale:-1 1;transform-origin:100% 55%;animation:f2wing .6s ease-in-out infinite alternate}
+@keyframes f2wing{from{transform:rotate(-14deg) scaleY(.85)}to{transform:rotate(12deg) scaleY(1.08)}}
+.fx2-phoenix .pxw{left:50%;top:-20px;width:34px;height:26px;margin-left:-17px;transform-origin:50% 100%;animation:f2crest .35s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px rgba(250,204,21,.9))}
+@keyframes f2crest{from{transform:scale(.92,.85)}to{transform:scale(1.04,1.1)}}
+.fx2-phoenix .p{width:4px;height:4px;border-radius:50%;clip-path:none;background:#fde047;box-shadow:0 0 6px #f97316,0 0 2px #fff;opacity:0;bottom:2px;animation:f2ember 2s ease-out infinite}
+.fx2-phoenix .p1{left:6%}.fx2-phoenix .p2{left:18%;animation-delay:.4s}.fx2-phoenix .p3{left:31%;animation-delay:1.1s}.fx2-phoenix .p4{left:45%;animation-delay:.7s}.fx2-phoenix .p5{left:59%;animation-delay:1.5s}.fx2-phoenix .p6{left:72%;animation-delay:.2s}.fx2-phoenix .p7{left:85%;animation-delay:1.3s}.fx2-phoenix .p8{left:95%;animation-delay:.9s}
+/* 14 · ✨ Голограмма (ZerDrop) — iridescent foil, scanlines rolling, glitch jumps, holographic tag */
+.fx2-holo{--bw:4px;box-shadow:0 0 18px rgba(167,139,250,.55),0 0 34px rgba(34,211,238,.3)}
+.fx2-holo>.r::before{inset:auto;left:50%;top:50%;width:max(150%,500px);aspect-ratio:1;translate:-50% -50%;background:conic-gradient(#f0abfc,#a5f3fc,#bbf7d0,#fde68a,#fbcfe8,#c4b5fd,#f0abfc);animation:f2spin 4s linear infinite}
+.fx2-holo>.r::after{background:linear-gradient(100deg,transparent 40%,#fff 50%,transparent 60%);animation:f2sweep 2.2s ease-in-out infinite}
+.fx2-holo>.g{box-shadow:inset 0 0 18px rgba(196,181,253,.55);animation:f2glitch 5s steps(1) infinite}
+@keyframes f2glitch{0%,92%,100%{transform:none;filter:none}93%{transform:translate(2px,-1px);filter:hue-rotate(90deg)}95%{transform:translate(-2px,1px);filter:hue-rotate(-90deg)}97%{transform:translate(1px,0)}}
+.fx2-holo .scan{inset:0;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1px,transparent 1px 4px);background-size:100% 8px;animation:f2scan 1.2s linear infinite;mix-blend-mode:overlay}
+@keyframes f2scan{to{background-position:0 8px}}
+.fx2-holo .tg{right:12px;top:-8px;padding:1px 6px;border-radius:6px;font:900 8.5px/1.4 Montserrat,sans-serif;letter-spacing:.12em;color:#fff;background:linear-gradient(90deg,#f0abfc,#67e8f9,#a7f3d0,#fde68a);background-size:200% 100%;animation:f2flow 2s linear infinite;box-shadow:0 0 8px rgba(167,139,250,.8);text-shadow:0 0 3px rgba(76,29,149,.6)}
+.fx2-holo .p{width:9px;height:9px;filter:drop-shadow(0 0 3px #c4b5fd);animation-duration:1.8s}
+.fx2-holo .p1{left:8%;top:-5px}.fx2-holo .p2{left:40%;top:-5px;animation-delay:.6s}.fx2-holo .p3{left:25%;bottom:-5px;animation-delay:.3s}.fx2-holo .p4{left:62%;bottom:-5px;animation-delay:.9s}.fx2-holo .p5{left:85%;bottom:-5px;animation-delay:1.2s}.fx2-holo .p6{right:-5px;top:45%;animation-delay:1.5s}
+/* 15 · ✨ Чёрная дыра (ZerDrop) — dark band, a spinning accretion disk eating the frame's light, stars streaking in */
+.fx2-void{--bw:5px;box-shadow:0 0 0 1px #000,0 0 24px rgba(124,58,237,.7),0 0 42px rgba(0,0,0,.5)}
+.fx2-void>.r{background:#05010f}
+.fx2-void>.r::before{inset:auto;left:50%;top:50%;width:max(150%,500px);aspect-ratio:1;translate:-50% -50%;background:conic-gradient(from 0deg,transparent 0 60%,#7c3aed 75%,#f0abfc 82%,#fff 85%,#7c3aed 90%,transparent 100%);animation:f2spin 2.4s linear infinite}
+.fx2-void>.g{box-shadow:inset 0 0 24px rgba(76,29,149,.6)}
+.fx2-void .bhw{left:-26px;top:50%;width:56px;height:56px;margin-top:-28px;filter:drop-shadow(0 0 10px rgba(168,85,247,.9))}
+.fx2-void .disk{transform-origin:50% 50%;transform:scaleY(.38) rotate(0);animation:f2disk 2s linear infinite}
+@keyframes f2disk{from{transform:scaleY(.38) rotate(0)}to{transform:scaleY(.38) rotate(360deg)}}
+.fx2-void .strk{top:50%;left:30%;height:1.5px;width:26px;border-radius:2px;background:linear-gradient(90deg,transparent,#e9d5ff);opacity:0;animation:f2suck 2.4s ease-in infinite}
+.fx2-void .s1{top:30%}.fx2-void .s2{top:62%;animation-delay:.6s}.fx2-void .s3{top:45%;animation-delay:1.2s;left:50%}.fx2-void .s4{top:20%;animation-delay:1.8s;left:60%}
+@keyframes f2suck{0%{opacity:0;transform:translateX(0) scaleX(1)}20%{opacity:1}100%{opacity:0;transform:translateX(-140px) scaleX(.2)}}
+@media (prefers-reduced-motion:reduce){.f2 *,.f2 *::before,.f2 *::after{animation:none!important}}
+
+/* ================= SHOP v2 — NAME STYLES ================= */
+[class*="nx2-"] .fn{position:relative;display:inline-block}
+:is(.nx2-red,.nx2-blue,.nx2-purple,.nx2-gold,.nx2-ocean,.nx2-sunset,.nx2-fire,.nx2-ice,.nx2-rainbow,.nx2-galaxy,.nx2-diamond,.nx2-chrome,.nx2-plasma) .fn{-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important}
+@keyframes n2sh{0%,35%{background-position:100% 0,0 0}75%,100%{background-position:-50% 0,0 0}}
+@keyframes n2flow{to{background-position:200% 0}}
+@keyframes n2tw{0%,60%,100%{opacity:0;transform:scale(.2) rotate(0)}75%{opacity:1;transform:scale(1) rotate(45deg)}}
+.nx2-red .fn{background-image:linear-gradient(180deg,#ffe4e6 0,#fb7185 22%,#e11d48 55%,#9f1239 100%);filter:drop-shadow(0 1px 0 rgba(76,5,25,.35))}
+.nx2-blue .fn{background-image:linear-gradient(180deg,#e0f2fe 0,#60a5fa 22%,#2563eb 55%,#1e3a8a 100%);filter:drop-shadow(0 1px 0 rgba(23,37,84,.35))}
+.nx2-purple .fn{background-image:linear-gradient(180deg,#f3e8ff 0,#c084fc 22%,#9333ea 55%,#581c87 100%);filter:drop-shadow(0 1px 0 rgba(59,7,100,.35))}
+.nx2-gold .fn{background-image:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%),linear-gradient(180deg,#fffbe0 0,#fcd34d 30%,#d97706 60%,#92400e 100%);background-size:250% 100%,100% 100%;animation:n2sh 3s ease-in-out infinite;filter:drop-shadow(0 1px 0 #78350f) drop-shadow(0 0 3px rgba(251,191,36,.5))}
+.nx2-gold .fn::after{content:"";position:absolute;right:-6px;top:-5px;width:10px;height:10px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #fde047);animation:n2tw 3s ease-in-out infinite}
+.nx2-ocean .fn{background-image:linear-gradient(90deg,#0e7490,#22d3ee,#0ea5e9,#2563eb,#0e7490,#22d3ee,#0ea5e9,#2563eb,#0e7490);background-size:200% 100%;animation:n2flow 5s linear infinite;filter:drop-shadow(0 1px 0 rgba(8,47,73,.3))}
+.nx2-ocean .fn::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:5px;background:radial-gradient(circle at 5px -1px,transparent 4px,#22d3ee 4.5px,#22d3ee 5.5px,transparent 6px) 0 0/10px 5px repeat-x;opacity:.85;animation:n2wave 1.6s linear infinite}
+@keyframes n2wave{to{background-position:10px 0}}
+.nx2-sunset .fn{background-image:linear-gradient(180deg,#fde047 0,#fb923c 35%,#ec4899 70%,#8b5cf6 100%);filter:drop-shadow(0 0 4px rgba(251,146,60,.55))}
+.nx2-sunset .fn::after{content:"";position:absolute;left:10%;right:10%;bottom:-3px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fb923c,#ec4899,transparent);box-shadow:0 0 6px #fb923c}
+.nx2-fire .fn{background-image:linear-gradient(0deg,#991b1b 0,#ef4444 20%,#f97316 45%,#facc15 70%,#fff7c2 92%);background-size:100% 220%;animation:n2fire .8s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px rgba(249,115,22,.9)) drop-shadow(0 -1px 4px rgba(250,204,21,.5))}
+@keyframes n2fire{from{background-position:0 100%}to{background-position:0 25%}}
+.nx2-fire .fn::before,.nx2-fire .fn::after{content:"";position:absolute;top:-2px;width:4px;height:4px;border-radius:50%;background:#fde047;box-shadow:0 0 5px #f97316;opacity:0;animation:n2emb 1.6s ease-out infinite}
+.nx2-fire .fn::before{left:20%}.nx2-fire .fn::after{left:70%;animation-delay:.8s}
+@keyframes n2emb{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(4px,-18px) scale(.4)}}
+.nx2-ice .fn{background-image:linear-gradient(100deg,transparent 40%,#fff 50%,transparent 60%),linear-gradient(180deg,#f0f9ff 0,#7dd3fc 45%,#0284c7 100%);background-size:250% 100%,100% 100%;animation:n2sh 2.8s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(125,211,252,.9))}
+.nx2-ice .fn::after{content:"";position:absolute;left:6%;right:6%;bottom:-6px;height:6px;background:conic-gradient(from 150deg at 50% 0,transparent 0 0,#bae6fd 0 60deg,transparent 60deg) 0 0/7px 6px repeat-x;opacity:.9}
+.nx2-rainbow .fn{background-image:linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444);background-size:200% 100%;animation:n2flow 3s linear infinite;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.nx2-rainbow .fn::after{content:"";position:absolute;right:-7px;top:-4px;width:10px;height:10px;background:linear-gradient(135deg,#f472b6,#60a5fa);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:n2tw 2.4s ease-in-out infinite}
+.nx2-galaxy .fn{background-image:radial-gradient(circle,#fff 0 .7px,transparent 1.1px),radial-gradient(circle,#e9d5ff 0 .5px,transparent .9px),linear-gradient(90deg,#4c1d95,#db2777,#2563eb,#7c3aed,#4c1d95);background-size:9px 7px,13px 11px,200% 100%;animation:n2gal 8s linear infinite;filter:drop-shadow(0 0 4px rgba(139,92,246,.8))}
+@keyframes n2gal{to{background-position:9px 0,-13px 0,200% 0}}
+.nx2-galaxy .fn::after{content:"";position:absolute;left:-5px;top:-5px;width:9px;height:9px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #a78bfa);animation:n2tw 2.6s ease-in-out infinite}
+.nx2-diamond .fn{background-image:linear-gradient(100deg,transparent 38%,#fff 46%,#c7d2fe 50%,#fbcfe8 54%,transparent 62%),linear-gradient(180deg,#94a3b8 0,#334155 45%,#0f172a 55%,#64748b 100%);background-size:250% 100%,100% 100%;animation:n2sh 2.2s ease-in-out infinite;filter:drop-shadow(0 0 2px rgba(147,197,253,.9)) drop-shadow(0 0 6px rgba(244,114,182,.45))}
+.nx2-diamond .fn::before,.nx2-diamond .fn::after{content:"";position:absolute;width:9px;height:9px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #93c5fd);animation:n2tw 2s ease-in-out infinite}
+.nx2-diamond .fn::before{left:-6px;top:-4px}.nx2-diamond .fn::after{right:-6px;bottom:-2px;animation-delay:1s}
+.nx2-chrome .fn{background-image:linear-gradient(100deg,transparent 42%,#fff 50%,transparent 58%),linear-gradient(180deg,#f8fafc 0,#cbd5e1 40%,#0f172a 50%,#64748b 62%,#e2e8f0 100%);background-size:250% 100%,100% 100%;animation:n2sh 2.6s ease-in-out infinite;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45)) drop-shadow(0 0 2px rgba(255,255,255,.6))}
+.nx2-plasma .fn{background-image:linear-gradient(90deg,#f0f,#0ff,#ff0,#f0f,#0ff,#ff0,#f0f);background-size:200% 100%;animation:n2flow 1.6s linear infinite,n2flk 3s steps(1) infinite;filter:drop-shadow(0 0 4px rgba(236,72,153,.85)) drop-shadow(0 0 8px rgba(34,211,238,.55))}
+@keyframes n2flk{0%,90%,100%{opacity:1}92%{opacity:.5}94%{opacity:1}96%{opacity:.6}}
+.nx2-plasma .fn::after{content:"";position:absolute;right:-9px;top:-6px;width:8px;height:14px;background:linear-gradient(#fff,#a5f3fc);clip-path:polygon(60% 0,15% 55%,45% 55%,30% 100%,85% 40%,55% 40%,75% 0);filter:drop-shadow(0 0 3px #22d3ee);animation:n2flk 1.5s steps(1) infinite}
+
+/* ================= SHOP v2 — AVATAR EFFECTS ================= */
+.aw2{position:relative;display:inline-grid;flex:none;isolation:isolate;font-size:11px}
+.aw2>.av{position:relative;z-index:1}
+.aw2>.ab,.aw2>.af{position:absolute;inset:0;pointer-events:none;font-style:normal}
+.aw2>.ab{z-index:0}.aw2>.af{z-index:2}
+.aw2 i{position:absolute;display:block;font-style:normal}
+.aw2 svg.z2o{display:block;width:100%;height:100%;overflow:visible}
+@keyframes a2up{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(-3.4em) scale(1)}}
+@keyframes a2breath{50%{transform:scale(1.12);opacity:.75}}
+.aw2 .q{opacity:1}
+/* 1 · Сияние — breathing double glow, light motes rising */
+.ax2-glow .halo2{inset:-8px;border-radius:50%;background:radial-gradient(circle,rgba(217,249,157,.95) 42%,rgba(132,204,22,.45) 58%,transparent 72%);animation:a2breath 2.6s ease-in-out infinite}
+.ax2-glow .q{width:.45em;height:.45em;border-radius:50%;background:#f7fee7;box-shadow:0 0 6px #a3e635;bottom:0;opacity:0;animation:a2up 3s ease-out infinite}
+.ax2-glow .q1{left:-8%}.ax2-glow .q2{left:24%;animation-delay:.6s}.ax2-glow .q3{left:60%;animation-delay:1.2s}.ax2-glow .q4{left:92%;animation-delay:1.8s}.ax2-glow .q5{left:40%;animation-delay:2.4s}
+/* 2 · Кольцо — a tilted planetary ring passing in front of and behind the avatar, a little moon riding it */
+.ax2-ring .rgb2{left:-30%;right:-30%;top:34%;height:32%;border-radius:50%;border:.32em solid transparent;background:conic-gradient(#22d3ee,#a855f7,#ec4899,#f59e0b,#22d3ee) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);rotate:-16deg;filter:drop-shadow(0 0 4px rgba(168,85,247,.8))}
+.ax2-ring .rgb2.back{clip-path:inset(0 0 50% 0)}.ax2-ring .rgb2.front{clip-path:inset(50% 0 0 0)}
+.ax2-ring .mo{left:50%;top:50%;width:.6em;height:.6em;margin:-.3em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#93c5fd 55%,#1e3a8a);box-shadow:0 0 5px #93c5fd;animation:a2moon 3.4s linear infinite}
+@keyframes a2moon{0%{transform:rotate(-16deg) translateX(-2.6em) rotate(16deg);z-index:2}49%{z-index:2}50%{transform:rotate(-16deg) translateX(2.6em) rotate(16deg) translateY(-.4em) scale(.75);z-index:0;opacity:.6}100%{transform:rotate(-16deg) translateX(-2.6em) rotate(16deg)}}
+/* 3 · Сердечки — glossy hearts of different colours float and wobble, a soft pink burst behind */
+.ax2-hearts .halo2{inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(253,164,175,.7) 46%,transparent 70%);animation:a2breath 1.2s ease-in-out infinite}
+.ax2-hearts .burst{inset:-10px;border-radius:50%;border:2px solid rgba(244,63,94,.6);opacity:0;animation:a2burst 2.4s ease-out infinite}
+@keyframes a2burst{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.5)}}
+.ax2-hearts [class^="hq"]{bottom:0;width:.95em;height:.85em;opacity:0;color:#f43f5e;filter:drop-shadow(0 1px 1px rgba(159,18,57,.35));animation:a2heart 3s ease-out infinite}
+.ax2-hearts .hq1{left:-14%}.ax2-hearts .hq2{left:18%;color:#fb7185;animation-delay:.5s;width:.7em;height:.63em}.ax2-hearts .hq3{left:72%;color:#e11d48;animation-delay:1s}.ax2-hearts .hq4{left:100%;color:#c084fc;animation-delay:1.5s;width:.7em;height:.63em}.ax2-hearts .hq5{left:44%;color:#f472b6;animation-delay:2s}.ax2-hearts .hq6{left:-6%;color:#fda4af;animation-delay:2.5s;width:.6em;height:.54em}
+@keyframes a2heart{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(-12deg)}15%{opacity:1}50%{transform:translate(.3em,-1.8em) scale(1) rotate(10deg)}100%{opacity:0;transform:translate(-.2em,-3.6em) scale(1.1) rotate(-6deg)}}
+/* 4 · Снег — a snow cap sits on the avatar, flakes of all sizes drift down, frosty rim */
+.ax2-snow .frost{inset:-4px;border-radius:50%;box-shadow:0 0 0 2px rgba(224,242,254,.9),0 0 10px rgba(125,211,252,.8)}
+.ax2-snow .capw{left:-6%;right:-6%;top:-18%;height:46%;filter:drop-shadow(0 2px 2px rgba(56,189,248,.35))}
+.ax2-snow [class^="sf"]{top:-.8em;width:.8em;height:.8em;opacity:0;filter:drop-shadow(0 0 2px #60a5fa);animation:a2snow 3.4s linear infinite}
+.ax2-snow .sf1{left:-10%}.ax2-snow .sf2{left:22%;animation-delay:.5s;width:.55em;height:.55em}.ax2-snow .sf3{left:55%;animation-delay:1s}.ax2-snow .sf4{left:88%;animation-delay:1.5s;width:.6em;height:.6em}.ax2-snow .sf5{left:10%;animation-delay:2s;width:.5em;height:.5em}.ax2-snow .sf6{left:70%;animation-delay:2.5s}.ax2-snow .sf7{left:105%;animation-delay:3s;width:.5em;height:.5em}
+@keyframes a2snow{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}50%{transform:translate(.4em,2.4em) rotate(120deg)}88%{opacity:1}100%{opacity:0;transform:translate(-.3em,4.8em) rotate(240deg)}}
+/* 5 · Звёздочки — golden four-point stars twinkle around, a dotted star ring slowly turns */
+.ax2-sparkle .dots{inset:-9px;border-radius:50%;background:repeating-conic-gradient(rgba(250,204,21,.9) 0 3deg,transparent 3deg 20deg);-webkit-mask:radial-gradient(circle,transparent 63%,#000 65%,#000 70%,transparent 72%);mask:radial-gradient(circle,transparent 63%,#000 65%,#000 70%,transparent 72%);animation:f2spin 10s linear infinite}
+.ax2-sparkle .q{width:1.15em;height:1.15em;background:radial-gradient(circle,#fff 15%,#fde047 45%,transparent 70%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #facc15);animation:f2tw 1.8s ease-in-out infinite}
+.ax2-sparkle .q1{left:-18%;top:-10%}.ax2-sparkle .q2{right:-18%;top:2%;animation-delay:.3s}.ax2-sparkle .q3{right:-12%;bottom:-8%;animation-delay:.6s;width:.8em;height:.8em}.ax2-sparkle .q4{left:-20%;bottom:8%;animation-delay:.9s;width:.85em;height:.85em}.ax2-sparkle .q5{left:42%;top:-30%;animation-delay:1.2s}.ax2-sparkle .q6{left:46%;bottom:-30%;animation-delay:.45s;width:.75em;height:.75em}.ax2-sparkle .q7{right:-30%;top:40%;animation-delay:1.5s;width:.7em;height:.7em}
+/* 6 · Огонь — real flame tongues wrap the avatar from below, embers rise, heat glow */
+.ax2-fire .heat{inset:-6px;border-radius:50%;background:radial-gradient(circle at 50% 70%,rgba(251,146,60,.55),transparent 65%);animation:a2breath 1s ease-in-out infinite}
+.ax2-fire [class^="fl"]{bottom:-12%;width:52%;height:120%;transform-origin:50% 100%;filter:drop-shadow(0 0 4px rgba(249,115,22,.85));animation:a2flame .45s ease-in-out infinite alternate}
+.ax2-fire .fl1{left:-38%;rotate:-34deg;height:95%}.ax2-fire .fl2{left:-14%;height:125%;animation-delay:.12s;rotate:-14deg}.ax2-fire .fl3{left:24%;height:150%;bottom:-6%;animation-delay:.24s}.ax2-fire .fl4{left:62%;height:125%;animation-delay:.08s;rotate:14deg}.ax2-fire .fl5{left:86%;animation-delay:.3s;rotate:34deg;height:95%}
+@keyframes a2flame{from{transform:scale(.92,.86) skewX(-4deg)}to{transform:scale(1.04,1.1) skewX(4deg)}}
+.ax2-fire .q{width:.35em;height:.35em;border-radius:50%;background:#fde047;box-shadow:0 0 5px #f97316;bottom:20%;opacity:0;animation:a2up 1.8s ease-out infinite}
+.ax2-fire .q1{left:-4%}.ax2-fire .q2{left:22%;animation-delay:.3s}.ax2-fire .q3{left:50%;animation-delay:.6s}.ax2-fire .q4{left:76%;animation-delay:.9s}.ax2-fire .q5{left:100%;animation-delay:1.2s}.ax2-fire .q6{left:36%;animation-delay:1.5s}
+/* 7 · Молнии — electric arcs crawl around the avatar, blue glow, a flash */
+.ax2-bolt .eglow{inset:-6px;border-radius:50%;box-shadow:0 0 0 2px rgba(103,232,249,.85),0 0 12px #22d3ee,inset 0 0 8px rgba(34,211,238,.6);animation:a2flk .2s steps(2) infinite}
+@keyframes a2flk{50%{opacity:.6}}
+.ax2-bolt [class^="ar"]{width:1.9em;height:.8em;left:50%;top:50%;margin:-.4em -.95em;opacity:0;filter:drop-shadow(0 0 3px #38bdf8);animation:a2arc 1.6s steps(1) infinite}
+.ax2-bolt .ar1{transform:rotate(0deg) translateY(-2.4em)}.ax2-bolt .ar2{transform:rotate(90deg) translateY(-2.4em);animation-delay:.4s}.ax2-bolt .ar3{transform:rotate(180deg) translateY(-2.4em);animation-delay:.8s}.ax2-bolt .ar4{transform:rotate(270deg) translateY(-2.4em);animation-delay:1.2s}
+@keyframes a2arc{0%,100%{opacity:0}3%{opacity:1}8%{opacity:.3}12%{opacity:1}20%{opacity:0}}
+.ax2-bolt .flash{inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(224,242,254,.9),transparent 60%);opacity:0;animation:a2fl 3.2s steps(1) infinite}
+@keyframes a2fl{0%,100%{opacity:0}50%{opacity:.8}52%{opacity:0}54%{opacity:.6}56%{opacity:0}}
+/* 8 · Нимб — a 3D golden halo floats over the head, holy light rays turn behind, feathers drift down */
+.ax2-halo .rays{inset:-40%;border-radius:50%;background:repeating-conic-gradient(rgba(253,224,71,.55) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 28%,transparent 70%);mask:radial-gradient(circle,#000 28%,transparent 70%);animation:f2spin 16s linear infinite}
+.ax2-halo .hl{left:8%;right:8%;top:-24%;height:26%;border-radius:50%;border:.3em solid #fcd34d;box-shadow:0 0 6px #facc15,inset 0 0 4px #fff7c2;animation:a2float 2.6s ease-in-out infinite}
+.ax2-halo .hl.back{clip-path:inset(0 0 50% 0);border-color:#d97706}.ax2-halo .hl.front{clip-path:inset(50% 0 0 0)}
+@keyframes a2float{50%{transform:translateY(-3px)}}
+.ax2-halo [class^="fe"]{top:-10%;width:.6em;height:1.3em;opacity:0;animation:a2feather 4.5s ease-in-out infinite}
+.ax2-halo .fe1{left:-24%}.ax2-halo .fe2{left:104%;animation-delay:1.5s}.ax2-halo .fe3{left:40%;animation-delay:3s}
+@keyframes a2feather{0%{opacity:0;transform:translate(0,0) rotate(-20deg)}15%{opacity:1}50%{transform:translate(.6em,2em) rotate(20deg)}85%{opacity:1}100%{opacity:0;transform:translate(-.2em,4em) rotate(-10deg)}}
+/* 9 · Планеты — two planets on tilted 3D orbits pass in front of and behind the avatar, stars around */
+.ax2-orbit .orb{left:-34%;right:-34%;top:30%;height:40%;border-radius:50%;border:1px solid rgba(147,197,253,.7);box-shadow:0 0 5px rgba(99,102,241,.4)}
+.ax2-orbit .o1{rotate:-18deg}.ax2-orbit .o2{rotate:24deg;border-color:rgba(244,114,182,.55);left:-22%;right:-22%;top:36%;height:28%}
+.ax2-orbit .stars2{inset:-14px;border-radius:50%;background:radial-gradient(circle,#fff 0 .6px,transparent 1px) 0 0/9px 9px;-webkit-mask:radial-gradient(circle,transparent 52%,#000 58%,transparent 72%);mask:radial-gradient(circle,transparent 52%,#000 58%,transparent 72%);opacity:.8}
+.ax2-orbit .pl{left:50%;top:50%;width:0;height:0}
+.ax2-orbit .pl b{position:absolute;width:.8em;height:.8em;margin:-.4em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fef3c7,#fb923c 55%,#7c2d12);box-shadow:0 0 6px rgba(251,146,60,.9)}
+.ax2-orbit .p1{rotate:-18deg;animation:a2orb 3.6s linear infinite}.ax2-orbit .p1 b{animation:a2ox 3.6s linear infinite}
+.ax2-orbit .p2{rotate:24deg;animation:a2orb 2.4s linear infinite reverse}.ax2-orbit .p2 b{width:.55em;height:.55em;margin:-.27em;background:radial-gradient(circle at 35% 35%,#e0f2fe,#3b82f6 55%,#1e3a8a);box-shadow:0 0 5px #60a5fa;animation:a2ox2 2.4s linear infinite reverse}
+@keyframes a2orb{0%,49.9%{z-index:3}50%,100%{z-index:-1}}
+@keyframes a2ox{0%{transform:translate(-3em,0) scale(1)}25%{transform:translate(0,.9em) scale(1.25)}50%{transform:translate(3em,0) scale(1)}75%{transform:translate(0,-.9em) scale(.7)}100%{transform:translate(-3em,0) scale(1)}}
+@keyframes a2ox2{0%{transform:translate(-2.3em,0) scale(1)}25%{transform:translate(0,.6em) scale(1.25)}50%{transform:translate(2.3em,0) scale(1)}75%{transform:translate(0,-.6em) scale(.7)}100%{transform:translate(-2.3em,0) scale(1)}}
+/* 10 · ✨ Аврора (ZerDrop) — northern-light curtains wave behind the avatar, stars */
+.ax2-aurora .aur{left:-40%;right:-40%;top:-40%;bottom:-20%;border-radius:50%;filter:blur(5px);opacity:.85;mix-blend-mode:screen}
+.ax2-aurora .a1{background:linear-gradient(180deg,transparent,rgba(52,211,153,.9) 40%,transparent 75%);animation:a2aur 4s ease-in-out infinite}
+.ax2-aurora .a2{background:linear-gradient(180deg,transparent,rgba(34,211,238,.85) 35%,transparent 70%);animation:a2aur 5s ease-in-out infinite reverse}
+.ax2-aurora .a3{background:linear-gradient(180deg,transparent,rgba(167,139,250,.85) 45%,transparent 80%);animation:a2aur 6s ease-in-out infinite}
+@keyframes a2aur{0%,100%{transform:skewX(-14deg) translateX(-8%) scaleY(.9)}50%{transform:skewX(14deg) translateX(8%) scaleY(1.1)}}
+.ax2-aurora .q{width:.6em;height:.6em;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:f2tw 2s ease-in-out infinite}
+.ax2-aurora .q1{left:-20%;top:0}.ax2-aurora .q2{right:-18%;top:-10%;animation-delay:.5s}.ax2-aurora .q3{left:60%;bottom:-22%;animation-delay:1s}.ax2-aurora .q4{left:20%;top:-26%;animation-delay:1.5s}.ax2-aurora .q5{right:-26%;bottom:10%;animation-delay:.8s}
+/* 11 · ✨ Кристалл (ZerDrop) — ice crystals grow around the avatar and shimmer */
+.ax2-crystal .cglow{inset:-7px;border-radius:50%;background:radial-gradient(circle,rgba(186,230,253,.8) 50%,transparent 72%);animation:a2breath 2.4s ease-in-out infinite}
+.ax2-crystal [class^="cs"]{bottom:-8%;width:.75em;height:1.6em;transform-origin:50% 100%;filter:drop-shadow(0 0 3px #7dd3fc);animation:a2grow 3.6s ease-in-out infinite}
+.ax2-crystal .cs1{left:-26%;rotate:-40deg;height:1.2em}.ax2-crystal .cs2{left:-6%;rotate:-18deg;animation-delay:.3s}.ax2-crystal .cs3{left:38%;height:1.9em;bottom:-16%;animation-delay:.6s}.ax2-crystal .cs4{left:80%;rotate:18deg;animation-delay:.9s}.ax2-crystal .cs5{left:100%;rotate:40deg;height:1.2em;animation-delay:1.2s}
+@keyframes a2grow{0%,100%{transform:scaleY(.85)}50%{transform:scaleY(1.08)}}
+.ax2-crystal .q{width:.6em;height:.6em;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #7dd3fc);animation:f2tw 1.6s ease-in-out infinite}
+.ax2-crystal .q1{left:-14%;top:-6%}.ax2-crystal .q2{right:-14%;top:10%;animation-delay:.5s}.ax2-crystal .q3{left:50%;top:-24%;animation-delay:1s}
+.pcTop .aw2{font-size:18px}
+@media (prefers-reduced-motion:reduce){.aw2 *,[class*="nx2-"] .fn,[class*="nx2-"] .fn::before,[class*="nx2-"] .fn::after{animation:none!important}}
+
+/* ================= SHOP v2 — WALLPAPER STYLES ================= */
+.lb li.hw2{position:relative;isolation:isolate;overflow:hidden;background:var(--sheet)}
+.hw2>.w2img{position:absolute;inset:0;z-index:-1;background:var(--wall) center/cover no-repeat;font-style:normal}
+.hw2>*:not(.w2img):not(.w2ov):not(.f2){position:relative}
+.hw2>.w2ov{position:absolute;inset:0;z-index:-1;pointer-events:none;font-style:normal}
+/* A — Ken Burns: slow drift + zoom, soft dark fade on the left behind the text */
+.hw2-kb>.w2img{inset:-8%;animation:w2kb 18s ease-in-out infinite alternate}
+@keyframes w2kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-4%,2%)}}
+.hw2-kb>.w2ov{background:linear-gradient(90deg,rgba(15,23,42,.62),rgba(15,23,42,.25) 55%,transparent)}
+.hw2-kb .fn,.hw2-kb .stat,.hw2-kb .pts,.hw2-kb::before{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}.hw2-kb .nick{color:#bef264!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+/* B — Glass: bright picture, frosted glass plate under the name */
+.hw2-glass .nm{padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4);box-shadow:0 2px 10px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.8)}
+.hw2-glass .pts{padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-theme=dark] .hw2-glass .nm,html[data-theme=dark] .hw2-glass .pts{background:rgba(15,23,42,.5)}
+/* C — Cinema: full bleed, vignette, a light flare sweeping over the picture */
+.hw2-cine>.w2ov{background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.3) 50%,transparent 60%) 0 0/250% 100%,radial-gradient(ellipse at 60% 50%,transparent 40%,rgba(0,0,0,.55) 100%),linear-gradient(90deg,rgba(0,0,0,.45),transparent 50%);animation:w2fl 6s ease-in-out infinite}
+@keyframes w2fl{0%,35%{background-position:100% 0,0 0,0 0}75%,100%{background-position:-50% 0,0 0,0 0}}
+.hw2-cine .fn,.hw2-cine .stat,.hw2-cine .pts,.hw2-cine::before{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.7)}.hw2-cine .nick{color:#fde68a!important}
+.zdtab p{margin:6px 0;line-height:1.45}

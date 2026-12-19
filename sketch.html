@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zerdeli · эскизы магазина v2</title>
+<link rel="stylesheet" href="css/site.css?v=1"><link rel="stylesheet" href="css/shop2.css?v=1">
+<style>
+body{padding:14px;max-width:760px;margin:0 auto}
+.sk h1{font:900 24px Montserrat,sans-serif;margin:6px 0}
+.sk h2{font:800 19px Montserrat,sans-serif;margin:26px 0 6px}
+.sk .note{color:var(--mute);font-size:14px;margin:0 0 10px}
+.it{margin:0 0 26px}
+.it .cap{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px}
+.it .cap b{font-size:16px}.it .cap .pr{font-weight:800;color:#b45309}.it .cap .ex{font-weight:900;color:#7c3aed}
+.it .ds{font-size:13px;color:var(--mute);margin:-6px 0 12px;line-height:1.4}
+.sk .lb{margin:0;padding:0 14px}
+.sk .lb li{counter-increment:none}
+.sk .lb li::before{content:"1"}
+.wl2{background:var(--sheet)}
+.thm{position:fixed;right:12px;top:12px;z-index:99}
+</style></head><body class="sk">
+<button class="btn sm thm" id="thm">🌙 / ☀️</button>
+<h1>🛍️ Магазин v2 — эскизы</h1>
+<p class="note">Это только эскизы, на сайте пока ничего не поменялось. Напишите номера: что оставить, что переделать и как.</p>
+<div id="g"></div>
+<script type="module">
+import {G2DEFS,FX2,fx2Html,NX2,AX2,ax2Wrap} from "./js/shop2.js?v=2";
+document.body.insertAdjacentHTML("afterbegin",G2DEFS);
+const NM={mint:"Мята",sky:"Небо",sunset:"Закат",neon:"Неон",candy:"Леденец",ice:"Лёд",lava:"Лава",emerald:"Изумруд",rgb:"RGB",gold:"Золото",diamond:"Бриллиант",cosmos:"Космос",phoenix:"Феникс",holo:"Голограмма",void:"Чёрная дыра"};
+const DS={mint:"Двойная мятная линия, в углах веточки с листьями, которые покачиваются, на листе блестит капля росы, мелкие искры.",
+sky:"Небесная рамка, в углу солнце с крутящимися лучами, по верху плывут облака, снизу мягкое голубое свечение.",
+sunset:"Тёплый закат: солнце садится за край, над рамкой летят три птицы и машут крыльями, снизу тёплое свечение.",
+neon:"Настоящая неоновая трубка на металлических креплениях: светится, иногда мигает, отсвечивает на «пол», по трубке пробегает искра.",
+candy:"Полосатый леденец, полоски медленно бегут, в углах завёрнутые конфеты покачиваются, глянцевый блик, цветная посыпка.",
+ice:"Морозная рамка: сверху висят блестящие сосульки (с одной капает капля), в углах крутятся снежинки, иней и холодный блик.",
+lava:"Чёрный базальт с раскалёнными трещинами, по которым течёт лава, внизу лопаются пузыри, вверх летят угольки, пышет жаром.",
+emerald:"Тонкая золотая оправа со вставкой изумруда, огранённые изумруды в золотых гнёздах по углам и большой сверху, блики.",
+rgb:"Игровая RGB-подсветка бежит по кругу, в углах HUD-скобки, светящиеся дорожки микросхем, по ним бежит импульс.",
+gold:"Тяжёлая золотая рамка с гравировкой, резные завитки по углам, сверху корона с рубином и изумрудами, по золоту пробегает блеск.",
+diamond:"Платиновая оправа с маленькими бриллиантами, сверху парит большой бриллиант и разбрасывает радужный свет, звёздочки.",
+cosmos:"Туманность со звёздами, по кругу летает комета, в углу планета с кольцом и луной, мимо пролетает спутник.",
+phoenix:"Живой огонь по рамке, по бокам машут крылья из огненных перьев, сверху огненный гребень, летят искры.",
+holo:"Голографическая фольга переливается, бегут строки развёртки, иногда «глитч»-сбой, голографическая метка ZERDROP.",
+void:"Тёмная рамка, сбоку крутится аккреционный диск чёрной дыры и затягивает свет рамки, звёзды улетают в дыру."};
+const row=(i,k)=>`<ol class="lb"><li class="hf2"><span class="av" style="background:${["#7aa33a","#a855f7","#ea580c","#0ea5e9"][i%4]}">${"АДЕМ"[i%4]}</span><span class="nm"><b class="fn">${["Алима","Дарын","Ернур","Мансұр"][i%4]}</b><span class="sub"><span class="nick">@student</span></span><span class="stat">6/1 A-1</span></span><span class="pts">${[120,87,64,41][i%4]}</span>${fx2Html(k)}</li></ol>`;
+let h=`<h2>🖼️ Рамки строки</h2>`;let n=0;
+for(const k in FX2){n++;const f=FX2[k];h+=`<div class="it"><div class="cap"><b>${n}. ${NM[k]}</b>${f.ex?`<span class="ex">✨ только из ZerDrop</span>`:`<span class="pr">${f.p} ZP</span>`}</div><p class="ds">${DS[k]}</p>${row(n,k)}</div>`}
+document.getElementById("g").innerHTML=h;
+const NN={red:"Рубин",blue:"Сапфир",purple:"Аметист",gold:"Золото",ocean:"Океан",sunset:"Закат",fire:"Огонь",ice:"Лёд",rainbow:"Радуга",galaxy:"Галактика",diamond:"Бриллиант",chrome:"Хром",plasma:"Плазма"};
+const ND={red:"Глянцевый рубиново-красный с бликом сверху и тёмной кромкой.",blue:"Глянцевый сапфирово-синий с бликом и кромкой.",purple:"Глянцевый аметист с бликом и кромкой.",gold:"Металлическое золото с гравированной тенью, по буквам бежит блеск, у конца имени вспыхивает звезда.",
+ocean:"Буквы-вода переливаются волной, под именем бегут маленькие волны.",sunset:"Градиент закатного неба сверху вниз, под именем светится полоска горизонта.",fire:"Буквы горят снизу вверх, светятся, над именем взлетают искры.",
+ice:"Ледяные буквы с бегущим холодным бликом, под именем висят маленькие сосульки.",rainbow:"Радуга течёт по буквам, у имени мигает цветная звёздочка.",galaxy:"Внутри букв звёздное небо и туманность, звёзды медленно плывут, рядом мерцает звезда.",
+diamond:"Платиновые буквы с радужным бриллиантовым бликом, по краям вспыхивают две искры.",chrome:"Зеркальный хром с отражением и бегущим бликом.",plasma:"Электрическая плазма переливается, иногда мигает, рядом пробегает молния."};
+const AN={glow:"Сияние",ring:"Кольцо",hearts:"Сердечки",snow:"Снег",sparkle:"Звёздочки",fire:"Огонь",bolt:"Молнии",halo:"Нимб",orbit:"Планеты",aurora:"Аврора",crystal:"Кристалл"};
+const AD={glow:"Двойное мягкое сияние «дышит», вверх поднимаются огоньки.",ring:"Наклонное радужное кольцо как у Сатурна: проходит и перед аватаркой, и за ней, по кольцу катится маленькая луна.",hearts:"Глянцевые сердечки разных цветов всплывают и покачиваются, сзади розовая пульсирующая волна.",
+snow:"На аватарке лежит снежная шапка, падают снежинки разного размера, морозная кромка.",sparkle:"Вокруг мерцают золотые звёзды, медленно вращается кольцо из звёздной пыли.",fire:"Языки настоящего пламени охватывают аву снизу, летят искры, жар.",
+bolt:"Электрические дуги бегают вокруг авы, синее свечение, вспышки.",halo:"Над головой парит объёмный золотой нимб, сзади вращаются лучи света, падают белые пёрышки.",orbit:"Две планеты на наклонных орбитах пролетают перед аватаркой и за ней, вокруг звёзды.",
+aurora:"Сзади колышутся занавесы северного сияния, мерцают звёзды.",crystal:"Вокруг авы растут ледяные кристаллы и переливаются, искры."};
+let n2=0;h=`<h2>🎨 Цвет ника</h2>`;
+for(const k in NX2){n2++;const f=NX2[k];h+=`<div class="it"><div class="cap"><b>${n2}. ${NN[k]}</b>${f.ex?`<span class="ex">✨ только из ZerDrop</span>`:`<span class="pr">${f.p} ZP</span>`}</div><p class="ds">${ND[k]}</p><ol class="lb"><li class="nx2-${k}"><span class="av" style="background:#7aa33a">А</span><span class="nm"><b class="fn">Алима Серікқызы</b><span class="sub"><span class="nick">@alima</span></span></span><span class="pts">120</span></li></ol></div>`}
+let n3=0;h+=`<h2>✨ Эффект на аве</h2>`;
+for(const k in AX2){n3++;const f=AX2[k];h+=`<div class="it"><div class="cap"><b>${n3}. ${AN[k]}</b>${f.ex?`<span class="ex">✨ только из ZerDrop</span>`:`<span class="pr">${f.p} ZP</span>`}</div><p class="ds">${AD[k]}</p><ol class="lb"><li>${ax2Wrap(k,`<span class="av" style="background:#a855f7">Д</span>`)}<span class="nm"><b class="fn">Дарын</b><span class="sub"><span class="nick">@daryn</span></span></span><span class="pts">87</span></li></ol></div>`}
+h+=`<h2>🖼️ Как показывать фон (обои)</h2><p class="note">Сейчас фон просто лежит под строкой. Предлагаю три варианта, выберите один:</p>`;
+const W=["kb","glass","cine"],WN={kb:"А. «Камера»: картинка медленно плывёт и приближается, слева мягкое затемнение под текст",glass:"Б. «Стекло»: картинка яркая, под именем матовая стеклянная плашка",cine:"В. «Кино»: картинка во всю строку, виньетка по краям, сверху пробегает блик"};
+W.forEach((k,i)=>{h+=`<div class="it"><div class="cap"><b>${WN[k]}</b><span class="pr">50 ZP</span></div><ol class="lb"><li class="hw2 hw2-${k}" style="--wall:url(../img/sk_wall.jpg)"><i class="w2img"></i><i class="w2ov"></i><span class="av" style="background:#0ea5e9">М</span><span class="nm"><b class="fn">Мансұр</b><span class="sub"><span class="nick">@mansur</span></span><span class="stat">6/1 A-2</span></span><span class="pts">74</span></li></ol></div>`});
+h+=`<h2>🎁 Что выпадает в ZerDrop</h2><div class="sheet zdtab">
+<p><b style="color:#22c55e">Rare · 50%</b> — 1 или 2 ZP · вещь из магазина до 100 ZP на 1–2 дня · пропуск задачи дня без потери ZP</p>
+<p><b style="color:#3b82f6">Super Rare · 28%</b> — 3 или 5 ZP · щит дуэли (поражение не отнимает ZP) · вещь за 200–300 ZP на 1–2 дня</p>
+<p><b style="color:#a855f7">Epic · 15%</b> — 8 или 10 ZP (чаще всего) · подарить до 20 своих ZP другу · эффект на аву или цвет ника на неделю · значок за 100–200 ZP навсегда</p>
+<p><b style="color:#ef4444">Mythic · 5%</b> — 15 или 20 ZP · рамка или значок за 500–700 ZP на неделю · эксклюзив на неделю</p>
+<p><b style="color:#f59e0b">Legendary · 2%</b> — 30, 40 или 50 ZP · эксклюзив навсегда: рамки Голограмма / Чёрная дыра, ник Хром / Плазма, эффекты Аврора / Кристалл</p></div>`;
+document.getElementById("g").insertAdjacentHTML("beforeend",h);
+document.getElementById("thm").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"":"dark"};
+</script></body></html>
