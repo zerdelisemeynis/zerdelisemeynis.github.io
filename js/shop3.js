@@ -79,8 +79,9 @@ const RL={sky:`<i class="cl a"></i><i class="cl b"></i>`,sunset:`<i class="sun">
  void:`<i class="swirl"></i>`};
 export const RX={};
 export function rowHtml3(k,{rank=1,av,name,nick,stat,pts,wall}){
- const f=S3[k]||(globalThis.DS3||{})[k];
- return `<li class="s3 s3-${k}${wall?" w3":""}${f.rx?" rx-"+f.rx:""}"${wall?` style="--wall:url(${wall})"`:""}><i class="bg3">${f.row||RL[k]||""}<i class="gl3"></i></i><span class="rk3">${rank}</span><span class="aw3">${av}${f.dec()}</span><span class="nm"><b class="fn">${name}</b><span class="sub"><span class="nick">${nick}</span></span><span class="stat">${stat}</span></span><span class="pts">${pts}</span></li>`}
+ const f=S3[k]||(globalThis.DS3||{})[k],K=(globalThis.SK4||{})[k];
+ const st=[wall?`--wall:url(${wall})`:"",K?`--pd:${K.pad}`:""].filter(Boolean).join(";");
+ return `<li class="s3 s3-${k}${wall?" w3":""}${f.rx?" rx-"+f.rx:""}${K?" k4":""}"${K?` data-k4="${k}"`:""}${st?` style='${st}'`:""}><i class="bg3">${f.row||RL[k]||""}<i class="gl3"></i></i><span class="rk3">${rank}</span><span class="aw3">${av}${f.dec()}</span><span class="nm"><b class="fn">${name}</b><span class="sub"><span class="nick">${nick}</span></span><span class="stat">${stat}</span></span><span class="pts">${pts}</span></li>`}
 
 /* ===== v3.1 — detailed full-ring frames for the shop sets ===== */
 const around=(n,f,a0=0)=>[...Array(n)].map((_,i)=>f(a0+i*360/n,i)).join("");

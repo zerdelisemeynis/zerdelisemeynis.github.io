@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zerdeli · эскизы магазина v3</title>
-<link rel="stylesheet" href="css/site.css?v=1797697024"><link rel="stylesheet" href="css/shop3.css?v=1797697024">
+<link rel="stylesheet" href="css/site.css?v=1797697849"><link rel="stylesheet" href="css/shop3.css?v=1797697849">
 <style>
 body{padding:14px 14px 60px;max-width:760px;margin:0 auto}
 .sk h1{font:900 24px Montserrat,sans-serif;margin:6px 0}
@@ -16,11 +16,12 @@ body{padding:14px 14px 60px;max-width:760px;margin:0 auto}
 .zdtab p{margin:6px 0;line-height:1.45}
 </style></head><body class="sk">
 <div class="hdr"><h1>🛍️ Магазин v3.1</h1><button class="btn sm" id="thm">🌙 / ☀️</button></div>
-<p class="note">13 комплектов в магазине за ZP и 40 комплектов, которые выпадают только из ZerDrop. У каждого комплекта своя строка, украшение на аве, цвет ника и реакция авы: она парит, дрожит, глючит, покрывается инеем, бьётся как сердце. Ничего не закрывает аву, ник и баллы. На сайте пока ничего не поменялось.</p>
+<p class="note">Комплекты магазина теперь — объёмные предметы: облако, каменная плита с лавой, ледяная глыба, золотая табличка, неоновая вывеска и т. д. Коллекция ZerDrop пока в прежнем виде, её сделаю так же после одобрения. 13 комплектов в магазине за ZP и 40 комплектов, которые выпадают только из ZerDrop. У каждого комплекта своя строка, украшение на аве, цвет ника и реакция авы: она парит, дрожит, глючит, покрывается инеем, бьётся как сердце. Ничего не закрывает аву, ник и баллы. На сайте пока ничего не поменялось.</p>
 <div id="g"></div>
 <script type="module">
-import {DS3,TIER} from "./js/drops3.js?v=1797697024";
-import {S3,rowHtml3} from "./js/shop3.js?v=1797697024";
+import {SK4,mountSkins} from "./js/skins4.js?v=1797697849";
+import {DS3,TIER} from "./js/drops3.js?v=1797697849";
+import {S3,rowHtml3} from "./js/shop3.js?v=1797697849";
 const C=["#7aa33a","#a855f7","#ea580c","#0ea5e9"],N=["Алима","Дарын","Ернур","Мансұр"],P=[120,87,64,41];
 let h="",n=0;
 for(const k in S3){if(k==="holo"||k==="void")continue;const f=S3[k],i=n++%4;
@@ -35,7 +36,7 @@ h+=`<h2>🎁 Что выпадает в ZerDrop</h2><div class="sheet zdtab">
 <p><b style="color:#a855f7">Epic · 15%</b> — 8 или 10 ZP · подарить ZP другу · комплект на неделю · значок за 100–200 ZP навсегда</p>
 <p><b style="color:#ef4444">Mythic · 5%</b> — 15 или 20 ZP · комплект за 550–800 ZP или значок на неделю · эксклюзив на неделю</p>
 <p><b style="color:#f59e0b">Legendary · 2%</b> — 30, 40 или 50 ZP · эксклюзив навсегда: Голограмма или Чёрная дыра</p></div>`;
-document.getElementById("g").innerHTML=h;
+document.getElementById("g").innerHTML=h;mountSkins();
 const r=document.documentElement;try{r.dataset.theme=localStorage.sk3||"light"}catch(e){}
 document.getElementById("thm").onclick=()=>{r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.sk3=r.dataset.theme}catch(e){}};
 </script></body></html>
