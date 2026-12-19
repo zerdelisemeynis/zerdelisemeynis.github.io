@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797700444";
-import {T} from "./i18n.js?v=1797700444";
-import {S3,RL} from "./shop3.js?v=1797700444";
-import {DS3} from "./drops3.js?v=1797700444";
-import {SK4,mountSkins} from "./skins4.js?v=1797700444";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797700615";
+import {T} from "./i18n.js?v=1797700615";
+import {S3,RL} from "./shop3.js?v=1797700615";
+import {DS3} from "./drops3.js?v=1797700615";
+import {SK4,mountSkins} from "./skins4.js?v=1797700615";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});

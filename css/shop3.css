@@ -274,18 +274,18 @@ html[data-theme=dark] .s3-diamond{--wt:15,23,42}html[data-theme=dark] .s3-holo{-
 .pvlb li.k4{margin:14px 6px 18px}
 
 /* ================= compact rating rows (19.12) ================= */
-.lb li{padding:6px 10px!important;gap:8px;min-height:0}
-.lb li .av:not(.xl){width:40px;height:40px;font-size:14px}
-.lb .nm{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:0;min-width:0}
-.lb .nm .fn{order:1;font-size:15px;line-height:1.25;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb li{padding:10px 12px!important;gap:10px;min-height:0}
+.lb li .av:not(.xl){width:44px;height:44px;font-size:15px}
+.lb .nm{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:2px;min-width:0}
+.lb .nm .fn{order:1;font-size:16px;line-height:1.3;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb .nm .sub{display:contents}
-.lb .nm .ico{order:2;zoom:.68;line-height:1;margin:0}
+.lb .nm .ico{order:2;zoom:.78;line-height:1;margin:0}
 .lb .nm::after{content:"";order:3;flex-basis:100%;height:0}
-.lb .nm .nick{order:4;font-size:12px;line-height:1.3;min-width:0;flex:0 1 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lb .nm .stat{order:5;flex:none;font-size:12px;line-height:1.3;white-space:nowrap}
+.lb .nm .nick{order:4;font-size:13px;line-height:1.35;min-width:0;flex:0 1 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .nm .stat{order:5;flex:none;font-size:13px;line-height:1.35;white-space:nowrap}
 .lb .nm .sub:has(.nick)~.stat::before{content:"· "}
-.lb li>.pts{font-size:18px}
-.lb li>.lbf{zoom:.85}
+.lb li>.pts{font-size:20px}
+.lb li>.lbf{zoom:.92}
 .tdl li{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line,#e5e7eb)}
 .tdch{display:flex;flex-wrap:wrap;gap:5px}
 .tdc{font-size:12px;padding:3px 8px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
