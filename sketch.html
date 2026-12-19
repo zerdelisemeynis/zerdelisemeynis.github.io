@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zerdeli · эскизы магазина v3</title>
-<link rel="stylesheet" href="css/site.css?v=1797696322"><link rel="stylesheet" href="css/shop3.css?v=1797696322">
+<link rel="stylesheet" href="css/site.css?v=1797697024"><link rel="stylesheet" href="css/shop3.css?v=1797697024">
 <style>
 body{padding:14px 14px 60px;max-width:760px;margin:0 auto}
 .sk h1{font:900 24px Montserrat,sans-serif;margin:6px 0}
@@ -15,15 +15,18 @@ body{padding:14px 14px 60px;max-width:760px;margin:0 auto}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .zdtab p{margin:6px 0;line-height:1.45}
 </style></head><body class="sk">
-<div class="hdr"><h1>🛍️ Магазин v3</h1><button class="btn sm" id="thm">🌙 / ☀️</button></div>
-<p class="note">Каждая вещь теперь — один комплект: строка, украшение на аве и цвет ника сделаны вместе. Ничего не вылезает за строку и не закрывает аву, ник и баллы. На сайте пока ничего не поменялось. Напишите номера: что оставить, что переделать.</p>
+<div class="hdr"><h1>🛍️ Магазин v3.1</h1><button class="btn sm" id="thm">🌙 / ☀️</button></div>
+<p class="note">13 комплектов в магазине за ZP и 40 комплектов, которые выпадают только из ZerDrop. У каждого комплекта своя строка, украшение на аве, цвет ника и реакция авы: она парит, дрожит, глючит, покрывается инеем, бьётся как сердце. Ничего не закрывает аву, ник и баллы. На сайте пока ничего не поменялось.</p>
 <div id="g"></div>
 <script type="module">
-import {S3,rowHtml3} from "./js/shop3.js?v=1797696322";
+import {DS3,TIER} from "./js/drops3.js?v=1797697024";
+import {S3,rowHtml3} from "./js/shop3.js?v=1797697024";
 const C=["#7aa33a","#a855f7","#ea580c","#0ea5e9"],N=["Алима","Дарын","Ернур","Мансұр"],P=[120,87,64,41];
 let h="",n=0;
-for(const k in S3){const f=S3[k],i=n++%4;
+for(const k in S3){if(k==="holo"||k==="void")continue;const f=S3[k],i=n++%4;
  h+=`<div class="it"><div class="cap"><b>${n}. ${f.n}</b>${f.ex?`<span class="ex">✨ только из ZerDrop</span>`:`<span class="pr">${f.p} ZP</span>`}</div><p class="ds">${f.d}</p><ol class="lb">${rowHtml3(k,{rank:n,av:`<span class="av" style="background:${C[i]}">${N[i][0]}</span>`,name:N[i],nick:"@student",stat:"6/1 A-1",pts:P[i]})}</ol></div>`}
+h+=`<h2>🎁 Коллекция ZerDrop — 40 комплектов</h2><p class="note">Эти комплекты нельзя купить за ZP, они только выпадают из дропов и остаются навсегда. Чем выше редкость дропа, тем круче комплект.</p>`;n=0;
+for(const k in DS3){const f=DS3[k],i=n++%4,[tn,tc]=TIER[f.t];h+=`<div class="it"><div class="cap"><b>${n}. ${f.n}</b><span style="font-weight:900;color:${tc}">${tn}</span></div><p class="ds">${f.d}</p><ol class="lb">${rowHtml3(k,{rank:n,av:`<span class="av" style="background:${C[i]}">${N[i][0]}</span>`,name:N[i],nick:"@student",stat:"6/1 A-1",pts:P[i]})}</ol></div>`}
 h+=`<h2>🖼️ Если поставить свой фон</h2><p class="note">Фото ложится под строку. Слева цвет комплекта мягко закрывает фото, чтобы ник читался, справа фото видно. Рамка, украшение на аве, цвет ника и эффекты (лепестки, искры, звёзды, облака) остаются сверху.</p>`;
 n=0;for(const k in S3){const f=S3[k],i=n++%4;h+=`<div class="it"><div class="cap"><b>${n}. ${f.n} + фон</b></div><ol class="lb">${rowHtml3(k,{rank:n,av:`<span class="av" style="background:${C[i]}">${N[i][0]}</span>`,name:N[i],nick:"@student",stat:"6/1 A-1",pts:P[i],wall:"/img/sk_wall.jpg"})}</ol></div>`}
 h+=`<h2>🎁 Что выпадает в ZerDrop</h2><div class="sheet zdtab">
