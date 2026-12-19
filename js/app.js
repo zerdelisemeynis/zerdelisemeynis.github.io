@@ -1,7 +1,12 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797698289";
-import {T} from "./i18n.js?v=1797698289";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797698719";
+import {T} from "./i18n.js?v=1797698719";
+import {S3,RL} from "./shop3.js?v=1797698719";
+import {DS3} from "./drops3.js?v=1797698719";
+import {SK4,mountSkins} from "./skins4.js?v=1797698719";
 
+/* draw 3D row skins whenever rows with a skin appear */
+new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
@@ -143,7 +148,7 @@ function renderLB(){
   const rows=Object.entries(leaders).filter(([u,l])=>l.name&&(lbMine?l.group===profile.group:(()=>{if(l.group===profile.group)return true;const mg=gradeRaw(groups[profile.group]);if(!mg)return true;if(groups[l.group]==null)return false;const g=gradeRaw(groups[l.group]);return g===mg||g===0})())).map(([u,l])=>({u,l,p:u===me.uid?ptsOf(myCorrect(),l.bonus,myDz(),myFm()):lp(l)}));
   if(!rows.some(r=>r.u===me.uid))rows.push({u:me.uid,l:{...(leaders[me.uid]||{}),name:profile.name,group:profile.group},p:ptsOf(myCorrect(),(leaders[me.uid]||{}).bonus,myDz(),myFm())});
   rows.sort((a,b)=>b.p-a.p||String(a.l.name).localeCompare(String(b.l.name)));
-  $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}${wallOf(r.l)?" hasw":""}${rowCls(r.l)}"${wallAttr(r.l)} data-pf="${esc(r.u)}" tabindex="0" role="button">${avK(r.l,avHtml(r.l,r.l.name,r.u))}<span class="nm"><b class="fn">${esc(r.l.name)}</b>${icoHtml(r.l)||nickOf(r.l)?`<span class="sub">${icoHtml(r.l)}${nickOf(r.l)?`<span class="nick">@${esc(nickOf(r.l))}</span>`:""}</span>`:""}${lbMine?"":`<span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span>${fireHtml(fireOf(r.u,r.l))}<span class="pts">${r.p}</span>${rowHtml(r.l)}</li>`).join("");
+  $("lbList").innerHTML=rows.map(r=>`<li class="${r.u===me.uid?"mine":""}${hwCls(r.l)}${rowCls(r.l)}"${wallAttr(r.l)}${setAttr(r.l)} data-pf="${esc(r.u)}" tabindex="0" role="button">${avK(r.l,avHtml(r.l,r.l.name,r.u))}<span class="nm"><b class="fn">${esc(r.l.name)}</b>${icoHtml(r.l)||nickOf(r.l)?`<span class="sub">${icoHtml(r.l)}${nickOf(r.l)?`<span class="nick">@${esc(nickOf(r.l))}</span>`:""}</span>`:""}${lbMine?"":`<span class="stat">${esc(groups[r.l.group]||"")}</span>`}</span>${fireHtml(fireOf(r.u,r.l))}<span class="pts">${r.p}</span>${rowHtml(r.l)}</li>`).join("");
 }
 $("rkMine").onclick=()=>{lbMine=true;renderLB()};$("rkAll").onclick=async()=>{lbMine=false;await loadAllGroups();renderLB()};
 async function loadAllGroups(){try{const s=await getDocs(collection(db,"groups"));s.docs.forEach(d=>{groups[d.id]=d.data().name;GG[d.id]=d.data().grade})}catch(e){}}
@@ -619,19 +624,28 @@ const EMB={"👻":"bghost","☃️":"bsnow","🐈‍⬛":"bcat","🗿":"bmoai","
 const WALL_PRICE=50;
 const ROWC={"🚀":"bomby","❤️‍🔥":"hearty","☃️":"snowy",AURA:"auray",SIGMA:"sigmy",LEGEND:"legy","👻":"ghosty","🌬️":"windy","🔥":"fiery","🐈‍⬛":"catty","⚡":"zappy","👑":"royal","🐲":"draggy"};
 const ACROWN='<i class="acrown">'+img3("👑")+'</i>';
-const avK=(l,html)=>{const cr=l&&iconOk(l.icon)&&al(l.icon)==="👑",a=aeOf(l);return cr||a?`<span class="avw${a?" ae ae-"+a:""}">${a?AEFX:""}${html}${cr?ACROWN:""}</span>`:html};
+const avK=(l,html)=>{const cr=l&&iconOk(l.icon)&&al(l.icon)==="👑",a=aeOf(l),S=setOf(l);if(S)return `<span class="aw3">${html}${SETF(S).dec()}${cr?ACROWN:""}</span>`;return cr||a?`<span class="avw${a?" ae ae-"+a:""}">${a?AEFX:""}${html}${cr?ACROWN:""}</span>`:html};
 const NCOL=[["red",60],["blue",60],["purple",80],["gold",150],["ocean",200],["sunset",250],["fire",400],["ice",450],["rainbow",600],["galaxy",800],["diamond",1000]];
 const AEFS=[["glow",80],["ring",150],["hearts",250],["snow",300],["sparkle",400],["fire",550],["bolt",700],["halo",900],["orbit",1100]];
 const NCP={...Object.fromEntries(NCOL),chrome:1e9,plasma:1e9},AEP={...Object.fromEntries(AEFS),aurora:1e9,crystal:1e9};
 const ncOf=l=>l&&typeof l.nc==="string"&&NCP[l.nc]?l.nc:"",aeOf=l=>l&&typeof l.ae==="string"&&AEP[l.ae]?l.ae:"";
 const AEFX='<i class="aef">'+[1,2,3,4,5,6,7,8].map(k=>`<i class="a${k}"></i>`).join("")+'</i>';
 const FRAMES=[["mint",70],["sky",100],["sunset",150],["neon",200],["candy",280],["ice",350],["lava",450],["emerald",550],["rgb",650],["gold",800],["diamond",1000],["cosmos",1200],["phoenix",1500]];
-const FRP={...Object.fromEntries(FRAMES),holo:1e9,void:1e9};const frOf=l=>l&&typeof l.frame==="string"&&FRP[l.frame]?l.frame:"";
+const FRP={...Object.fromEntries(FRAMES),holo:1e9,void:1e9,...Object.fromEntries(Object.keys(DS3).map(k=>[k,1e9]))};
+/* v3 sets: the frame field holds a set (row + avatar decoration + name colour + avatar reaction) */
+const SETK=k=>k==="candy"?"sakura":k,SETF=k=>k?S3[SETK(k)]||DS3[k]:null;
+const NM3K={mint:"Жалбыз",sky:"Бұлттар",sunset:"Күн бату",neon:"Неон",candy:"Сакура",ice:"Мұз",lava:"Лава",emerald:"Зүмірет",rgb:"RGB",gold:"Алтын",diamond:"Гауһар",cosmos:"Ғарыш",phoenix:"Феникс",
+ lime:"Лайм",gummy:"Мармелад",ocean:"Мұхит",lavender:"Лаванда",coffee:"Кофе",icecream:"Балмұздақ",melon:"Қарбыз",kitty:"Мысық",nightcl:"Түн",luck:"Сәттілік",thunder:"Найзағай",love:"Жүректер",music:"Музыка",snowfall:"Қар",autumn:"Күз",butterfly:"Көбелектер",soap:"Көпіршіктер",jungle:"Джунгли",party:"Мереке",pixel:"Пиксель",
+ angel:"Періште",demon:"Жын",matrix:"Хакер",amethyst:"Аметист",deepsea:"Тереңдік",storm:"Дауыл",rainbowg:"Асыл тастар",jade:"Нефрит",shooting:"Жұлдыз жауу",aurora:"Аврора",royal:"Патшалық",plasma:"Плазма",galaxy:"Галактика",frostking:"Мұз патшасы",sun:"Күн",pearl:"Інжу",holo:"Голограмма",void:"Қара құрдым",cyber:"Кибер",nova:"Супернова"};
+const setName=k=>{const f=SETF(k);return lang==="kz"?(NM3K[k]||(f&&f.n)||k):(k==="candy"?"Сакура":k==="sky"?"Облака":(f&&f.n)||k)};
+const setOf=l=>{const f=frOf(l);return f&&SETF(f)?f:""};
+const hwCls=l=>wallOf(l)?(setOf(l)?" w3":" hasw"):"";
+const setAttr=l=>{const f=setOf(l),K=f&&SK4[SETK(f)];return K?` data-k4="${SETK(f)}"`:""};const frOf=l=>l&&typeof l.frame==="string"&&FRP[l.frame]?l.frame:"";
 const FRD='<i class="frd">'+["k1","k2","k3","k4","k5","k6","k7","p1","p2","p3","p4","p5","p6","p7","p8"].map(c=>`<i class="${c}"></i>`).join("")+'</i>';
 const frHtml=l=>frOf(l)?'<i class="frm"></i>'+FRD:"";
-const rowCls=l=>{const c=l&&iconOk(l.icon)&&ROWC[al(l.icon)],f=frOf(l);return (c?" fx "+c:"")+(f?" hasfr fr-"+f:"")+(ncOf(l)?" nc-"+ncOf(l):"")};
+const rowCls=l=>{const c=l&&iconOk(l.icon)&&ROWC[al(l.icon)],f=frOf(l),S=setOf(l);if(S){const F=SETF(S),k=SETK(S);return (c?" fx "+c:"")+" s3 lv s3-"+k+(F.rx?" rx-"+F.rx:"")+(SK4[k]?" k4":"")}return (c?" fx "+c:"")+(f?" hasfr fr-"+f:"")+(ncOf(l)?" nc-"+ncOf(l):"")};
 const DFIRE='<i class="ff" style="left:-3.0%;--s:25px;--d:0.41s;--o:0.20s"></i><i class="ff" style="left:0.4%;--s:15px;--d:0.29s;--o:0.03s"></i><i class="ff" style="left:5.2%;--s:13px;--d:0.24s;--o:0.21s"></i><i class="ff" style="left:9.2%;--s:28px;--d:0.23s;--o:0.28s"></i><i class="ff" style="left:15.6%;--s:13px;--d:0.34s;--o:0.20s"></i><i class="ff" style="left:22.0%;--s:13px;--d:0.33s;--o:0.07s"></i><i class="ff" style="left:26.6%;--s:15px;--d:0.33s;--o:0.28s"></i><i class="ff" style="left:32.0%;--s:15px;--d:0.34s;--o:0.32s"></i><i class="ff" style="left:36.4%;--s:15px;--d:0.33s;--o:0.31s"></i><i class="ff" style="left:41.3%;--s:28px;--d:0.38s;--o:0.23s"></i><i class="ff" style="left:47.5%;--s:25px;--d:0.28s;--o:0.40s"></i><i class="ff" style="left:53.0%;--s:19px;--d:0.24s;--o:0.15s"></i><i class="ff" style="left:57.9%;--s:25px;--d:0.37s;--o:0.14s"></i><i class="ff" style="left:64.3%;--s:15px;--d:0.32s;--o:0.08s"></i><i class="ff" style="left:68.6%;--s:31px;--d:0.30s;--o:0.48s"></i><i class="ff" style="left:72.1%;--s:25px;--d:0.29s;--o:0.18s"></i><i class="ff" style="left:76.9%;--s:31px;--d:0.23s;--o:0.05s"></i><i class="ff" style="left:81.0%;--s:15px;--d:0.23s;--o:0.35s"></i><i class="ff" style="left:86.3%;--s:31px;--d:0.28s;--o:0.19s"></i><i class="ff" style="left:91.8%;--s:13px;--d:0.41s;--o:0.18s"></i><i class="ff" style="left:97.0%;--s:31px;--d:0.23s;--o:0.38s"></i><i class="fsp" style="left:25.8%;--d:1.11s;--o:1.39s;--x:-12px;--z:4px"></i><i class="fsp" style="left:40.6%;--d:1.02s;--o:0.22s;--x:-2px;--z:3px"></i><i class="fsp" style="left:69.8%;--d:1.59s;--o:1.09s;--x:-3px;--z:3px"></i><i class="fsp" style="left:16.5%;--d:0.94s;--o:0.37s;--x:-7px;--z:4px"></i><i class="fsp" style="left:81.8%;--d:0.95s;--o:0.45s;--x:-10px;--z:3px"></i><i class="fsp" style="left:60.5%;--d:1.05s;--o:0.20s;--x:10px;--z:2px"></i><i class="fsp" style="left:45.8%;--d:1.50s;--o:1.52s;--x:5px;--z:4px"></i><i class="fsp" style="left:40.2%;--d:1.12s;--o:0.77s;--x:-3px;--z:3px"></i><i class="fsp" style="left:8.5%;--d:0.97s;--o:0.26s;--x:-4px;--z:2px"></i><i class="fsp" style="left:11.8%;--d:1.25s;--o:0.86s;--x:13px;--z:2px"></i><i class="fsp" style="left:8.8%;--d:0.97s;--o:0.60s;--x:4px;--z:3px"></i><i class="fsp" style="left:59.8%;--d:1.18s;--o:0.18s;--x:-0px;--z:4px"></i><i class="fsp" style="left:48.1%;--d:1.05s;--o:0.23s;--x:7px;--z:3px"></i><i class="fsp" style="left:47.9%;--d:1.35s;--o:0.83s;--x:-8px;--z:3px"></i><i class="fsp" style="left:16.1%;--d:1.23s;--o:0.04s;--x:1px;--z:2px"></i><i class="fsp" style="left:68.8%;--d:1.01s;--o:0.59s;--x:-9px;--z:3px"></i><i class="fsp" style="left:53.1%;--d:1.42s;--o:0.53s;--x:-8px;--z:3px"></i><i class="fsp" style="left:79.4%;--d:1.45s;--o:1.18s;--x:-8px;--z:4px"></i>',DSPK='<i class="dsp" style="--o:0.00s;--x:-13px;--y:-9px;--z:2px"></i><i class="dsp" style="--o:0.11s;--x:-7px;--y:1px;--z:2px"></i><i class="dsp" style="--o:0.22s;--x:-8px;--y:13px;--z:3px"></i><i class="dsp" style="--o:0.33s;--x:-7px;--y:7px;--z:3px"></i><i class="dsp" style="--o:0.44s;--x:-5px;--y:-1px;--z:2px"></i><i class="dsp" style="--o:0.55s;--x:-17px;--y:1px;--z:3px"></i><i class="dsp" style="--o:0.66s;--x:-15px;--y:5px;--z:4px"></i><i class="dsp" style="--o:0.77s;--x:-6px;--y:2px;--z:4px"></i>';
-const rowHtml=l=>frHtml(l)+rowHtml0(l);
+const rowHtml=l=>{const S=setOf(l);if(S){const F=SETF(S),k=SETK(S);return `<i class="bg3">${F.row||RL[k]||""}<i class="gl3"></i></i>`+rowHtml0(l)}return frHtml(l)+rowHtml0(l)};
 const rowHtml0=l=>{const i=l&&iconOk(l.icon)?al(l.icon):"";return i==="🚀"?'<i class="bplane"><img src="img/fx/plane.webp" alt="" draggable="false"><i class="btrail"></i></i><i class="bbomb"><img src="img/fx/bomb.webp" alt="" draggable="false"></i><i class="bflash"></i><i class="bboom"><i class="bring"></i><i class="bring r2"></i><i class="bfire"></i><img src="img/fx/boom.webp" alt="" draggable="false">'+[1,2,3,4,5,6,7,8].map(k=>`<i class="bdeb d${k}"></i>`).join("")+[1,2,3,4].map(k=>`<i class="bsmk s${k}"></i>`).join("")+'</i><i class="bscorch"></i>':i==="🐈‍⬛"?'<i class="walker">'+CATWALK+'</i>':i==="🐲"?'<i class="dburn e5f">'+DFIRE+'</i><i class="drain"></i><i class="dsteam"></i><i class="dfly"><span class="dimg">🐉</span>'+DSPK+'<i class="dbr"></i></i>':i==="⚡"?'<i class="zflash"></i>':i==="👻"?'<i class="gsweat"><i class="sw1">💦</i><i class="sw2">💧</i><i class="sw3">💧</i><i class="sw4">💧</i></i>':""};
 const wallOf=l=>l&&typeof l.wall==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(l.wall)&&l.wall.length<60000?l.wall:"";
 const wallAttr=l=>{const w=wallOf(l);return w?` style="--wall:url(&quot;${w}&quot;)"`:""};
@@ -685,7 +699,7 @@ function renderDrawer(){
   $("icList").innerHTML=`<button data-ic="" aria-pressed="${!iconOk(ml.icon)}" class="none">${esc(tr("iconNone"))}</button>`+ICONS.map(i=>`<button data-ic="${i}" aria-pressed="${ml.icon===i}">${i}</button>`).join("");
   const gifts=Array.isArray(ml.gifts)?ml.gifts:[];$("premList").innerHTML=PREM.map(([i,n])=>myPts>=n||gifts.includes(i)?`<button data-ic="${i}" class="prem${TXB[i]?" lim":""}${EMB[i]?" p"+EMB[i]:""}" aria-pressed="${al(ml.icon)===i}">${badge(i)}<small>${n}${n===1000?"+":""}</small></button>`:`<button class="prem locked${TXB[i]?" lim":""}" data-pv="${i}" aria-label="${esc(tr("premLock")(n))}"><span>${badge(i)}</span><small class="lk">🔒 ${n}${n===1000?"+":""} ZP</small></button>`).join("");
   pvRender(iconOk(ml.icon)?ml.icon:"");
-  {const fg=Array.isArray(ml.gifts)?ml.gifts:[],cur=frOf(ml);$("frList").innerHTML=`<button data-fr="" class="frb none" aria-pressed="${!cur}">${esc(tr("frNone"))}</button>`+FRAMES.map(([f,n])=>{const ok=myPts>=n||fg.includes("fr:"+f);return `<button class="frb${ok?"":" locked"}" ${ok?`data-fr="${f}"`:`data-frpv="${f}"`} aria-pressed="${cur===f}"><span class="frs hasfr fr-${f}"><i class="frm"></i>${FRD}<b>${esc(tr("fr_"+f))}</b></span><small>${ok?n:"🔒 "+n+" ZP"}</small></button>`}).join("");
+  {const fg=Array.isArray(ml.gifts)?ml.gifts:[],cur=frOf(ml);$("frList").innerHTML=`<button data-fr="" class="frb none" aria-pressed="${!cur}">${esc(tr("frNone"))}</button>`+FRAMES.map(([f,n])=>{const ok=myPts>=n||fg.includes("fr:"+f);return `<button class="frb${ok?"":" locked"}" ${ok?`data-fr="${f}"`:`data-frpv="${f}"`} aria-pressed="${cur===f}"><span class="frs3 s3-${SETK(f)}"><span class="aw3"><span class="av" style="background:#7aa33a">😎</span>${SETF(f).dec()}</span><b class="fn">${esc(setName(f))}</b></span><small>${ok?n:"🔒 "+n+" ZP"}</small></button>`}).join("");
    pvRender(iconOk(ml.icon)?ml.icon:"",0,cur,"frPrev")}
   shopRender("nc",ml,myPts);shopRender("ae",ml,myPts);
   const gr=Array.isArray(ml.grants)?ml.grants.filter(g=>SPEC.includes(g)):[];$("specWrap").hidden=!gr.length;
@@ -697,7 +711,7 @@ function renderDrawer(){
 }
 function pvRender(ic,lock,fr,tg){const ml=leaders[me.uid]||{},l={...ml,icon:ic,name:profile.name,group:profile.group},w=wallOf(ml);if(fr&&typeof fr==="object")Object.assign(l,fr);else if(fr!==undefined)l.frame=fr;tg=tg||"icPrev";
   const pts=ptsOf(myCorrect(),ml.bonus,myDz(),myFm());
-  $(tg).innerHTML=`<ol class="lb pvlb"><li class="mine${w?" hasw":""}${rowCls(l)}"${wallAttr(ml)}>${avK(l,avHtml(ml,profile.name,me.uid))}<span class="nm"><b class="fn">${esc(profile.name)}</b>${icoHtml(l)||nickOf(ml)?`<span class="sub">${icoHtml(l)}${nickOf(ml)?`<span class="nick">@${esc(nickOf(ml))}</span>`:""}</span>`:""}</span><span class="pts">${pts}</span>${rowHtml(l)}</li></ol>`;
+  $(tg).innerHTML=`<ol class="lb pvlb"><li class="mine${w?(setOf(l)?" w3":" hasw"):""}${rowCls(l)}"${wallAttr(ml)}${setAttr(l)}>${avK(l,avHtml(ml,profile.name,me.uid))}<span class="nm"><b class="fn">${esc(profile.name)}</b>${icoHtml(l)||nickOf(ml)?`<span class="sub">${icoHtml(l)}${nickOf(ml)?`<span class="nick">@${esc(nickOf(ml))}</span>`:""}</span>`:""}</span><span class="pts">${pts}</span>${rowHtml(l)}</li></ol>`;
   $({icPrev:"icPvMsg",frPrev:"frPvMsg",ncPrev:"ncPvMsg",aePrev:"aePvMsg"}[tg]).textContent=lock?tr({icPrev:"pvLock",frPrev:"frLock"}[tg]||"shLock")(lock):""}
 $("premList").onclick=e=>{const b=e.target.closest("[data-pv]");if(b){pvRender(b.dataset.pv,premOf(b.dataset.pv));$("icPrev").scrollIntoView({behavior:"smooth",block:"center"});return}$("icList").onclick(e)};$("specList").onclick=e=>$("icList").onclick(e);
 
@@ -1310,7 +1324,23 @@ const EXCL=[["frame","holo"],["frame","void"],["nc","chrome"],["nc","plasma"],["
 const SHOPI=()=>[...PREM.map(([v,p])=>["icon",v,p]),...FRAMES.map(([v,p])=>["frame",v,p]),...NCOL.map(([v,p])=>["nc",v,p]),...AEFS.map(([v,p])=>["ae",v,p])];
 const dBand=(lo,hi,cats)=>SHOPI().filter(([c,v,p])=>p>=lo&&p<=hi&&(!cats||cats.includes(c)));
 /* the reward of a drop is fixed by the student and the drop id: reloading cannot re-roll it, and the teacher's site can check it */
-function dRew(uid,id){const r1=zh(uid+"|"+id+"|r")%10000,r2=zh(uid+"|"+id+"|w")%100,r3=zh(uid+"|"+id+"|x");
+const DCUT=Date.UTC(2026,11,19,16,44);
+const dOpTs=(uid,id)=>{const d=(typeof DR!=="undefined"&&DR[uid])||(typeof T_drops!=="undefined"&&T_drops[uid])||null;return d&&d.op?d.op[id]:undefined};
+function dRew(uid,id){const t=dOpTs(uid,id);return t&&ms(t)&&ms(t)<DCUT?dRew1(uid,id):dRew2(uid,id)}
+const DSK=t=>Object.keys(DS3).filter(k=>DS3[k].t===t);
+const SHOP2=()=>[...PREM.map(([v,p])=>["icon",v,p]),...FRAMES.map(([v,p])=>["frame",v,p])];
+const dBand2=(lo,hi,cats)=>SHOP2().filter(([c,v,p])=>p>=lo&&p<=hi&&(!cats||cats.includes(c)));
+/* v2 table (after the 3D sets): every tier can also give a set from the ZerDrop collection forever */
+function dRew2(uid,id){const r1=zh(uid+"|"+id+"|r")%10000,r2=zh(uid+"|"+id+"|w")%100,r3=zh(uid+"|"+id+"|x");
+  const t=r1<5000?0:r1<7800?1:r1<9300?2:r1<9800?3:4,pk=a=>a[r3%a.length],d12=1+((r3>>>8)%2);
+  const it=(a,days)=>{const[c,v]=pk(a);return days?{k:"trial",cat:c,v,days}:{k:"perm",cat:c,v}};
+  const set=(tt,ex)=>{const a=DSK(tt);return{k:"perm",cat:"frame",v:a[(r3>>>12)%a.length],col:1,ex}};
+  if(t===0){if(r2<35)return{t,k:"zp",n:1};if(r2<60)return{t,k:"zp",n:2};if(r2<75)return{t,...it(dBand2(0,100),d12)};if(r2<85)return{t,k:"skip"};return{t,...set("r")}}
+  if(t===1){if(r2<28)return{t,k:"zp",n:3};if(r2<48)return{t,k:"zp",n:5};if(r2<66)return{t,k:"shield"};if(r2<82)return{t,...it(dBand2(200,350),d12)};return{t,...set("s")}}
+  if(t===2){if(r2<24)return{t,k:"zp",n:8};if(r2<44)return{t,k:"zp",n:10};if(r2<56)return{t,k:"gift",n:20};if(r2<68)return{t,...it(dBand2(0,1e9,["frame"]),7)};if(r2<80)return{t,...it(dBand2(100,200,["icon"]))};return{t,...set("e")}}
+  if(t===3){if(r2<20)return{t,k:"zp",n:15};if(r2<38)return{t,k:"zp",n:20};if(r2<56)return{t,...it(dBand2(500,800,["frame","icon"]),7)};if(r2<68){const a=DSK("l");return{t,k:"trial",cat:"frame",v:a[(r3>>>12)%a.length],days:7,ex:1}}return{t,...set("m")}}
+  if(r2<35)return{t,k:"zp",n:[30,40,50][r3%3]};return{t,...set("l",1)}}
+function dRew1(uid,id){const r1=zh(uid+"|"+id+"|r")%10000,r2=zh(uid+"|"+id+"|w")%100,r3=zh(uid+"|"+id+"|x");
   const t=r1<5000?0:r1<7800?1:r1<9300?2:r1<9800?3:4,pick=a=>a[r3%a.length],d12=1+((r3>>>8)%2);
   const it=(a,days)=>{const[c,v]=pick(a);return days?{k:"trial",cat:c,v,days}:{k:"perm",cat:c,v}};
   if(t===0){if(r2<35)return{t,k:"zp",n:1};if(r2<60)return{t,k:"zp",n:2};if(r2<85)return{t,...it(dBand(0,100),d12)};return{t,k:"skip"}}
@@ -1342,7 +1372,7 @@ function applyDropsToLeaders(){if(!window.__rawLead)return;const o={};for(const[
 function startDrops(){unsub.push(onSnapshot(collection(db,"drops"),s=>{DR={};s.docs.forEach(d=>DR[d.id]=d.data({serverTimestamps:"estimate"}));applyDropsToLeaders();dBadge();
   if(tab==="drop"&&!$("vHome").hidden&&!dropOpen)renderDrop()},()=>{}))}
 function dBadge(){if(!me)return;let n=0;try{n=myDropStat().todo.length}catch(e){}const b=document.querySelector('#sTabs [data-tab="drop"]');if(b&&b.dataset.n!==String(n||""))b.dataset.n=n||""}
-const dRewTxt=r=>{const nm=(c,v)=>c==="icon"?(TXB[v]?v:v):tr(({frame:"fr_",nc:"nc_",ae:"ae_"})[c]+v);const cat=c=>tr("zd_c_"+c);
+const dRewTxt=r=>{const nm=(c,v)=>c==="icon"?(TXB[v]?v:v):c==="frame"?setName(v):tr(({frame:"fr_",nc:"nc_",ae:"ae_"})[c]+v);const cat=c=>tr("zd_c_"+c);
   if(r.k==="zp")return"+"+r.n+" ZetPoint";if(r.k==="skip")return tr("zd_skip");if(r.k==="shield")return tr("zd_shield");if(r.k==="gift")return tr("zd_gift")(r.n);
   if(r.k==="trial")return(r.ex?"✨ "+tr("zd_ex")+" · ":"")+cat(r.cat)+": "+nm(r.cat,r.v)+" · "+tr("zd_days")(r.days);return(r.ex?"✨ "+tr("zd_ex")+" · ":"")+cat(r.cat)+": "+nm(r.cat,r.v)+" · "+tr("zd_forever")};
 const dRewIco=r=>r.k==="zp"?"💰":r.k==="skip"?"⏭️":r.k==="shield"?"🛡️":r.k==="gift"?"🎁":r.cat==="icon"?badge(r.v):r.cat==="frame"?"🖼️":r.cat==="nc"?"🎨":"✨";

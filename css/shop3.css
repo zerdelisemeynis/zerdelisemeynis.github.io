@@ -255,3 +255,18 @@ html[data-theme=dark] .s3-diamond{--wt:15,23,42}html[data-theme=dark] .s3-holo{-
 .k4nova{animation:k3glo 2.4s ease-in-out infinite}
 .k4scanx{animation:r3cy2 3s ease-in-out infinite}
 .lb li.s3.k4[data-k4="angel"]{margin-left:12px;margin-right:12px}
+
+/* ================= live site integration ================= */
+.lb li.s3.lv{grid-template-columns:2em auto minmax(0,1fr) auto auto;gap:8px}
+.lb li.s3.lv::before{display:block!important;color:var(--tr,var(--co));position:relative;z-index:1}
+.lb li.s3.lv>.aw3{margin:-10px -6px}
+.lb li.s3.lv>.nm,.lb li.s3.lv>.pts,.lb li.s3.lv>.fire{position:relative;z-index:1}
+.lb li.s3.lv.mine{outline:none}
+.lb li.s3.lv.mine:not(.k4){outline:2px solid var(--co)}
+.lb li.s3.lv.k4.mine>.sk4{filter:drop-shadow(0 0 0 transparent)}
+.lb li.s3.lv.k4.mine::after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--co);box-shadow:0 0 0 2px #fff;z-index:2}
+.frs3{display:flex;flex-direction:column;align-items:center;gap:2px}
+.frs3 .aw3{transform:scale(.8);margin:-6px}
+.frs3 .fn{font-size:12px;color:inherit;background:none;-webkit-text-fill-color:currentColor}
+.pcTop .aw3{transform:scale(1.55);margin:18px}
+.pvlb li.k4{margin:14px 6px 18px}

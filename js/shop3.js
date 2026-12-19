@@ -72,7 +72,7 @@ export const S3={
   lg("k15d",[[0,"#fb923c",0],[.15,"#fdba74"],[.5,"#fff7ed"],[.85,"#f97316"],[1,"#c2410c",0]],0,0,1,0)+lg("k15a",[[0,"#fdba74",0],[.5,"#fff7ed"],[1,"#fdba74",0]],0,0,1,0)+`<filter id="k15b"><feGaussianBlur stdDeviation=".5"/></filter>`)}
 };
 /* row background layers (contained inside the row, behind text) */
-const RL={sky:`<i class="cl a"></i><i class="cl b"></i>`,sunset:`<i class="sun"></i>`,neon:`<i class="grid"></i>`,
+export const RL={sky:`<i class="cl a"></i><i class="cl b"></i>`,sunset:`<i class="sun"></i>`,neon:`<i class="grid"></i>`,
  sakura:[0,1,2,3,4,5].map(i=>`<i class="pe p${i}"></i>`).join(""),ice:`<i class="frost"></i>`,
  lava:`<i class="mag"></i>`+[0,1,2,3,4,5].map(i=>`<i class="em e${i}"></i>`).join(""),
  cosmos:`<i class="neb"></i><i class="stars"></i>`,phoenix:`<i class="fire"></i>`+[0,1,2,3,4,5].map(i=>`<i class="em e${i}"></i>`).join(""),
