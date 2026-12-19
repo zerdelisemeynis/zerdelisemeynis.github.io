@@ -1,6 +1,6 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797659723";
-import {T} from "./i18n.js?v=1797659723";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797684080";
+import {T} from "./i18n.js?v=1797684080";
 
 const DOMAIN="zerdelisemeynis.kz",TEACHER="nurym",TEACHER_EMAIL=TEACHER+"@"+DOMAIN,GRACE=8,MAXEX=2,L="ABCDE";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -1250,13 +1250,13 @@ function renderGames(){if(gPlay)return;gView="list";DBG.rg++;const el=$("sGames"
   const inc=L.filter(d=>d.b===me.uid&&!d.bT0&&!d.res&&now<ms(d.at)+2*864e5),act=L.filter(d=>!d.res&&!inc.includes(d)&&!(d.b===me.uid&&!d.bT0)),fin=L.filter(d=>d.res).slice(0,20);
   const today=almDate(),earned=duelPts(L.filter(d=>d.res&&d.res.day===today),me.uid);
   const row=d=>{const st=duelState(d),op=d.a===me.uid?d.bn:d.an;return`<li><span><b>${esc(op||"?")}</b>${st.score?`<span class="dsc">${st.score}</span>`:""}</span><span class="pill ${st.cls}">${esc(st.txt)}</span></li>`};
-  const html=`<section class="sheet gcard duelhero"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><p class="stat">${esc(tr("u_dP"))}</p><p class="stat"><b>${esc(tr("u_dToday")(earned))}</b></p><button class="btn" id="dNew">⚔️ ${esc(tr("u_dNew"))}</button></section>
-   ${inc.length?`<section class="sheet gcard"><h3>🔥 ${esc(tr("u_dInc"))}</h3><ul class="dl">${inc.map(d=>`<li><span><b>${esc(d.an)}</b> <span class="stat">${esc(tr("u_dCalls"))}</span></span><button class="btn sm" data-dplay="${esc(d.id)}">${esc(tr("u_dAccept"))}</button></li>`).join("")}</ul></section>`:""}
-   ${act.length?`<section class="sheet gcard"><h3>${esc(tr("u_dAct"))}</h3><ul class="dl">${act.map(row).join("")}</ul><p class="stat">${esc(tr("u_dCheckN"))}</p></section>`:""}
-   ${fin.length?`<section class="sheet gcard"><h3>${esc(tr("u_dFin"))}</h3><ul class="dl">${fin.map(row).join("")}</ul></section>`:""}`;
+  const html=`<section class="sheet dcard duelhero"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><p class="stat">${esc(tr("u_dP"))}</p><p class="stat"><b>${esc(tr("u_dToday")(earned))}</b></p><button class="btn" id="dNew">⚔️ ${esc(tr("u_dNew"))}</button></section>
+   ${inc.length?`<section class="sheet dcard"><h3>🔥 ${esc(tr("u_dInc"))}</h3><ul class="dl">${inc.map(d=>`<li><span><b>${esc(d.an)}</b> <span class="stat">${esc(tr("u_dCalls"))}</span></span><button class="btn sm" data-dplay="${esc(d.id)}">${esc(tr("u_dAccept"))}</button></li>`).join("")}</ul></section>`:""}
+   ${act.length?`<section class="sheet dcard"><h3>${esc(tr("u_dAct"))}</h3><ul class="dl">${act.map(row).join("")}</ul><p class="stat">${esc(tr("u_dCheckN"))}</p></section>`:""}
+   ${fin.length?`<section class="sheet dcard"><h3>${esc(tr("u_dFin"))}</h3><ul class="dl">${fin.map(row).join("")}</ul></section>`:""}`;
   if(html===el._h&&$("dNew"))return;el._h=html;DBG.dom++;el.innerHTML=html;$("dNew").onclick=duelPickOpp}
 function duelPickOpp(){gView="pick";$("sGames")._h="";const g=myGrade(),PPL=()=>Object.entries(leaders).filter(([u,l])=>u!==me.uid&&l&&l.name&&l.group&&(+GG[l.group]||gradeOfName(groups[l.group]))===g).sort((a,b)=>(a[1].group===profile.group?0:1)-(b[1].group===profile.group?0:1)||String(a[1].name).localeCompare(b[1].name));
-  $("sGames").innerHTML=`<section class="sheet gcard"><h3>${esc(tr("u_dPick"))}</h3><input class="ci" id="dQ" placeholder="🔎 ${esc(tr("u_dSearch"))}"><ul class="dl dpick" id="dPL"></ul><button class="link" id="dBack">← ${esc(tr("u_back"))}</button></section>`;
+  $("sGames").innerHTML=`<section class="sheet dcard"><h3>${esc(tr("u_dPick"))}</h3><input class="ci" id="dQ" placeholder="🔎 ${esc(tr("u_dSearch"))}"><ul class="dl dpick" id="dPL"></ul><button class="link" id="dBack">← ${esc(tr("u_back"))}</button></section>`;
   const draw=()=>{const q=$("dQ").value.trim().toLowerCase();$("dPL").innerHTML=PPL().filter(([u,l])=>!q||String(l.name).toLowerCase().includes(q)||String(l.nick||"").toLowerCase().includes(q)).slice(0,80).map(([u,l])=>`<li><span>${avHtml(l,l.name,u)}<b>${esc(l.name)}</b> <span class="stat">${esc(groups[l.group]||"")}</span></span><button class="btn sm" data-dvs="${esc(u)}">⚔️</button></li>`).join("")||`<li class="stat">${esc(tr("noData"))}</li>`};
   if(Object.keys(groups).length<2)loadAllGroups().then(draw);draw();$("dQ").oninput=draw;$("dBack").onclick=renderGames;
   $("dPL").onclick=e=>{const b=e.target.closest("[data-dvs]");if(!b)return;const u=b.dataset.dvs,td=almDate();
@@ -1266,7 +1266,7 @@ function duelPickOpp(){gView="pick";$("sGames")._h="";const g=myGrade(),PPL=()=>
     const id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d={a:me.uid,b:u,an:String(profile.name).slice(0,59),bn:String(leaders[u].name).slice(0,59),g,qs,at:serverTimestamp(),aT0:serverTimestamp()};
     dPend.add(id);await setDoc(doc(db,"duels",id),d);await duelPlay({id,...d,at:Date.now(),aT0:Date.now()},"a")})}}
 const duelCanPlay=()=>{const ml=leaders[me.uid]||{};if(ptsOf(myCorrect(),ml.bonus,myDz(),myFm())<DUEL_PTS){alert(tr("u_dNeed"));return false}return true};
-function duelRules(go){if(!duelCanPlay())return;gView="rules";$("sGames")._h="";$("sGames").innerHTML=`<section class="sheet gcard drules"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><ul>${tr("u_dRules").map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="dGo" type="button">${esc(tr("u_dStart"))}</button><p class="stat dmsg" id="dMsg" role="status"></p><button class="link" id="dBack2" type="button">← ${esc(tr("u_back"))}</button></section>`;
+function duelRules(go){if(!duelCanPlay())return;gView="rules";$("sGames")._h="";$("sGames").innerHTML=`<section class="sheet dcard drules"><h2>⚔️ ${esc(tr("u_gDuel"))}</h2><ul>${tr("u_dRules").map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="dGo" type="button">${esc(tr("u_dStart"))}</button><p class="stat dmsg" id="dMsg" role="status"></p><button class="link" id="dBack2" type="button">← ${esc(tr("u_back"))}</button></section>`;
   $("dGo").onclick=async()=>{const b=$("dGo");if(b.disabled)return;b.disabled=true;$("dMsg").textContent="⏳ "+tr("saving");
     const to=setTimeout(()=>{if($("dMsg"))$("dMsg").textContent="⏳ "+tr("u_dSlow")},9000);
     try{await go()}catch(er){console.error(er);if($("dMsg"))$("dMsg").textContent="⚠️ "+(er&&er.code?errText(er):String(er&&er.message||er));if($("dGo"))$("dGo").disabled=false}finally{clearTimeout(to)}};$("dBack2").onclick=renderGames}
@@ -1276,7 +1276,7 @@ async function duelPlay(d,side){dPend.add(d.id);$("sGames")._h="";if(side==="b")
 function duelQView(){const p=gPlay,x=p.qs[p.i],op=p.side==="a"?p.d.bn:p.d.an;p.qT0=Date.now();
   if(!x){duelAnswer("");return}
   const{t,q}=x,txt=isQ(t)?pick(q.c):pick(q),opts=isQ(t)?tr("cmp"):q.o.map(pick);
-  $("sGames").innerHTML=`<section class="sheet gcard dplay"><div class="dtop"><span>⚔️ <b>${esc(op)}</b></span><span class="dclock">⏱ <b id="dClock">${mmss(DUEL_Q)}</b></span></div>
+  $("sGames").innerHTML=`<section class="sheet dcard dplay"><div class="dtop"><span>⚔️ <b>${esc(op)}</b></span><span class="dclock">⏱ <b id="dClock">${mmss(DUEL_Q)}</b></span></div>
    <div class="dprog">${p.qs.map((_,i)=>`<i class="${i<p.i?"done":i===p.i?"cur":""}"></i>`).join("")}</div><p class="dqn">${p.i+1} / ${DUEL_N}</p>
    ${txt?`<div class="dqt">${fmt(txt)}</div>`:""}${imgOk(q.img)?`<img class="qimg" src="${esc(q.img)}" alt="">`:""}
    ${isQ(t)?`<div class="ab"><div class="box"><small>${esc(tr("qa"))}</small>${fmt(pick(q.a))}</div><div class="box"><small>${esc(tr("qb"))}</small>${fmt(pick(q.b))}</div></div>`:""}
@@ -1285,10 +1285,10 @@ function duelQView(){const p=gPlay,x=p.qs[p.i],op=p.side==="a"?p.d.bn:p.d.an;p.q
   document.querySelector(".dopts2").onclick=e=>{const b=e.target.closest("[data-da]");if(b)duelAnswer(b.dataset.da)}}
 function duelAnswer(a){const p=gPlay;if(!p||p.fin)return;p.ans.push(a);p.i++;if(p.i>=DUEL_N)duelFinish(false);else duelQView()}
 async function duelFinish(left){const p=gPlay;if(!p||p.fin)return;p.fin=true;clearInterval(duTick);document.body.classList.remove("duelon");while(p.ans.length<DUEL_N)p.ans.push("");const k=p.side;
-  $("sGames").innerHTML=`<section class="sheet gcard"><p class="stat">${esc(tr("saving"))}</p></section>`;
+  $("sGames").innerHTML=`<section class="sheet dcard"><p class="stat">${esc(tr("saving"))}</p></section>`;
   try{await setDoc(doc(db,"duels",p.d.id),{[k+"A"]:p.ans,[k+"T1"]:serverTimestamp(),...(left?{[k+"L"]:true}:{})},{merge:true})}catch(er){}
   const done=p.ans.filter(x=>x).length;gPlay=null;
-  $("sGames").innerHTML=`<section class="sheet gcard dres"><div class="dbig">${left?"🚫":"✅"}</div><p><b>${esc(left?tr("u_dLeft"):tr("u_dDone")(done))}</b></p><p class="stat">${esc(tr(k==="a"?"u_dSentWait":"u_dCheckN"))}</p><button class="btn" id="dDone">OK</button></section>`;
+  $("sGames").innerHTML=`<section class="sheet dcard dres"><div class="dbig">${left?"🚫":"✅"}</div><p><b>${esc(left?tr("u_dLeft"):tr("u_dDone")(done))}</b></p><p class="stat">${esc(tr(k==="a"?"u_dSentWait":"u_dCheckN"))}</p><button class="btn" id="dDone">OK</button></section>`;
   $("dDone").onclick=renderGames}
 document.addEventListener("visibilitychange",()=>{const p=gPlay;if(!p||p.fin)return;
   if(document.hidden){p.hidAt=Date.now();p.exits++;if(p.exits>1)duelFinish(true)}
