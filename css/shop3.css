@@ -243,3 +243,15 @@ html[data-theme=dark] .s3-diamond{--wt:15,23,42}html[data-theme=dark] .s3-holo{-
 .s3-sky.k4 .fn{--ng:linear-gradient(90deg,#0c4a6e,#0284c7)}
 .s3-gold.k4{--t1:#78350f}
 .lb li.s3.k4.w3>.bg3{inset:10px}
+.k4wg{transform-box:view-box;transform-origin:0 0;animation:o3wg 2.6s ease-in-out infinite}
+.k4scan{animation:k4scan 3s linear infinite}@keyframes k4scan{from{transform:translateY(-10px)}to{transform:translateY(140px)}}
+.k4bolt{animation:o3zap 3s steps(1) infinite}
+.k4rain{animation:k4rn .8s linear infinite}@keyframes k4rn{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(8px);opacity:0}}
+.k4shoot{animation:k4sh 4s ease-in infinite}@keyframes k4sh{0%,20%{opacity:0;transform:translate(-30px,-12px)}35%{opacity:1}60%,100%{opacity:0;transform:translate(40px,14px)}}
+.k4aur{animation:k4au 8s ease-in-out infinite alternate}@keyframes k4au{to{transform:translateX(30px) scaleY(1.3)}}
+.k4arc{stroke-dasharray:40 20;animation:o3pl .9s linear infinite}.k4arc.b{animation-duration:1.4s;animation-direction:reverse}
+.k4gal{transform-box:view-box;animation:o3spn 30s linear infinite}
+.k4ray{transform-box:view-box;animation:o3spn 40s linear infinite}
+.k4nova{animation:k3glo 2.4s ease-in-out infinite}
+.k4scanx{animation:r3cy2 3s ease-in-out infinite}
+.lb li.s3.k4[data-k4="angel"]{margin-left:12px;margin-right:12px}
