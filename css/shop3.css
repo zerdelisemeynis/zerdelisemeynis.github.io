@@ -286,3 +286,8 @@ html[data-theme=dark] .s3-diamond{--wt:15,23,42}html[data-theme=dark] .s3-holo{-
 .lb .nm .sub:has(.nick)~.stat::before{content:"· "}
 .lb li>.pts{font-size:18px}
 .lb li>.lbf{zoom:.85}
+.tdl li{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line,#e5e7eb)}
+.tdch{display:flex;flex-wrap:wrap;gap:5px}
+.tdc{font-size:12px;padding:3px 8px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.tdc i{font-style:normal;font-weight:800;color:var(--c);margin-right:3px}.tdc .bem,.tdc .btx,.tdon .bem,.tdon .btx{zoom:.5}
+.tdonw{font-size:13px;margin-top:3px}.tdon{display:inline-block;margin:2px 6px 0 0;padding:2px 8px;border-radius:10px;background:var(--co2,#ecfccb);font-weight:600}
