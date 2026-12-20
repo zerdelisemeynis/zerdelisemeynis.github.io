@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797701991";
-import {T} from "./i18n.js?v=1797701991";
-import {S3,RL} from "./shop3.js?v=1797701991";
-import {DS3} from "./drops3.js?v=1797701991";
-import {SK4,mountSkins} from "./skins4.js?v=1797701991";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797776185";
+import {T} from "./i18n.js?v=1797776185";
+import {S3,RL} from "./shop3.js?v=1797776185";
+import {DS3} from "./drops3.js?v=1797776185";
+import {SK4,mountSkins} from "./skins4.js?v=1797776185";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -26,7 +26,7 @@ const fmt=s=>esc(s)
   .replace(/(\d+|\b[a-zA-Z])\/(\d+|[a-zA-Z]\b)/g,(m,a,b)=>FR(a,b))
   .replace(/(\d) (см²|см|дм|м²|м|км|кг|г|ц|т|сағ|мин|ч|°|%)(?![\wа-яәғқңөұүһі])/gi,"$1&nbsp;$2");
 const imgOk=s=>typeof s==="string"&&/^img\/[\w.-]+$/.test(s);
-const VIEWS=["vLoad","vLogin","vHome","vTest","vRes","vTeach","vMis","vProf","vDay","vFarm","vGame","vIdea"];
+const VIEWS=["vPause","vLoad","vLogin","vHome","vTest","vRes","vTeach","vMis","vProf","vDay","vFarm","vGame","vIdea"];
 const show=v=>{for(const id of VIEWS)$(id).hidden=id!==v;document.body.classList.toggle("testing",v==="vTest");window.scrollTo(0,0)};
 const ms=ts=>ts&&typeof ts.toMillis==="function"?ts.toMillis():(typeof ts==="number"?ts:0);
 const dstr=ts=>{const t=ms(ts);if(!t)return"";const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
@@ -88,6 +88,9 @@ $("outBtn").onclick=async()=>{closeDrawer();stopAll();await signOut(auth)};
 function stopAll(){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];clearInterval(tick);cur=null;curRes=null}
 
 window.__st="app.js ok, auth…";
+// ⏸ сайт на паузе для учеников (учитель работает как обычно). Снять паузу: PAUSE=false
+const PAUSE=true;
+if(PAUSE)document.addEventListener("click",async e=>{if(e.target.closest("#pzOut")){stopAll();await signOut(auth)}});
 onAuthStateChanged(auth,async u=>{
   window.__st="auth ok, tests.json…";await testsReady;window.__st="tests ok";stopAll();me=u;profile=null;isTeacher=false;
   $("menuBtn").hidden=!u;document.body.classList.toggle("authed",!!u);closeDrawer();$("dStu").hidden=true;$("mbAv").innerHTML="";
@@ -95,6 +98,7 @@ onAuthStateChanged(auth,async u=>{
   show("vLoad");
   isTeacher=(u.email||"").toLowerCase()===TEACHER_EMAIL;
   if(isTeacher){startTeacher();return}
+  if(PAUSE){$("menuBtn").hidden=true;show("vPause");return}
   try{
     const p=await getDoc(doc(db,"students",u.uid));
     if(!p.exists()){$("lgErr").textContent=tr("noProfile");await signOut(auth);return}

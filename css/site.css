@@ -1455,3 +1455,6 @@ html[data-theme=dark] .zdhero{background:radial-gradient(circle at 50% 30%,#3a2f
 @keyframes acry{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-4px) rotate(8deg)}}
 .paysum{display:grid;grid-template-columns:1fr 1fr;gap:8px}.paysum>div{padding:12px;border-radius:14px;background:var(--bg);display:grid}.paysum b{font:800 24px Montserrat,sans-serif;color:var(--co)}
 .paytb td,.paytb th{padding:7px 6px;text-align:left;vertical-align:middle}
+/* ⏸ пауза */
+.pause{text-align:center}.pause .pzI{font-size:64px;line-height:1.2}.pause h1{margin:.3em 0 .1em}.pause p{color:var(--mute);margin:0 0 1em}
+.pzBan{background:var(--amberbg);color:var(--amber);border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;margin-bottom:12px}
