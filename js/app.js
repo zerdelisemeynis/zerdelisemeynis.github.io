@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798080712";
-import {T} from "./i18n.js?v=1798080712";
-import {S3,RL} from "./shop3.js?v=1798080712";
-import {DS3} from "./drops3.js?v=1798080712";
-import {SK4,mountSkins} from "./skins4.js?v=1798080712";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798080774";
+import {T} from "./i18n.js?v=1798080774";
+import {S3,RL} from "./shop3.js?v=1798080774";
+import {DS3} from "./drops3.js?v=1798080774";
+import {SK4,mountSkins} from "./skins4.js?v=1798080774";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -318,12 +318,15 @@ function streakInfo(dates){const ds=[...new Set(dates)].sort(),runs=[];let len=0
 // 🔥: +1 for every solved day, +1 extra for every 3 solved days in a row;
 // one unsolved day (wrong or missed) costs nothing, every 2 unsolved days in a row cost −2; never below 0.
 // st = value after day sd (last day with an answer), su = unsolved days in a row ending at sd.
+// ⏸ дни, когда сайт был закрыт на обновление: серия 🔥 в эти дни не сгорает
+const FREEZE=["2026-12-20","2026-12-21","2026-12-22","2026-12-23"];
 function fireCalc(entries,skips=[]){const m={};for(const x of entries){if(x.ok===true)m[x.date]=true;else if(x.a1!==undefined&&!(x.date in m))m[x.date]=false}for(const d of skips)if(!(d in m))m[d]="s";
+  if(Object.keys(m).length)for(const d of FREEZE)if(!(d in m))m[d]="s";
   const ds=Object.keys(m).sort();if(!ds.length)return {st:0,sd:"",su:0};
   let v=0,run=0,u=0;for(let t=Date.parse(ds[0]),e=Date.parse(ds[ds.length-1]);t<=e;t+=864e5){const d=new Date(t).toISOString().slice(0,10);
     if(m[d]===true){run++;u=0;v+=run%3===0?2:1}else if(m[d]==="s"){u=0}else{run=0;u++;if(u%2===0)v=Math.max(0,v-2)}}
   return {st:v,sd:ds[ds.length-1],su:u}}
-function fireAlive(st,sd,su){if(!st||!sd)return 0;su=su||0;const y=Date.parse(almDate(Date.now()-864e5)),miss=Math.max(0,Math.round((y-Date.parse(sd))/864e5));
+function fireAlive(st,sd,su){if(!st||!sd)return 0;su=su||0;const y=Date.parse(almDate(Date.now()-864e5)),miss=Math.max(0,Math.round((y-Date.parse(sd))/864e5)-FREEZE.filter(d=>d>sd&&Date.parse(d)<=y).length);
   return Math.max(0,st-2*(Math.floor((su+miss)/2)-Math.floor(su/2)))}
 function fireOf(uid,l){if(me&&uid===me.uid&&Object.keys(myDaily).length){const f=fireCalc(Object.values(myDaily),dSkips(me.uid,DR[me.uid]));return fireAlive(f.st,f.sd,f.su)}
   if(!l)return 0;return fireAlive(l.st||0,l.sd||"",l.su||0)}
