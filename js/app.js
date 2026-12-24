@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1797776185";
-import {T} from "./i18n.js?v=1797776185";
-import {S3,RL} from "./shop3.js?v=1797776185";
-import {DS3} from "./drops3.js?v=1797776185";
-import {SK4,mountSkins} from "./skins4.js?v=1797776185";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798080712";
+import {T} from "./i18n.js?v=1798080712";
+import {S3,RL} from "./shop3.js?v=1798080712";
+import {DS3} from "./drops3.js?v=1798080712";
+import {SK4,mountSkins} from "./skins4.js?v=1798080712";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -89,7 +89,8 @@ function stopAll(){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];clearInterval
 
 window.__st="app.js ok, auth…";
 // ⏸ сайт на паузе для учеников (учитель работает как обычно). Снять паузу: PAUSE=false
-const PAUSE=true;
+const PAUSE=false;
+if(PAUSE){const b=document.querySelector(".pzBan");if(b)b.hidden=false}
 if(PAUSE)document.addEventListener("click",async e=>{if(e.target.closest("#pzOut")){stopAll();await signOut(auth)}});
 onAuthStateChanged(auth,async u=>{
   window.__st="auth ok, tests.json…";await testsReady;window.__st="tests ok";stopAll();me=u;profile=null;isTeacher=false;

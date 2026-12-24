@@ -1458,3 +1458,4 @@ html[data-theme=dark] .zdhero{background:radial-gradient(circle at 50% 30%,#3a2f
 /* ⏸ пауза */
 .pause{text-align:center}.pause .pzI{font-size:64px;line-height:1.2}.pause h1{margin:.3em 0 .1em}.pause p{color:var(--mute);margin:0 0 1em}
 .pzBan{background:var(--amberbg);color:var(--amber);border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;margin-bottom:12px}
+.pzBan[hidden]{display:none}
