@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798221142";
-import {T} from "./i18n.js?v=1798221142";
-import {S3,RL} from "./shop3.js?v=1798221142";
-import {DS3} from "./drops3.js?v=1798221142";
-import {SK4,mountSkins} from "./skins4.js?v=1798221142";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798221236";
+import {T} from "./i18n.js?v=1798221236";
+import {S3,RL} from "./shop3.js?v=1798221236";
+import {DS3} from "./drops3.js?v=1798221236";
+import {SK4,mountSkins} from "./skins4.js?v=1798221236";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -323,8 +323,8 @@ function streakInfo(dates){const ds=[...new Set(dates)].sort(),runs=[];let len=0
 // st = value after day sd (last day with an answer), su = unsolved days in a row ending at sd.
 // ⏸ дни, когда сайт был закрыт на обновление: серия 🔥 в эти дни не сгорает
 const FREEZE=["2026-12-20","2026-12-21","2026-12-22","2026-12-23"];
-// 🔒 сайт закрыт для отдельной группы: 6 класс, А-2 (с 25.12). Открыть: поставить to:"ГГГГ-ММ-ДД" (день открытия) или удалить запись
-const GPAUSE=[{grade:6,name:/^А-?2(\D|$)/,from:"2026-12-25",to:""}];
+// 🔒 сайт закрыт для отдельной группы: 6/1 А-2 (с 25.12). Открыть: поставить to:"ГГГГ-ММ-ДД" (день открытия) или удалить запись
+const GPAUSE=[{grade:6,name:/^\/1А-?2$/,from:"2026-12-25",to:""}];
 const gNorm=n=>String(n||"").toUpperCase().replace(/A/g,"А").replace(/\s+/g,"").replace(/^6/,"").replace(/[–—]/g,"-");
 const gPauseOf=(gid,nm,gr)=>{nm=nm??(groups[gid]||(typeof T_grpA!=="undefined"&&T_grpA[gid])||"");gr=gr??(+GG[gid]||(typeof T_grpG!=="undefined"&&+T_grpG[gid])||gradeOfName(nm));return GPAUSE.find(p=>p.grade===gr&&p.name.test(gNorm(nm)))||null};
 const gFreeze=gid=>{const p=gid&&gPauseOf(gid);if(!p)return FREEZE;const out=[...FREEZE],end=p.to||almDate(Date.now());for(let t=Date.parse(p.from);almDate(t)<end;t+=864e5)out.push(almDate(t));return out};
