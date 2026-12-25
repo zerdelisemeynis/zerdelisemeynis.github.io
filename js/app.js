@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798132304";
-import {T} from "./i18n.js?v=1798132304";
-import {S3,RL} from "./shop3.js?v=1798132304";
-import {DS3} from "./drops3.js?v=1798132304";
-import {SK4,mountSkins} from "./skins4.js?v=1798132304";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798221142";
+import {T} from "./i18n.js?v=1798221142";
+import {S3,RL} from "./shop3.js?v=1798221142";
+import {DS3} from "./drops3.js?v=1798221142";
+import {SK4,mountSkins} from "./skins4.js?v=1798221142";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -91,7 +91,7 @@ window.__st="app.js ok, auth…";
 // ⏸ сайт на паузе для учеников (учитель работает как обычно). Снять паузу: PAUSE=false
 const PAUSE=false;
 if(PAUSE){const b=document.querySelector(".pzBan");if(b)b.hidden=false}
-if(PAUSE)document.addEventListener("click",async e=>{if(e.target.closest("#pzOut")){stopAll();await signOut(auth)}});
+document.addEventListener("click",async e=>{if(e.target.closest("#pzOut")){stopAll();await signOut(auth)}});
 onAuthStateChanged(auth,async u=>{
   window.__st="auth ok, tests.json…";await testsReady;window.__st="tests ok";stopAll();me=u;profile=null;isTeacher=false;
   $("menuBtn").hidden=!u;document.body.classList.toggle("authed",!!u);closeDrawer();$("dStu").hidden=true;$("mbAv").innerHTML="";
@@ -103,7 +103,10 @@ onAuthStateChanged(auth,async u=>{
   try{
     const p=await getDoc(doc(db,"students",u.uid));
     if(!p.exists()){$("lgErr").textContent=tr("noProfile");await signOut(auth);return}
-    profile=p.data();await loadStudent();
+    profile=p.data();
+    try{const gd=await getDoc(doc(db,"groups",profile.group));const g=gd.exists()?gd.data():{};const gp=gPauseOf(profile.group,g.name||"",+g.grade||gradeOfName(g.name));
+      if(gp&&!gp.to){$("menuBtn").hidden=true;$("pzBox").hidden=true;$("pzGrp").hidden=false;show("vPause");return}}catch(e){}
+    await loadStudent();
   }catch(er){$("vLoad").innerHTML=`<div class="empty">${esc(errText(er))}</div>`}
 });
 
@@ -320,16 +323,21 @@ function streakInfo(dates){const ds=[...new Set(dates)].sort(),runs=[];let len=0
 // st = value after day sd (last day with an answer), su = unsolved days in a row ending at sd.
 // ⏸ дни, когда сайт был закрыт на обновление: серия 🔥 в эти дни не сгорает
 const FREEZE=["2026-12-20","2026-12-21","2026-12-22","2026-12-23"];
-function fireCalc(entries,skips=[]){const m={};for(const x of entries){if(x.ok===true)m[x.date]=true;else if(x.a1!==undefined&&!(x.date in m))m[x.date]=false}for(const d of skips)if(!(d in m))m[d]="s";
-  if(Object.keys(m).length)for(const d of FREEZE)if(!(d in m))m[d]="s";
+// 🔒 сайт закрыт для отдельной группы: 6 класс, А-2 (с 25.12). Открыть: поставить to:"ГГГГ-ММ-ДД" (день открытия) или удалить запись
+const GPAUSE=[{grade:6,name:/^А-?2(\D|$)/,from:"2026-12-25",to:""}];
+const gNorm=n=>String(n||"").toUpperCase().replace(/A/g,"А").replace(/\s+/g,"").replace(/^6/,"").replace(/[–—]/g,"-");
+const gPauseOf=(gid,nm,gr)=>{nm=nm??(groups[gid]||(typeof T_grpA!=="undefined"&&T_grpA[gid])||"");gr=gr??(+GG[gid]||(typeof T_grpG!=="undefined"&&+T_grpG[gid])||gradeOfName(nm));return GPAUSE.find(p=>p.grade===gr&&p.name.test(gNorm(nm)))||null};
+const gFreeze=gid=>{const p=gid&&gPauseOf(gid);if(!p)return FREEZE;const out=[...FREEZE],end=p.to||almDate(Date.now());for(let t=Date.parse(p.from);almDate(t)<end;t+=864e5)out.push(almDate(t));return out};
+function fireCalc(entries,skips=[],gid){const FZ=gFreeze(gid);const m={};for(const x of entries){if(x.ok===true)m[x.date]=true;else if(x.a1!==undefined&&!(x.date in m))m[x.date]=false}for(const d of skips)if(!(d in m))m[d]="s";
+  if(Object.keys(m).length)for(const d of FZ)if(!(d in m))m[d]="s";
   const ds=Object.keys(m).sort();if(!ds.length)return {st:0,sd:"",su:0};
   let v=0,run=0,u=0;for(let t=Date.parse(ds[0]),e=Date.parse(ds[ds.length-1]);t<=e;t+=864e5){const d=new Date(t).toISOString().slice(0,10);
     if(m[d]===true){run++;u=0;v+=run%3===0?2:1}else if(m[d]==="s"){u=0}else{run=0;u++;if(u%2===0)v=Math.max(0,v-2)}}
   return {st:v,sd:ds[ds.length-1],su:u}}
-function fireAlive(st,sd,su){if(!st||!sd)return 0;su=su||0;const y=Date.parse(almDate(Date.now()-864e5)),miss=Math.max(0,Math.round((y-Date.parse(sd))/864e5)-FREEZE.filter(d=>d>sd&&Date.parse(d)<=y).length);
+function fireAlive(st,sd,su,gid){const FZ=gFreeze(gid);if(!st||!sd)return 0;su=su||0;const y=Date.parse(almDate(Date.now()-864e5)),miss=Math.max(0,Math.round((y-Date.parse(sd))/864e5)-FZ.filter(d=>d>sd&&Date.parse(d)<=y).length);
   return Math.max(0,st-2*(Math.floor((su+miss)/2)-Math.floor(su/2)))}
-function fireOf(uid,l){if(me&&uid===me.uid&&Object.keys(myDaily).length){const f=fireCalc(Object.values(myDaily),dSkips(me.uid,DR[me.uid]));return fireAlive(f.st,f.sd,f.su)}
-  if(!l)return 0;return fireAlive(l.st||0,l.sd||"",l.su||0)}
+function fireOf(uid,l){if(me&&uid===me.uid&&Object.keys(myDaily).length){const f=fireCalc(Object.values(myDaily),dSkips(me.uid,DR[me.uid]),profile&&profile.group);return fireAlive(f.st,f.sd,f.su,profile&&profile.group)}
+  if(!l)return 0;return fireAlive(l.st||0,l.sd||"",l.su||0,l.group)}
 const fireHtml=n=>n?`<span class="lbf" title="🔥">🔥${n}</span>`:"";
 function dzOf(docs,skips=[]){return docs.filter(x=>x.ok===true).length+streakInfo([...docs.map(x=>x.date),...skips]).bonus}
 function myDz(){return dzOf(Object.values(myDaily),dSkips(me.uid,DR[me.uid]))+myDuelPts()+dPts(me.uid,DR)}
@@ -915,7 +923,7 @@ async function syncLeaders(){
   const DV=await dropsValidate(stats);T_DV=DV;if(ttab==="drop")renderTDrop();
   for(const [uid,s] of Object.entries(T_stuA)){
     const {correct,fm,dd}=stats[uid],l=T_lead[uid]||{},sk=dSkips(uid,DV[uid]);
-    const dz=dzOf(dd,sk)+duelPts(T_duels,uid,dShields(uid,DV[uid]))+dPts(uid,DV),{st,sd,su}=fireCalc(dd,sk);
+    const dz=dzOf(dd,sk)+duelPts(T_duels,uid,dShields(uid,DV[uid]))+dPts(uid,DV),{st,sd,su}=fireCalc(dd,sk,s.group);
     const d0=typeof l.d0==="number"&&Date.now()>=D7END?l.d0:(correct||0)+(fm||0)+dd.filter(x=>x.ok===true).length;
     if(l.d0!==d0||l.name!==s.name||l.group!==s.group||l.correct!==correct||(l.dz||0)!==dz||(l.fm||0)!==fm||(l.st||0)!==st||(l.sd||"")!==sd||(l.su||0)!==su){try{await setDoc(doc(db,"leader",uid),{name:s.name,group:s.group,correct,dz,fm,st,sd,su,d0},{merge:true})}catch(er){}}
   }
