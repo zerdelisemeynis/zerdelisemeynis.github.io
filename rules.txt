@@ -3,7 +3,9 @@ service cloud.firestore {
   match /databases/{db}/documents {
     function signed() { return request.auth != null; }
     function isTeacher() { return signed() && request.auth.token.email == 'nurym@zerdelisemeynis.kz'; }
-    function isStudent() { return signed() && exists(/databases/$(db)/documents/students/$(request.auth.uid)); }
+    function isStudent() { return signed() && exists(/databases/$(db)/documents/students/$(request.auth.uid)) && grpOpen(); }
+    // 🔒 группа закрыта учителем (groups/{id}.closed == true): ученики этой группы ничего не могут сдать
+    function grpOpen() { return get(/databases/$(db)/documents/groups/$(get(/databases/$(db)/documents/students/$(request.auth.uid)).data.group)).data.get('closed', false) != true; }
     function me() { return get(/databases/$(db)/documents/students/$(request.auth.uid)).data; }
     function cfg(t) { return get(/databases/$(db)/documents/config/tests).data.t[t]; }
     function nd() { return request.resource.data; }
@@ -86,7 +88,7 @@ service cloud.firestore {
       allow read: if isTeacher() || (signed() && resource.data.uid == request.auth.uid);
       allow create: if isStudent() && sid == today() + '__' + request.auth.uid
         && nd().keys().hasOnly(['uid','t1','q']) && nd().uid == request.auth.uid && nd().t1 == request.time;
-      allow update: if isTeacher() || (signed() && resource.data.uid == request.auth.uid && (
+      allow update: if isTeacher() || (isStudent() && resource.data.uid == request.auth.uid && (
         (!('a1' in resource.data) && dch().hasOnly(['a1','ok']) && nd().a1 is string && nd().ok is bool
           && (nd().ok == false || request.time <= resource.data.t1 + duration.value(610, 's')))
         || ('a1' in resource.data && resource.data.ok == false && !('t2' in resource.data)
@@ -162,7 +164,7 @@ service cloud.firestore {
         && cfg(tid()).active == true && me().group in cfg(tid()).groups && nd().lim == cfg(tid()).min * 60
         && (nd().n == 1 || (exists(/databases/$(db)/documents/subs/$(tid() + '__' + request.auth.uid + '__' + string(nd().n - 1)))
             && get(/databases/$(db)/documents/retakes/$(tid() + '__' + request.auth.uid)).data.upTo >= nd().n));
-      allow update: if isTeacher() || (signed() && resource.data.uid == request.auth.uid && (
+      allow update: if isTeacher() || (isStudent() && resource.data.uid == request.auth.uid && (
         (resource.data.done == false && ch().hasOnly(['ans','i','exits','away','blurs','done','finishedAt','mode'])
           && (timeOk() || ch().hasOnly(['exits','away','blurs','done','finishedAt','mode'])))
         || (resource.data.done == true && ch().hasOnly(['unc']))));

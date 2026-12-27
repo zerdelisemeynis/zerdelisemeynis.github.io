@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798356453";
-import {T} from "./i18n.js?v=1798356453";
-import {S3,RL} from "./shop3.js?v=1798356453";
-import {DS3} from "./drops3.js?v=1798356453";
-import {SK4,mountSkins} from "./skins4.js?v=1798356453";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798383025";
+import {T} from "./i18n.js?v=1798383025";
+import {S3,RL} from "./shop3.js?v=1798383025";
+import {DS3} from "./drops3.js?v=1798383025";
+import {SK4,mountSkins} from "./skins4.js?v=1798383025";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -892,7 +892,7 @@ function startTeacher(){
   const on=(q,f)=>unsub.push(onSnapshot(q,f,er=>{T_loadErr=errText(er);$("tErr").textContent=T_loadErr}));
   on(collection(db,"subs"),s=>{T_subs=s.docs.map(d=>({id:d.id,...d.data()}));renderTeach()});
   on(collection(db,"students"),s=>{T_stuA={};s.docs.forEach(d=>T_stuA[d.id]=d.data());applyTG();renderTeach()});
-  on(collection(db,"groups"),s=>{T_grpA={};T_grpG={};s.docs.forEach(d=>{T_grpA[d.id]=d.data().name;T_grpG[d.id]=d.data().grade});applyTG();T_grpOk=true;renderTeach()});
+  on(collection(db,"groups"),s=>{T_grpA={};T_grpG={};s.docs.forEach(d=>{T_grpA[d.id]=d.data().name;T_grpG[d.id]=d.data().grade;const gp=GPAUSE.find(p=>p.m(gNorm(d.data().name)));if(gp){const want=!gp.to;if((d.data().closed===true)!==want)updateDoc(doc(db,"groups",d.id),{closed:want}).catch(()=>{})}});applyTG();T_grpOk=true;renderTeach()});
   on(collection(db,"retakes"),s=>{T_ret={};s.docs.forEach(d=>T_ret[d.id]=d.data());renderTeach()});
   on(doc(db,"config","tests"),d=>{T_cfg=d.exists()?(d.data().t||{}):{};renderTeach()});
   on(collection(db,"hwfiles"),s=>{T_hwf=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.at)-ms(a.at));renderTeach()});
