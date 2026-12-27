@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798221236";
-import {T} from "./i18n.js?v=1798221236";
-import {S3,RL} from "./shop3.js?v=1798221236";
-import {DS3} from "./drops3.js?v=1798221236";
-import {SK4,mountSkins} from "./skins4.js?v=1798221236";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798356453";
+import {T} from "./i18n.js?v=1798356453";
+import {S3,RL} from "./shop3.js?v=1798356453";
+import {DS3} from "./drops3.js?v=1798356453";
+import {SK4,mountSkins} from "./skins4.js?v=1798356453";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -88,6 +88,8 @@ $("outBtn").onclick=async()=>{closeDrawer();stopAll();await signOut(auth)};
 function stopAll(){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];clearInterval(tick);cur=null;curRes=null}
 
 window.__st="app.js ok, auth…";
+// 🔄 если на сайте вышла новая версия — открытые вкладки сами перезагружаются (не во время теста)
+setInterval(async()=>{try{if(isTeacher||!me)return;if(!document.getElementById("vTest")?.hidden)return;const t=await (await fetch("index.html?ts="+Date.now(),{cache:"no-store"})).text();const v=(t.match(/app\.js\?v=(\d+)/)||[])[1],cur=(document.querySelector('script[src*="app.js?v="]')?.src.match(/v=(\d+)/)||[])[1];if(v&&cur&&v!==cur)location.reload()}catch(e){}},180000);
 // ⏸ сайт на паузе для учеников (учитель работает как обычно). Снять паузу: PAUSE=false
 const PAUSE=false;
 if(PAUSE){const b=document.querySelector(".pzBan");if(b)b.hidden=false}
@@ -104,8 +106,8 @@ onAuthStateChanged(auth,async u=>{
     const p=await getDoc(doc(db,"students",u.uid));
     if(!p.exists()){$("lgErr").textContent=tr("noProfile");await signOut(auth);return}
     profile=p.data();
-    try{const gd=await getDoc(doc(db,"groups",profile.group));const g=gd.exists()?gd.data():{};const gp=gPauseOf(profile.group,g.name||"",+g.grade||gradeOfName(g.name));
-      if(gp&&!gp.to){$("menuBtn").hidden=true;$("pzBox").hidden=true;$("pzGrp").hidden=false;show("vPause");return}}catch(e){}
+    try{const gd=await getDoc(doc(db,"groups",profile.group));const g=gd.exists()?gd.data():{};const gp=gPauseOf(profile.group,g.name||"",0,g.closed===true);
+      if((gp&&!gp.to)||g.closed===true){$("menuBtn").hidden=true;$("pzBox").hidden=true;$("pzGrp").hidden=false;show("vPause");return}}catch(e){}
     await loadStudent();
   }catch(er){$("vLoad").innerHTML=`<div class="empty">${esc(errText(er))}</div>`}
 });
@@ -324,9 +326,9 @@ function streakInfo(dates){const ds=[...new Set(dates)].sort(),runs=[];let len=0
 // ⏸ дни, когда сайт был закрыт на обновление: серия 🔥 в эти дни не сгорает
 const FREEZE=["2026-12-20","2026-12-21","2026-12-22","2026-12-23"];
 // 🔒 сайт закрыт для отдельной группы: 6/1 А-2 (с 25.12). Открыть: поставить to:"ГГГГ-ММ-ДД" (день открытия) или удалить запись
-const GPAUSE=[{grade:6,name:/^\/1А-?2$/,from:"2026-12-25",to:""}];
-const gNorm=n=>String(n||"").toUpperCase().replace(/A/g,"А").replace(/\s+/g,"").replace(/^6/,"").replace(/[–—]/g,"-");
-const gPauseOf=(gid,nm,gr)=>{nm=nm??(groups[gid]||(typeof T_grpA!=="undefined"&&T_grpA[gid])||"");gr=gr??(+GG[gid]||(typeof T_grpG!=="undefined"&&+T_grpG[gid])||gradeOfName(nm));return GPAUSE.find(p=>p.grade===gr&&p.name.test(gNorm(nm)))||null};
+const GPAUSE=[{grade:6,from:"2026-12-25",to:"",m:n=>/А2(?!\d)/.test(n)&&/6\/?1(?!\d)/.test(n)}];
+const gNorm=n=>String(n||"").toUpperCase().replace(/A/g,"А").replace(/[\s\-–—−().,_|]+/g,"");
+const gPauseOf=(gid,nm,gr,closed)=>{nm=nm??(groups[gid]||(typeof T_grpA!=="undefined"&&T_grpA[gid])||"");if(closed)return {from:"2026-12-25",to:""};return GPAUSE.find(p=>p.m(gNorm(nm)))||null};
 const gFreeze=gid=>{const p=gid&&gPauseOf(gid);if(!p)return FREEZE;const out=[...FREEZE],end=p.to||almDate(Date.now());for(let t=Date.parse(p.from);almDate(t)<end;t+=864e5)out.push(almDate(t));return out};
 function fireCalc(entries,skips=[],gid){const FZ=gFreeze(gid);const m={};for(const x of entries){if(x.ok===true)m[x.date]=true;else if(x.a1!==undefined&&!(x.date in m))m[x.date]=false}for(const d of skips)if(!(d in m))m[d]="s";
   if(Object.keys(m).length)for(const d of FZ)if(!(d in m))m[d]="s";
@@ -939,6 +941,9 @@ const tstOpts=(sel,extra)=>(extra||"")+TESTS.map(t=>`<option value="${esc(t.id)}
 function keepSel(id,html){const v=$(id).value;$(id).innerHTML=html;if([...$(id).options].some(o=>o.value===v))$(id).value=v}
 function renderTeach(){
   if($("vTeach").hidden)return;
+  {let b=$("gpBan");if(!b){b=document.createElement("div");b.id="gpBan";b.className="pzBan";$("tgSw").before(b)}
+   const cl=Object.entries(T_grpA||{}).filter(([id,n])=>gPauseOf(id,n)&&!gPauseOf(id,n).to).map(([,n])=>n);
+   b.hidden=false;b.textContent=cl.length?"🔒 Сайт жабық / закрыт: "+cl.join(", "):"⚠️ Группа 6/1 А-2 не найдена — сайт для неё НЕ закрыт";}
   document.querySelectorAll("#tTabs [data-tt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tt===ttab));
   for(const k of ["res","hw","rank","stu","grp","tst","farm","msg","pay","drop"])$("tt"+k[0].toUpperCase()+k.slice(1)).hidden=k!==ttab;if(ttab==="pay")renderPay();if(ttab==="drop")renderTDrop();
   if(ttab==="res")renderResults();if(ttab==="hw")renderHwTeach();if(ttab==="rank")renderRank();if(ttab==="stu")renderStudents();if(ttab==="grp")renderGroups();if(ttab==="tst")renderTests();if(ttab==="farm")renderFarmTeach();if(ttab==="msg")renderMsgs();
