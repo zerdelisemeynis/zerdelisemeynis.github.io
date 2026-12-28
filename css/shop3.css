@@ -290,3 +290,13 @@ html[data-theme=dark] .s3-diamond{--wt:15,23,42}html[data-theme=dark] .s3-holo{-
 .tdc{font-size:12px;padding:3px 8px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
 .tdc i{font-style:normal;font-weight:800;color:var(--c);margin-right:3px}.tdc .bem,.tdc .btx,.tdon .bem,.tdon .btx{zoom:.5}
 .tdonw{font-size:13px;margin-top:3px}.tdon{display:inline-block;margin:2px 6px 0 0;padding:2px 8px;border-radius:10px;background:var(--co2,#ecfccb);font-weight:600}
+/* ZerDrop жиынтығы + дүкен белгісі: белгі эффектілері үстінде, фон сабырлы */
+.lb li.s3.lv.fx>.nm{z-index:4}
+.lb li.s3.fx .ico.prem,.lb li.s3.fx .ico.prem .bem{overflow:visible}
+.lb li.s3.fx>.bg3>i:not(.gl3){opacity:.45}
+.lb li.s3.fx .aw3>.av{animation:none}
+.lb li.s3.hearty .aw3>.av{animation:avbeat 1.25s ease-out infinite;transform-origin:50% 55%}
+.lb li.s3.ghosty .aw3>.av{animation:avwet 8s ease-in-out infinite}
+.lb li.s3.windy .aw3>.av{animation:earblow 1.4s ease-in-out infinite;transform-origin:50% 80%}
+.lb li.s3.ghosty>.gsweat{z-index:5}
+@media (prefers-reduced-motion:reduce){.lb li.s3.fx .aw3>.av{animation:none!important}}
