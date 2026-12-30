@@ -1,9 +1,9 @@
 import {initializeApp,deleteApp,getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,
-  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798428669";
-import {T} from "./i18n.js?v=1798428669";
-import {S3,RL} from "./shop3.js?v=1798428669";
-import {DS3} from "./drops3.js?v=1798428669";
-import {SK4,mountSkins} from "./skins4.js?v=1798428669";
+  getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp,onSnapshot,increment,writeBatch,firebaseConfig} from "./fb.js?v=1798630108";
+import {T} from "./i18n.js?v=1798630108";
+import {S3,RL} from "./shop3.js?v=1798630108";
+import {DS3} from "./drops3.js?v=1798630108";
+import {SK4,mountSkins} from "./skins4.js?v=1798630108";
 
 /* draw 3D row skins whenever rows with a skin appear */
 new MutationObserver(()=>{if(!window.__k4q){window.__k4q=1;requestAnimationFrame(()=>{window.__k4q=0;mountSkins(document)})}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -326,7 +326,7 @@ function streakInfo(dates){const ds=[...new Set(dates)].sort(),runs=[];let len=0
 // ⏸ дни, когда сайт был закрыт на обновление: серия 🔥 в эти дни не сгорает
 const FREEZE=["2026-12-20","2026-12-21","2026-12-22","2026-12-23"];
 // 🔒 сайт закрыт для отдельной группы: 6/1 А-2 (с 25.12). Открыть: поставить to:"ГГГГ-ММ-ДД" (день открытия) или удалить запись
-const GPAUSE=[{grade:6,from:"2026-12-25",to:"",m:n=>/А2(?!\d)/.test(n)&&/6\/?1(?!\d)/.test(n)}];
+const GPAUSE=[{grade:6,from:"2026-12-25",to:"2026-12-30",m:n=>/А2(?!\d)/.test(n)&&/6\/?1(?!\d)/.test(n)}];
 const gNorm=n=>String(n||"").toUpperCase().replace(/A/g,"А").replace(/[\s\-–—−().,_|]+/g,"");
 const gPauseOf=(gid,nm,gr,closed)=>{nm=nm??(groups[gid]||(typeof T_grpA!=="undefined"&&T_grpA[gid])||"");if(closed)return {from:"2026-12-25",to:""};return GPAUSE.find(p=>p.m(gNorm(nm)))||null};
 const gFreeze=gid=>{const p=gid&&gPauseOf(gid);if(!p)return FREEZE;const out=[...FREEZE],end=p.to||almDate(Date.now());for(let t=Date.parse(p.from);almDate(t)<end;t+=864e5)out.push(almDate(t));return out};
